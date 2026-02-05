@@ -65,7 +65,7 @@ public class BoardTextViewTest {
     @Test
     public void test_display_with_ships() {
         Board<Character> b = new BattleShipBoard<>(4, 3);
-        b.tryAddShip(new BasicShip(new Coordinate(1, 2)));
+        b.tryAddShip(new RectangleShip<Character>(new Coordinate(1, 2), 's', '*'));
         BoardTextView view = new BoardTextView(b);
 
         String header = "  0|1|2|3\n";

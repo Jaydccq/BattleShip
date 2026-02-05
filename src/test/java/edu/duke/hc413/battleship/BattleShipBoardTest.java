@@ -28,4 +28,25 @@ public class BattleShipBoardTest {
         assertThrows(IllegalArgumentException.class,
                 () -> new BattleShipBoard(-8, 20));
     }
+
+
+    private <T> void checkWhatIsAt(BattleShipBoard<T> b, T[][] expected) {
+        for (int r = 0; r < expected.length; r++) {
+            for (int c = 0; c < expected[0].length; c++) {
+                assertEquals(expected[r][c], b.whatIsAt(new Coordinate(r, c)));
+            }
+        }
+    }
+
+    @Test
+    public void test_add_and_query() {
+        BattleShipBoard<Character> b = new BattleShipBoard<>(2, 2);
+        Character[][] empty = { { null, null }, { null, null } };
+        checkWhatIsAt(b, empty);
+
+        Ship<Character> s1 = new RectangleShip<Character>(new Coordinate(0, 0), 's', '*');
+        assertTrue(b.tryAddShip(s1));
+        Character[][] after = { { 's', null }, { null, null } };
+        checkWhatIsAt(b, after);
+    }
 }

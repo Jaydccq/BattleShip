@@ -1,0 +1,30 @@
+package edu.duke.hc413.battleship;
+
+/**
+ * @author HongxiChen
+ * @version 1.0 2/5/26
+ */
+
+import org.junit.jupiter.api.Test;
+
+import java.util.HashSet;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+public class RectangleShipTest {
+    @Test
+    public void test_make_coords() {
+        HashSet<Coordinate> coords = RectangleShip.makeCoords(new Coordinate(1, 2), 1, 2);
+        assertTrue(coords.contains(new Coordinate(1, 2)));
+        assertTrue(coords.contains(new Coordinate(2, 2)));
+        assertEquals(2, coords.size());
+    }
+
+    @Test
+    public void test_occupies() {
+        RectangleShip<Character> s = new RectangleShip<Character>(new Coordinate(0, 0), 1, 2, 's', '*');
+        assertTrue(s.occupiesCoordinates(new Coordinate(0, 0)));
+        assertTrue(s.occupiesCoordinates(new Coordinate(1, 0)));
+        assertFalse(s.occupiesCoordinates(new Coordinate(0, 1)));
+    }
+}
