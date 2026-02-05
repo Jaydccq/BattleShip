@@ -18,7 +18,7 @@ public class BoardTextView {
      * @param toDisplay is the board to render
      * @throws IllegalArgumentException when board dimensions exceed 10x26
      */
-    public BoardTextView(Board toDisplay) {
+    public BoardTextView(Board<Character> toDisplay) {
         this.toDisplay = toDisplay;
         if (toDisplay.getWidth() > 10 || toDisplay.getHeight() > 26) {
             throw new IllegalArgumentException(

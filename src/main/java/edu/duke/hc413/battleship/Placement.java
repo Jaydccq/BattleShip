@@ -32,7 +32,7 @@ public class Placement {
      * @throws IllegalArgumentException when description length is not 3
      */
     public Placement(String descr) {
-        if (descr.length() != 3 || descr == null) {
+        if ( descr == null|| descr.length() != 3 ) {
             throw new IllegalArgumentException("Placement string must have length 3");
         }
 

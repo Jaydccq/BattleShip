@@ -18,7 +18,7 @@ public class BattleShipBoard<T> implements Board<T> {
      */
     private final int width;
     private final int height;
-    final ArrayList<Ship<T>> myShips;
+    private final ArrayList<Ship<T>> myShips;
 
 
     public BattleShipBoard(int width, int height) {

@@ -41,26 +41,49 @@ public abstract class BasicShip<T> implements Ship<T> {
     }
 
 
+    protected void checkCoordinateInThisShip(Coordinate c) {
+        if (!myPieces.containsKey(c)) {
+            throw new IllegalArgumentException("This Coordinate not part of ship: " + c);
+        }
+    }
+
+    /**
+     * Check if this Ship has been sunk
+     * @return true if all parts of this Ship have been hit
+     */
     @Override
     public boolean isSunk() {
-        return false;
+        for (Boolean hit_ship: myPieces.values()) {
+            if (!hit_ship) {
+                return false;
+            }
+        }
+        return true;
     }
 
+    /**
+     * Record a hit at the given Coordinate
+     * @param where is the Coordinate where the hit occurred
+     */
     @Override
     public void recordHitAt(Coordinate where) {
-
+        checkCoordinateInThisShip(where);
+        myPieces.put(where, true);
     }
 
+    /**
+     * Check if the part of this Ship at the given Coordinate has been hit
+     * @return true if the part at the given Coordinate has been hit
+     */
     @Override
     public boolean wasHitAt(Coordinate where) {
-        return false;
+        checkCoordinateInThisShip(where);
+        return myPieces.get(where);
     }
 
     @Override
     public T getDisplayInfoAt(Coordinate where) {
-        if (!myPieces.containsKey(where)) {
-            throw new IllegalArgumentException("Coordinate is not part of the ship");
-        }
+        checkCoordinateInThisShip(where);
         return myDisplayInfo.getInfo(where, myPieces.get(where));
     }
 }

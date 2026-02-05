@@ -67,4 +67,10 @@ public class PlacementTest {
         assertNotEquals(p1, new Object());
     }
 
+    @Test
+    public void test_string_constructor_null() {
+        assertThrows(IllegalArgumentException.class, () -> new Placement((String) null));
+    }
+
+
 }
