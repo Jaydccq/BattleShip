@@ -11,14 +11,14 @@ import static org.junit.jupiter.api.Assertions.*;
 public class BoardTextViewTest {
 
     private void emptyBoardHelper(int w, int h, String expected) {
-        Board b = new BattleShipBoard(w, h);
+        Board<Character> b = new BattleShipBoard(w, h);
         BoardTextView view = new BoardTextView(b);
         assertEquals(expected, view.displayMyOwnBoard());
     }
 
     @Test
     public void test_display_empty_2by2() {
-        Board b1 = new BattleShipBoard(2, 2);
+        Board<Character> b1 = new BattleShipBoard(2, 2);
         BoardTextView view = new BoardTextView(b1);
         String expectedHeader= "  0|1\n";
         assertEquals(expectedHeader, view.makeHeader());
@@ -32,8 +32,8 @@ public class BoardTextViewTest {
 
     @Test
     public void test_invalid_board_size() {
-        Board wide = new BattleShipBoard(11, 20);
-        Board tall = new BattleShipBoard(10, 27);
+        Board<Character> wide = new BattleShipBoard(11, 20);
+        Board<Character> tall = new BattleShipBoard(10, 27);
         assertThrows(IllegalArgumentException.class, () -> new BoardTextView(wide));
         assertThrows(IllegalArgumentException.class, () -> new BoardTextView(tall));
     }
@@ -60,8 +60,7 @@ public class BoardTextViewTest {
                 header;
         emptyBoardHelper(3, 5, expected);
     }
-<<<<<<< HEAD:app/src/test/java/edu/duke/hc413/battleship/BoardTextViewTest.java
-=======
+
 
     @Test
     public void test_display_with_ships() {
@@ -77,5 +76,4 @@ public class BoardTextViewTest {
                 header;
         assertEquals(expected, view.displayMyOwnBoard());
     }
->>>>>>> 59987ad (task9: app skeleton):src/test/java/edu/duke/hc413/battleship/BoardTextViewTest.java
 }

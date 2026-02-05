@@ -49,7 +49,7 @@ public class BattleShipBoard<T> implements Board<T> {
     /**
      * Add the given ship to the board
      * @param toAdd is the ship to add
-     * @return
+     * @return true if the ship was added successfully
      */
     @Override
     public boolean tryAddShip(Ship<T> toAdd) {
@@ -60,7 +60,7 @@ public class BattleShipBoard<T> implements Board<T> {
     /**
      *  Tell what is at the given coordinate
      * @param where is the coordinate to check
-     * @return
+     * @return the object at that coordinate
      */
     @Override
     public T whatIsAt(Coordinate where) {

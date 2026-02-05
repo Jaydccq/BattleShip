@@ -9,6 +9,8 @@
 plugins {
     id 'java'
     id 'application'
+    id 'com.bmuschko.clover' version '3.0.7'
+
 }
 
 repositories {
@@ -21,6 +23,7 @@ dependencies {
     testImplementation libs.junit.jupiter
 
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    clover 'org.openclover:clover:4.4.1'
 
     // This dependency is used by the application.
     implementation libs.guava
@@ -48,9 +51,6 @@ tasks.named('test') {
     useJUnitPlatform()
 }
 
-<<<<<<< HEAD:app/build.gradle
-
-=======
 clover {
     report {
         html = true
@@ -68,4 +68,3 @@ application {
     mainClassName = 'edu.duke.hc413.battleship.App'
     applicationName = 'battleship'
 }
->>>>>>> 59987ad (task9: app skeleton):build.gradle

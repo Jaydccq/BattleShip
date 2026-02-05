@@ -10,7 +10,8 @@ public class BoardTextView {
     /**
      * board instance displayed by this text view
      */
-    private final Board toDisplay;
+    private final Board<Character> toDisplay;
+
 
     /**
      * Create a text view for the given board
@@ -54,7 +55,8 @@ public class BoardTextView {
             char rowLetter = (char) ('A' + r);
             sb.append(rowLetter).append(' ');
             for (int c = 0; c < toDisplay.getWidth(); c++) {
-                sb.append(' ');
+                Character ch = toDisplay.whatIsAt(new Coordinate(r, c));
+                sb.append(ch == null ? ' ' : ch);
                 if (c != toDisplay.getWidth() - 1) {
                     sb.append('|');
                 }
@@ -67,4 +69,3 @@ public class BoardTextView {
 
 
 }
-
