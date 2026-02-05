@@ -60,4 +60,22 @@ public class BoardTextViewTest {
                 header;
         emptyBoardHelper(3, 5, expected);
     }
+<<<<<<< HEAD:app/src/test/java/edu/duke/hc413/battleship/BoardTextViewTest.java
+=======
+
+    @Test
+    public void test_display_with_ships() {
+        Board<Character> b = new BattleShipBoard<>(4, 3);
+        b.tryAddShip(new BasicShip(new Coordinate(1, 2)));
+        BoardTextView view = new BoardTextView(b);
+
+        String header = "  0|1|2|3\n";
+        String expected = header +
+                "A  | | |  A\n" +
+                "B  | |s|  B\n" +
+                "C  | | |  C\n" +
+                header;
+        assertEquals(expected, view.displayMyOwnBoard());
+    }
+>>>>>>> 59987ad (task9: app skeleton):src/test/java/edu/duke/hc413/battleship/BoardTextViewTest.java
 }

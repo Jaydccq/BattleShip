@@ -42,14 +42,30 @@ java {
     }
 }
 
-application {
-    // Define the main class for the application.
-    mainClass = 'edu.duke.hc413.battleship.App'
-}
 
 tasks.named('test') {
     // Use JUnit Platform for unit tests.
     useJUnitPlatform()
 }
 
+<<<<<<< HEAD:app/build.gradle
 
+=======
+clover {
+    report {
+        html = true
+    }
+    compiler {
+        debug = true
+    }
+}
+
+run{
+    standardInput = System.in
+}
+
+application {
+    mainClassName = 'edu.duke.hc413.battleship.App'
+    applicationName = 'battleship'
+}
+>>>>>>> 59987ad (task9: app skeleton):build.gradle

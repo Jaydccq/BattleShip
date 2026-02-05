@@ -9,7 +9,7 @@ public class Coordinate {
     private final int column;
 
     /**
-     * Constructs a coordinate from numeric row and column values.
+     * Construct a coordinate
      * @param row
      * @param column
      */
@@ -19,7 +19,7 @@ public class Coordinate {
     }
 
     /**
-     * Constructs a coordinate from a two-character description A0
+     * Construct a coordinate from a two-character description A0
      * @param descr coordinate string in letter + digit
      * @throws IllegalArgumentException when input is null or not in valid format
      */
@@ -54,7 +54,7 @@ public class Coordinate {
     }
 
     /**
-     * Checks whether this coordinate equals another object.
+     * Check whether this coordinate equals another object
      * @param o object to compare
      * @return true when object is same row and column
      */
@@ -68,7 +68,6 @@ public class Coordinate {
     }
 
     /**
-     * Returns hash code for this coordinate.
      * @return hash code value
      */
     @Override
@@ -77,7 +76,6 @@ public class Coordinate {
     }
 
     /**
-     * Returns a printable representation of this coordinate.
      * @return string in "(row, column)" format
      */
     @Override

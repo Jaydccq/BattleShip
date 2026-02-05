@@ -8,12 +8,12 @@ package edu.duke.hc413.battleship;
 
 public class BoardTextView {
     /**
-     * board instance displayed by this text view.
+     * board instance displayed by this text view
      */
     private final Board toDisplay;
 
     /**
-     * Creates a text view for the given board.
+     * Create a text view for the given board
      * @param toDisplay is the board to render
      * @throws IllegalArgumentException when board dimensions exceed 10x26
      */
@@ -26,7 +26,7 @@ public class BoardTextView {
     }
 
     /**
-     * Builds the numeric header line for the board view.
+     * Build header line for the board view
      *   0|1|2|3|4|5|6|7|8|9
      * @return header text with column numbers separated by '|'
      */
@@ -43,7 +43,6 @@ public class BoardTextView {
     }
 
     /**
-     * Renders the player's own board as plain text.
      * A  | | | | | | | | |  A
      * @return board text including top and bottom headers
      */
