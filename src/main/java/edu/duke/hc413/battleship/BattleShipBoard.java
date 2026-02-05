@@ -1,5 +1,7 @@
 package edu.duke.hc413.battleship;
 
+import java.util.ArrayList;
+
 /**
  * @author HongxiChen
  * @version 1.0 2/2/26
@@ -7,21 +9,16 @@ package edu.duke.hc413.battleship;
 
 
 
-public class BattleShipBoard implements Board {
+public class BattleShipBoard<T> implements Board<T> {
     /**
-<<<<<<< HEAD:app/src/main/java/edu/duke/hc413/battleship/BattleShipBoard.java
-     * Constructs a BattleShipBoard with the specified width and height
-     * @param width is the width of the newly constructed board.
-     * @param height is the height of the newly constructed board.
-=======
      * Construct a BattleShipBoard with width and height
      * @param width is the width of board.
      * @param height is the height of board.
->>>>>>> 59987ad (task9: app skeleton):src/main/java/edu/duke/hc413/battleship/BattleShipBoard.java
      * @throws IllegalArgumentException if the width or height are less than or equal to zero.
      */
-    int width;
-    int height;
+    private final int width;
+    private final int height;
+    final ArrayList<Ship<T>> myShips;
 
 
     public BattleShipBoard(int width, int height) {
@@ -35,6 +32,7 @@ public class BattleShipBoard implements Board {
         }
         this.width = width;
         this.height = height;
+        this.myShips = new ArrayList<>();
     }
 
     @Override
@@ -48,8 +46,6 @@ public class BattleShipBoard implements Board {
     }
 
 
-<<<<<<< HEAD:app/src/main/java/edu/duke/hc413/battleship/BattleShipBoard.java
-=======
     /**
      * Add the given ship to the board
      * @param toAdd is the ship to add
@@ -76,6 +72,4 @@ public class BattleShipBoard implements Board {
         return null;
     }
 
-
->>>>>>> 59987ad (task9: app skeleton):src/main/java/edu/duke/hc413/battleship/BattleShipBoard.java
 }

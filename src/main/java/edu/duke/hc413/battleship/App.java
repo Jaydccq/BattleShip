@@ -51,7 +51,8 @@ public class App {
 
 
 
-    // Main method to run the application
+
+    // ./build/install/battleship/bin/battleship
     public static void main(String[] args) throws IOException {
         Board<Character> b = new BattleShipBoard<>(10, 20);
         App app = new App(b, new InputStreamReader(System.in), System.out);

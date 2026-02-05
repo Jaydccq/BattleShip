@@ -5,7 +5,7 @@ package edu.duke.hc413.battleship;
  * @version 1.0 2/3/26
  */
 
-public interface Board {
+public interface Board<T> {
     /**
      * Get the board width
      * @return the number of columns in the board
@@ -17,8 +17,7 @@ public interface Board {
      * @return the number of rows in the board
      */
     public int getHeight();
-<<<<<<< HEAD:app/src/main/java/edu/duke/hc413/battleship/Board.java
-=======
+
 
     /**
      * Add the given ship to the board
@@ -33,5 +32,4 @@ public interface Board {
      * @return the object at that coordinate, or null if nothing is there
      */
     T whatIsAt(Coordinate where);
->>>>>>> 59987ad (task9: app skeleton):src/main/java/edu/duke/hc413/battleship/Board.java
 }

@@ -76,7 +76,7 @@ public class Coordinate {
     }
 
     /**
-     * @return string in "(row, column)" format
+     * @return string in (row, column) format
      */
     @Override
     public String toString() {
