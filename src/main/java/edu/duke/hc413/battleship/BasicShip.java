@@ -33,7 +33,6 @@ public abstract class BasicShip<T> implements Ship<T> {
     /**
      * Check if this Ship occupies the given Coordinate
      * @param where is the Coordinate to check if this Ship occupies
-     * @return
      */
     @Override
     public boolean occupiesCoordinates(Coordinate where) {

@@ -13,12 +13,14 @@ import java.util.HashSet;
  * @param <T> the view-specific data type used to display this ship
  */
 public class RectangleShip<T> extends BasicShip<T> {
+
+    private final String name;
     /**
-     * Build the set of coordinates for a rectangle.
+     * Build the set of coordinates for a rectangle
      *
      * @param upperLeft the upper-left coordinate of the rectangle
-     * @param width     the rectangle width
-     * @param height    the rectangle height
+     * @param width  the rectangle width
+     * @param height the rectangle height
      * @return a set containing all coordinates in the rectangle
      */
     public static HashSet<Coordinate> makeCoords(Coordinate upperLeft, int width, int height) {
@@ -32,19 +34,23 @@ public class RectangleShip<T> extends BasicShip<T> {
     }
 
     /**
-     * Create a rectangle ship with the given upper-left coordinate, width, height, and display info.
-
+     * Create a rectangle ship with the given upper-left coordinate, width, height, and display info
      */
-    public RectangleShip(Coordinate upperLeft, int width, int height, ShipDisplayInfo<T> info) {
+    public RectangleShip(String name,Coordinate upperLeft, int width, int height, ShipDisplayInfo<T> info) {
         super(makeCoords(upperLeft, width, height),info);
+        this.name = name;
     }
 
-    public RectangleShip(Coordinate upperLeft, int width, int height, T data, T onHit) {
-        this(upperLeft, width, height, new SimpleShipDisplayInfo<T>(data, onHit));
+    public RectangleShip(String name,Coordinate upperLeft, int width, int height, T data, T onHit) {
+        this(name,upperLeft, width, height, new SimpleShipDisplayInfo<T>(data, onHit));
     }
 
     public RectangleShip(Coordinate upperLeft, T data, T onHit) {
-        this(upperLeft, 1, 1, data, onHit);
+        this("testship", upperLeft, 1, 1, data, onHit);
     }
 
+    @Override
+    public String getName() {
+        return name;
+    }
 }

@@ -18,11 +18,13 @@ public class RectangleShipTest {
         assertTrue(coords.contains(new Coordinate(1, 2)));
         assertTrue(coords.contains(new Coordinate(2, 2)));
         assertEquals(2, coords.size());
+        assertEquals("Submarine", new RectangleShip<Character>("Submarine",new Coordinate(0, 0), 1, 2, 's', '*').getName());
+
     }
 
     @Test
     public void test_occupies() {
-        RectangleShip<Character> s = new RectangleShip<Character>(new Coordinate(0, 0), 1, 2, 's', '*');
+        RectangleShip<Character> s = new RectangleShip<Character>("Submarine",new Coordinate(0, 0), 1, 2, 's', '*');
         assertTrue(s.occupiesCoordinates(new Coordinate(0, 0)));
         assertTrue(s.occupiesCoordinates(new Coordinate(1, 0)));
         assertFalse(s.occupiesCoordinates(new Coordinate(0, 1)));
@@ -30,7 +32,7 @@ public class RectangleShipTest {
 
     @Test
     public void test_record_and_washit() {
-        RectangleShip<Character> s = new RectangleShip<Character>(new Coordinate(0, 0), 1, 2, 's', '*');
+        RectangleShip<Character> s = new RectangleShip<Character>("Submarine",new Coordinate(0, 0), 1, 2, 's', '*');
         s.recordHitAt(new Coordinate(0, 0));
         assertFalse(s.isSunk());
         s.recordHitAt(new Coordinate(1, 0));
@@ -41,7 +43,7 @@ public class RectangleShipTest {
 
     @Test
     public void test_checkCoordinate_not_in_ship() {
-        RectangleShip<Character> s = new RectangleShip<Character>(new Coordinate(0, 0), 1, 2, 's', '*');
+        RectangleShip<Character> s = new RectangleShip<Character>("Submarine",new Coordinate(0, 0), 1, 2, 's', '*');
         assertThrows(IllegalArgumentException.class, () -> s.wasHitAt(new Coordinate(5, 5)));
     }
 

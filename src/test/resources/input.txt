@@ -1,1 +1,2 @@
-A2V
+A4V
+./gradlew installDist

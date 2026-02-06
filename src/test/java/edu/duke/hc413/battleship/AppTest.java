@@ -48,8 +48,8 @@ class AppTest {
 
         String expected = "Where would you like to put your ship?\n" +
                 "  0|1\n" +
-                "A s|  A\n" +
-                "B  |  B\n" +
+                "A d|  A\n" +
+                "B d|  B\n" +
                 "  0|1\n";
         assertEquals(expected, bytes.toString());
     }

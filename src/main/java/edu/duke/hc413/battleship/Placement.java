@@ -5,18 +5,12 @@ package edu.duke.hc413.battleship;
  * @version 1.0 2/4/26
  */
 public class Placement {
-    /**
-     * Starting coordinate for this placement.
-     */
-    private final Coordinate where;
 
-    /**
-     * Orientation character for this placement.
-     */
+    private final Coordinate where;
     private final char orientation;
 
     /**
-     * Constructs a placement
+     * Construct a placement
      * @param where starting coordinate
      * @param orientation orientation character
      */
@@ -26,7 +20,7 @@ public class Placement {
     }
 
     /**
-     * Constructs a placement from A0V
+     * Construct a placement from A0V
      *
      * @param descr placement text in coordinate + orientation format
      * @throws IllegalArgumentException when description length is not 3
@@ -41,21 +35,21 @@ public class Placement {
     }
 
     /**
-     * Returns the starting coordinate
+     * Return the starting coordinate
      */
     public Coordinate getWhere() {
         return where;
     }
 
     /**
-     * Returns the orientation character
+     * Return the orientation character
      */
     public char getOrientation() {
         return orientation;
     }
 
     /**
-     * Returns a printable representation of this placement
+     * Return a printable representation of this placement
      * @return string in "(coordinate, orientation)" format
      */
     @Override
@@ -64,7 +58,7 @@ public class Placement {
     }
 
     /**
-     * Returns hash code for this placement
+     * Return hash code for this placement
      * @return hash code value
      */
     @Override
@@ -73,7 +67,7 @@ public class Placement {
     }
 
     /**
-     * Checks whether this placement equals another object
+     * Check whether this placement equals another object
      * @param o object to compare
      * @return true when object is same coordinate and orientation
      */
