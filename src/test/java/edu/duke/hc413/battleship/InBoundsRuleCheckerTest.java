@@ -15,8 +15,8 @@ public class InBoundsRuleCheckerTest {
         PlacementRuleChecker<Character> checker = new InBoundsRuleChecker<Character>(null);
         Board<Character> b = new BattleShipBoard<>(2, 2, checker);
 
-        Ship<Character> ship = new RectangleShip<Character>("Submarine",new Coordinate(0, 0), 1, 2, 's', '*');
-        assertTrue(checker.checkPlacement(ship, b));
+        Ship<Character> s1 = new RectangleShip<Character>("Submarine",new Coordinate(0, 0), 1, 2, 's', '*');
+        assertTrue(checker.checkPlacement(s1, b));
 
         Ship<Character> out_row = new RectangleShip<Character>("Submarine",new Coordinate(1, 0), 1, 2, 's', '*');
         assertFalse(checker.checkPlacement(out_row, b));
