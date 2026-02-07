@@ -19,9 +19,17 @@ public class BattleShipBoard<T> implements Board<T> {
     private final int width;
     private final int height;
     private final ArrayList<Ship<T>> myShips;
+    private final PlacementRuleChecker<T> placementChecker;
 
 
-    public BattleShipBoard(int width, int height) {
+    /**
+     * Construct a BattleShipBoard with width and height
+     * @param width is the width of board.
+     * @param height is the height of board.
+     * @param placementChecker is the rule checker for placing ships.
+     * @throws IllegalArgumentException if the width or height are less than or equal to zero.
+     */
+    public BattleShipBoard(int width, int height, PlacementRuleChecker<T> placementChecker) {
         if (width <= 0) {
             throw new IllegalArgumentException(
                     "BattleShipBoard's width must be positive but is " + width);
@@ -33,6 +41,11 @@ public class BattleShipBoard<T> implements Board<T> {
         this.width = width;
         this.height = height;
         this.myShips = new ArrayList<>();
+        this.placementChecker = placementChecker;
+    }
+
+    public BattleShipBoard(int w, int h) {
+        this(w, h, new InBoundsRuleChecker<T>(null));
     }
 
     @Override
