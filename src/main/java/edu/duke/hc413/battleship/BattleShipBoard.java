@@ -45,7 +45,7 @@ public class BattleShipBoard<T> implements Board<T> {
     }
 
     public BattleShipBoard(int w, int h) {
-        this(w, h, new InBoundsRuleChecker<T>(null));
+        this(w, h, new InBoundsRuleChecker<>(new NoCollisionRuleChecker<>(null)));
     }
 
     @Override
@@ -66,10 +66,12 @@ public class BattleShipBoard<T> implements Board<T> {
      */
     @Override
     public boolean tryAddShip(Ship<T> toAdd) {
-        myShips.add(toAdd);
-        return true;
+        if (placementChecker.checkPlacement(toAdd, this)) {
+            myShips.add(toAdd);
+            return true;
+        }
+        return false;
     }
-
     /**
      *  Tell what is at the given coordinate
      * @param where is the coordinate to check
