@@ -16,13 +16,23 @@ public class InBoundsRuleCheckerTest {
         Board<Character> b = new BattleShipBoard<>(2, 2, checker);
 
         Ship<Character> s1 = new RectangleShip<Character>("Submarine",new Coordinate(0, 0), 1, 2, 's', '*');
-        assertTrue(checker.checkPlacement(s1, b));
+        assertNull(checker.checkPlacement(s1, b));
 
         Ship<Character> out_row = new RectangleShip<Character>("Submarine",new Coordinate(1, 0), 1, 2, 's', '*');
-        assertFalse(checker.checkPlacement(out_row, b));
+        assertEquals("That placement is invalid: the ship goes off the bottom of the board.",
+                checker.checkPlacement(out_row, b));
 
         Ship<Character> out_col = new RectangleShip<Character>("Submarine",new Coordinate(0, 1), 2, 1, 's', '*');
-        assertFalse(checker.checkPlacement(out_col, b));
+        assertEquals("That placement is invalid: the ship goes off the right of the board.",
+                checker.checkPlacement(out_col, b));
+
+        Ship<Character> out_top = new RectangleShip<Character>("Submarine",new Coordinate(-1, 0), 1, 1, 's', '*');
+        assertEquals("That placement is invalid: the ship goes off the top of the board.",
+                checker.checkPlacement(out_top, b));
+
+        Ship<Character> out_left = new RectangleShip<Character>("Submarine",new Coordinate(0, -1), 1, 1, 's', '*');
+        assertEquals("That placement is invalid: the ship goes off the left of the board.",
+                checker.checkPlacement(out_left, b));
 
     }
 }

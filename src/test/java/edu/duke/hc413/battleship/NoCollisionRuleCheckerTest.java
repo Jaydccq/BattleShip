@@ -16,11 +16,12 @@ public class NoCollisionRuleCheckerTest {
         BattleShipBoard<Character> b = new BattleShipBoard<>(2, 2, checker);
 
         Ship<Character> s1 = new RectangleShip<Character>("Submarine",new Coordinate(0, 0), 1, 1, 's', '*');
-        assertTrue(checker.checkPlacement(s1, b));
-        b.tryAddShip(s1);
+        assertNull(checker.checkPlacement(s1, b));
+        assertNull(b.tryAddShip(s1));
 
         Ship<Character> s2 = new RectangleShip<Character>("Submarine",new Coordinate(0, 0), 1, 1, 's', '*');
-        assertFalse(checker.checkPlacement(s2, b));
+        assertEquals("That placement is invalid: the ship overlaps another ship.",
+                checker.checkPlacement(s2, b));
     }
 
     @Test
@@ -29,9 +30,10 @@ public class NoCollisionRuleCheckerTest {
         Board<Character> b = new BattleShipBoard<>(2, 2, checker);
 
         Ship<Character> s1 = new RectangleShip<Character>("Submarine",new Coordinate(0, 0), 1, 1, 's', '*');
-        assertTrue(checker.checkPlacement(s1, b));
+        assertNull(checker.checkPlacement(s1, b));
 
         Ship<Character> out = new RectangleShip<Character>("Submarine",new Coordinate(1, 0), 1, 2, 's', '*');
-        assertFalse(checker.checkPlacement(out, b));
+        assertEquals("That placement is invalid: the ship goes off the bottom of the board.",
+                checker.checkPlacement(out, b));
     }
 }

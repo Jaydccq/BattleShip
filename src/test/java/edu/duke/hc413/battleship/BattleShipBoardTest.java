@@ -45,7 +45,7 @@ public class BattleShipBoardTest {
         checkWhatIsAt(b, empty);
 
         Ship<Character> s1 = new RectangleShip<Character>(new Coordinate(0, 0), 's', '*');
-        assertTrue(b.tryAddShip(s1));
+        assertNull(b.tryAddShip(s1));
         Character[][] after = { { 's', null }, { null, null } };
         checkWhatIsAt(b, after);
     }
@@ -54,9 +54,9 @@ public class BattleShipBoardTest {
     public void test_try_add_with_rules() {
         BattleShipBoard<Character> b = new BattleShipBoard<>(2, 2);
         Ship<Character> s1 = new RectangleShip<Character>("Submarine",new Coordinate(0, 0), 1, 1, 's', '*');
-        assertTrue(b.tryAddShip(s1));
+        assertNull(b.tryAddShip(s1));
 
         Ship<Character> s2 = new RectangleShip<Character>("Submarine",new Coordinate(0, 0), 1, 1, 's', '*');
-        assertFalse(b.tryAddShip(s2));
+        assertEquals("That placement is invalid: the ship overlaps another ship.", b.tryAddShip(s2));
     }
 }

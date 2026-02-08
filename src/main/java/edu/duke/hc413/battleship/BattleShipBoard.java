@@ -62,15 +62,15 @@ public class BattleShipBoard<T> implements Board<T> {
     /**
      * Add the given ship to the board
      * @param toAdd is the ship to add
-     * @return true if the ship was added successfully
+     * @return null if the ship was added successfully, otherwise a string describing
      */
     @Override
-    public boolean tryAddShip(Ship<T> toAdd) {
-        if (placementChecker.checkPlacement(toAdd, this)) {
+    public String tryAddShip(Ship<T> toAdd) {
+        String problem = placementChecker.checkPlacement(toAdd, this);
+        if (problem == null) {
             myShips.add(toAdd);
-            return true;
         }
-        return false;
+        return problem;
     }
     /**
      *  Tell what is at the given coordinate

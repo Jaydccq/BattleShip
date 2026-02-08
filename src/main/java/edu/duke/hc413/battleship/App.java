@@ -9,16 +9,30 @@ public class App {
     private final TextPlayer player1;
     private final TextPlayer player2;
 
+    /**
+     * Constructor for App
+     * @param p1 the first player
+     * @param p2 the second player
+     */
     public App(TextPlayer p1, TextPlayer p2) {
         this.player1 = p1;
         this.player2 = p2;
     }
 
+    /**
+     * Do the placement phase of the game
+     * @throws IOException if there is an error reading input
+     */
     public void doPlacementPhase() throws IOException {
         player1.doPlacementPhase();
         player2.doPlacementPhase();
     }
 
+    /**
+     * The main method to run the game
+     * @param args command line arguments
+     * @throws IOException if there is an error reading input
+     */
     public static void main(String[] args) throws IOException {
         Board<Character> b1 = new BattleShipBoard<>(10, 20);
         Board<Character> b2 = new BattleShipBoard<>(10, 20);

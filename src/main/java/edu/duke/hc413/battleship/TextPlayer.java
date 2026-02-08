@@ -1,8 +1,13 @@
 package edu.duke.hc413.battleship;
 
 import java.io.BufferedReader;
+import java.io.EOFException;
 import java.io.IOException;
 import java.io.PrintStream;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.function.Function;
 
 /**
  *
@@ -16,7 +21,18 @@ public class TextPlayer {
     private final BufferedReader inputReader;
     private final PrintStream out;
     private final AbstractShipFactory<Character> shipFactory;
+    private final ArrayList<String> shipsToPlace;
+    private final HashMap<String, Function<Placement, Ship<Character>>> shipCreationFns;
 
+    /**
+     * Construct TextPlayer with the given name, board, input reader, output stream, and ship factory
+     *
+     * @param name the name of the player
+     * @param theBoard the board for the player
+     * @param inputReader the reader to read user input
+     * @param out the stream to write output to
+     * @param shipFactory the factory to create ships
+     */
     public TextPlayer(String name, Board<Character> theBoard, BufferedReader inputReader,
                       PrintStream out, AbstractShipFactory<Character> shipFactory) {
         this.name = name;
@@ -25,7 +41,33 @@ public class TextPlayer {
         this.inputReader = inputReader;
         this.out = out;
         this.shipFactory = shipFactory;
+        this.shipsToPlace = new ArrayList<>();
+        this.shipCreationFns = new HashMap<>();
+        setupShipCreationMap();
+        setupShipCreationList();
     }
+
+    /** Set up the mapping from ship names to their creation functions using the ship factory
+     *
+     */
+    protected void setupShipCreationMap() {
+        shipCreationFns.put("Submarine", (p) -> shipFactory.makeSubmarine(p));
+        shipCreationFns.put("Destroyer", (p) -> shipFactory.makeDestroyer(p));
+        shipCreationFns.put("Battleship", (p) -> shipFactory.makeBattleship(p));
+        shipCreationFns.put("Carrier", (p) -> shipFactory.makeCarrier(p));
+    }
+
+    /** Set up the list of ships to place, with number of each type of ship
+     *
+     */
+    protected void setupShipCreationList() {
+        shipsToPlace.addAll(Collections.nCopies(2, "Submarine"));
+        shipsToPlace.addAll(Collections.nCopies(3, "Destroyer"));
+        shipsToPlace.addAll(Collections.nCopies(3, "Battleship"));
+        shipsToPlace.addAll(Collections.nCopies(2, "Carrier"));
+    }
+
+
 
     /**
      * @param prompt the prompt to display to the user
@@ -35,22 +77,46 @@ public class TextPlayer {
     public Placement readPlacement(String prompt) throws IOException {
         out.println(prompt);
         String s = inputReader.readLine();
+        if (s == null) {
+            throw new EOFException();
+        }
         return new Placement(s);
     }
 
+
+
     /**
-     * Perform one ship placement by reading input and updating the board
+     * Handle the placement of one ship, prompting the user until a valid placement
+     *
+     * @param shipName the name of the ship to place
+     * @param createFn the function to create the ship given a Placement
+     * @throws IOException if there is an error reading input
+     */
+    public void doOnePlacement(String shipName, Function<Placement, Ship<Character>> createFn) throws IOException {
+        while (true) {
+            try {
+                Placement p = readPlacement("Player " + name + " where do you want to place a " + shipName + "?");
+                Ship<Character> ship = createFn.apply(p);
+                String problem = theBoard.tryAddShip(ship);
+                if (problem == null) {
+                    out.print(view.displayMyOwnBoard());
+                    return;
+                }
+                out.println(problem);
+            }
+            catch (IllegalArgumentException e) {
+                out.println("That placement is invalid: it does not have the correct format.");
+            }
+        }
+    }
+
+
+
+    /**
+     * Handle the placement phase for the player
      *
      * @throws IOException if there is an error reading input
      */
-    public void doOnePlacement() throws IOException {
-        Placement p = readPlacement("Player " + name + " where do you want to place a Destroyer?");
-        Ship<Character> s = shipFactory.makeDestroyer(p);
-        //d
-        theBoard.tryAddShip(s);
-        out.print(view.displayMyOwnBoard());
-    }
-
     public void doPlacementPhase() throws IOException {
         out.print(view.displayMyOwnBoard());
         out.println("Player " + name + ": you are going to place the following ships (which are all rectangular).");
@@ -63,6 +129,8 @@ public class TextPlayer {
         out.println("3 \"Battleships\" that are 1x4");
         out.println("2 \"Carriers\" that are 1x6");
         out.println();
-        doOnePlacement();
+        for (String shipName : shipsToPlace) {
+            doOnePlacement(shipName, shipCreationFns.get(shipName));
+        }
     }
 }

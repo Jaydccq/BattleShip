@@ -22,9 +22,9 @@ public interface Board<T> {
     /**
      * Add the given ship to the board
      * @param toAdd is the ship to add
-     * @return true if the ship was added successfully, false otherwise
+     * @return null if the ship was added successfully, otherwise a string describing
      */
-    boolean tryAddShip(Ship<T> toAdd);
+    String tryAddShip(Ship<T> toAdd);
 
     /**
      * Get what is at the given coordinate

@@ -12,24 +12,25 @@ public abstract class PlacementRuleChecker<T> {
         this.next = next;
     }
 
+
     /**
-     * Check the specific rule of this class
+     * Check if the placement of the ship is legal
      * @param theShip
      * @param theBoard
      * @return
      */
-    protected abstract boolean checkMyRule(Ship<T> theShip, Board<T> theBoard);
-
-    public boolean checkPlacement (Ship<T> theShip, Board<T> theBoard) {
-        //if we fail our own rule: stop the placement is not legal
-        if (!checkMyRule(theShip, theBoard)) {
-            return false;
+    protected abstract String checkMyRule(Ship<T> theShip, Board<T> theBoard);
+    //if we fail our own rule: stop the placement is not legal
+    public String checkPlacement(Ship<T> theShip, Board<T> theBoard) {
+        String problem = checkMyRule(theShip, theBoard);
+        if (problem != null) {
+            return problem;
         }
         //otherwise, ask the rest of the chain.
         if (next != null) {
             return next.checkPlacement(theShip, theBoard);
         }
         //if there are no more rules, then the placement is legal
-        return true;
+        return null;
     }
 }
