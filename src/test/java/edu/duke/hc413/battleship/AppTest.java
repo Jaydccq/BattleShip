@@ -14,81 +14,12 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class AppTest {
 
-    @Test
-    public void test_read_placement() throws IOException {
-        StringReader sr = new StringReader("B2V\nC8H\na4v\n");
-        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        PrintStream ps = new PrintStream(bytes, true);
-        Board<Character> b = new BattleShipBoard<>(10, 20);
-        App app = new App(b, sr, ps);
-
-        String prompt = "Please enter a location for a ship:";
-        Placement[] expected = new Placement[] {
-                new Placement(new Coordinate(1, 2), 'V'),
-                new Placement(new Coordinate(2, 8), 'H'),
-                new Placement(new Coordinate(0, 4), 'V')
-        };
-
-        for (int i = 0; i < expected.length; i++) {
-            Placement p = app.readPlacement(prompt);
-            assertEquals(expected[i], p);
-            assertEquals(prompt + "\n", bytes.toString());
-            bytes.reset();
-        }
-    }
-
-    @Test
-    public void test_do_one_placement() throws IOException {
-        StringReader sr = new StringReader("A0V\n");
-        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        PrintStream ps = new PrintStream(bytes, true);
-        Board<Character> b = new BattleShipBoard<>(2, 2);
-        App app = new App(b, sr, ps);
-        app.doOnePlacement();
-
-        String expected = "Where would you like to put your ship?\n" +
-                "  0|1\n" +
-                "A d|  A\n" +
-                "B d|  B\n" +
-                "  0|1\n";
-        assertEquals(expected, bytes.toString());
-    }
-
-    @Test
-    @ResourceLock(value = Resources.SYSTEM_OUT, mode = ResourceAccessMode.READ_WRITE)
-    public void test_main() throws IOException {
-        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        PrintStream out = new PrintStream(bytes, true);
-
-        InputStream input = getClass().getClassLoader().getResourceAsStream("input.txt");
-        assertNotNull(input);
-        InputStream expectedStream = getClass().getClassLoader().getResourceAsStream("output.txt");
-        assertNotNull(expectedStream);
-
-        InputStream oldIn = System.in;
-        PrintStream oldOut = System.out;
-        try {
-            System.setIn(input);
-            System.setOut(out);
-            App.main(new String[0]);
-        }
-        finally {
-            System.setIn(oldIn);
-            System.setOut(oldOut);
-        }
-
-        String expected = new String(expectedStream.readAllBytes());
-        String actual = bytes.toString();
-        assertEquals(expected, actual);
-    }
-
     private void runMainFortestN(String inputFile, String outputFile) throws IOException {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         PrintStream out = new PrintStream(bytes, true);
 
         InputStream input = getClass().getClassLoader().getResourceAsStream(inputFile);
         assertNotNull(input);
-
         InputStream expectedStream = getClass().getClassLoader().getResourceAsStream(outputFile);
         assertNotNull(expectedStream);
 

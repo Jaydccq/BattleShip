@@ -6,61 +6,27 @@ package edu.duke.hc413.battleship;
 import java.io.*;
 
 public class App {
-    private final Board<Character> theBoard;
-    private final BoardTextView view;
-    private final BufferedReader inputReader;
-    private final PrintStream out;
+    private final TextPlayer player1;
+    private final TextPlayer player2;
 
-    private final AbstractShipFactory<Character> shipFactory;
-
-    /**
-     * Construct App with the given board, input source, and output stream
-     *
-     * @param theBoard    the game board
-     * @param inputSource the source of input
-     * @param out         the output stream
-     */
-    public App(Board<Character> theBoard, Reader inputSource, PrintStream out) {
-        this.theBoard = theBoard;
-        this.view = new BoardTextView(theBoard);
-        this.inputReader = new BufferedReader(inputSource);
-        this.out = out;
-        this.shipFactory = new V1ShipFactory();
+    public App(TextPlayer p1, TextPlayer p2) {
+        this.player1 = p1;
+        this.player2 = p2;
     }
 
-    /**
-     * @param prompt the prompt to display to the user
-     * @return the Placement read from input
-     * @throws IOException if there is an error reading input
-     */
-    public Placement readPlacement(String prompt) throws IOException {
-        out.println(prompt);
-        String s = inputReader.readLine();
-        return new Placement(s);
+    public void doPlacementPhase() throws IOException {
+        player1.doPlacementPhase();
+        player2.doPlacementPhase();
     }
 
-    /**
-     * Perform one ship placement by reading input and updating the board
-     *
-     * @throws IOException if there is an error reading input
-     */
-    public void doOnePlacement() throws IOException {
-        Placement p = readPlacement("Where would you like to put your ship?");
-        Ship<Character> s = shipFactory.makeDestroyer(p); //d
-        theBoard.tryAddShip(s);
-        out.print(view.displayMyOwnBoard());
-    }
-
-
-
-
-
-    // ./build/install/battleship/bin/battleship
     public static void main(String[] args) throws IOException {
-        Board<Character> b = new BattleShipBoard<>(10, 20);
-        App app = new App(b, new InputStreamReader(System.in), System.out);
-        app.doOnePlacement();
+        Board<Character> b1 = new BattleShipBoard<>(10, 20);
+        Board<Character> b2 = new BattleShipBoard<>(10, 20);
+        BufferedReader input = new BufferedReader(new InputStreamReader(System.in));
+        V1ShipFactory factory = new V1ShipFactory();
+        TextPlayer p1 = new TextPlayer("A", b1, input, System.out, factory);
+        TextPlayer p2 = new TextPlayer("B", b2, input, System.out, factory);
+        App app = new App(p1, p2);
+        app.doPlacementPhase();
     }
-
-
 }
