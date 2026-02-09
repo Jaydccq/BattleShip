@@ -26,23 +26,27 @@ public interface Ship<T> {
      */
     public void recordHitAt(Coordinate where);
 
+
     /**
      * Check if this ship was hit at the specified coordinates
      *
      * @param where is the coordinates to check.
      * @return true if this ship as hit at the indicated coordinates, and false
      *         otherwise.
-     * @throws IllegalArgumentException if the coordinates are not part of this
-     *                                  ship.
+     * @throws IllegalArgumentException if the coordinates are not part of ship
+     *
      */
     public boolean wasHitAt(Coordinate where);
+
+
 
     /**
      * Return information at the given coordinate
      * @param where is the coordinate to return information for
+     * @param myShip is true if the ship is on the player's own board
      * @throws IllegalArgumentException if where is not part of the Ship
      */
-    public T getDisplayInfoAt(Coordinate where);
+    public T getDisplayInfoAt(Coordinate where, boolean myShip);
 
     /**
      * Get the name of this Ship, such as "submarine".

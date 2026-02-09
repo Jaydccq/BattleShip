@@ -1,6 +1,7 @@
 package edu.duke.hc413.battleship;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 
 /**
  * @author HongxiChen
@@ -20,7 +21,8 @@ public class BattleShipBoard<T> implements Board<T> {
     private final int height;
     private final ArrayList<Ship<T>> myShips;
     private final PlacementRuleChecker<T> placementChecker;
-
+    private final HashSet<Coordinate> enemyMisses;
+    private final T missInfo;
 
     /**
      * Construct a BattleShipBoard with width and height
@@ -29,7 +31,7 @@ public class BattleShipBoard<T> implements Board<T> {
      * @param placementChecker is the rule checker for placing ships.
      * @throws IllegalArgumentException if the width or height are less than or equal to zero.
      */
-    public BattleShipBoard(int width, int height, PlacementRuleChecker<T> placementChecker) {
+    public BattleShipBoard(int width, int height, PlacementRuleChecker<T> placementChecker, T missInfo) {
         if (width <= 0) {
             throw new IllegalArgumentException(
                     "BattleShipBoard's width must be positive but is " + width);
@@ -42,10 +44,12 @@ public class BattleShipBoard<T> implements Board<T> {
         this.height = height;
         this.myShips = new ArrayList<>();
         this.placementChecker = placementChecker;
+        this.enemyMisses = new HashSet<>();
+        this.missInfo = missInfo;
     }
 
-    public BattleShipBoard(int w, int h) {
-        this(w, h, new InBoundsRuleChecker<>(new NoCollisionRuleChecker<>(null)));
+    public BattleShipBoard(int w, int h, T missInfo) {
+        this(w, h, new InBoundsRuleChecker<>(new NoCollisionRuleChecker<>(null)), missInfo);
     }
 
     @Override
@@ -72,18 +76,51 @@ public class BattleShipBoard<T> implements Board<T> {
         }
         return problem;
     }
+
+
     /**
-     *  Tell what is at the given coordinate
-     * @param where is the coordinate to check
+     * Depend on self or enemy perspective
+     * @param where is the coordinate
+     * @param isSelf true for owner, false for enemy
      * @return the object at that coordinate
      */
-    @Override
-    public T whatIsAt(Coordinate where) {
+    protected T whatIsAt(Coordinate where, boolean isSelf) {
         for (Ship<T> s : myShips) {
             if (s.occupiesCoordinates(where)) {
-                return s.getDisplayInfoAt(where);
+                return s.getDisplayInfoAt(where, isSelf);
             }
         }
+        if (!isSelf && enemyMisses.contains(where)) {
+            return missInfo;
+        }
+        return null;
+    }
+
+
+    @Override
+    public T whatIsAtForSelf(Coordinate where) {
+        return whatIsAt(where, true);
+    }
+
+    @Override
+    public T whatIsAtForEnemy(Coordinate where) {
+        return whatIsAt(where, false);
+    }
+
+    /**
+     * Fire at the given coordinate.
+     * @param c is the coordinate to attack
+     * @return the ship that was hit, or null
+     */
+    @Override
+    public Ship<T> fireAt(Coordinate c) {
+        for (Ship<T> s : myShips) {
+            if (s.occupiesCoordinates(c)) {
+                s.recordHitAt(c);
+                return s;
+            }
+        }
+        enemyMisses.add(c);
         return null;
     }
 

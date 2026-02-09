@@ -36,13 +36,18 @@ public class RectangleShip<T> extends BasicShip<T> {
     /**
      * Create a rectangle ship with the given upper-left coordinate, width, height, and display info
      */
-    public RectangleShip(String name,Coordinate upperLeft, int width, int height, ShipDisplayInfo<T> info) {
-        super(makeCoords(upperLeft, width, height),info);
+    public RectangleShip(String name,Coordinate upperLeft, int width, int height, ShipDisplayInfo<T> info,ShipDisplayInfo<T> enemyInfo) {
+        super(makeCoords(upperLeft, width, height),info,enemyInfo);
         this.name = name;
     }
 
+    /**
+     * Our perspective: Display data when not hit, display onHit when hit
+     * Enemy perspective: Do not display (empty) when not hit, display data when hit
+     *
+     */
     public RectangleShip(String name,Coordinate upperLeft, int width, int height, T data, T onHit) {
-        this(name,upperLeft, width, height, new SimpleShipDisplayInfo<T>(data, onHit));
+        this(name,upperLeft, width, height, new SimpleShipDisplayInfo<T>(data, onHit),new SimpleShipDisplayInfo<T>(null,data));
     }
 
     public RectangleShip(Coordinate upperLeft, T data, T onHit) {

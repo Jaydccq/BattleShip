@@ -34,8 +34,8 @@ public class App {
      * @throws IOException if there is an error reading input
      */
     public static void main(String[] args) throws IOException {
-        Board<Character> b1 = new BattleShipBoard<>(10, 20);
-        Board<Character> b2 = new BattleShipBoard<>(10, 20);
+        Board<Character> b1 = new BattleShipBoard<>(10, 20, 'X');
+        Board<Character> b2 = new BattleShipBoard<>(10, 20, 'X');
         BufferedReader input = new BufferedReader(new InputStreamReader(System.in));
         V1ShipFactory factory = new V1ShipFactory();
         TextPlayer p1 = new TextPlayer("A", b1, input, System.out, factory);

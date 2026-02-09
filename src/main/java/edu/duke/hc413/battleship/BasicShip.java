@@ -19,15 +19,16 @@ public abstract class BasicShip<T> implements Ship<T> {
      */
     protected final HashMap<Coordinate,Boolean> myPieces;
     protected final ShipDisplayInfo<T> myDisplayInfo;
+    protected final ShipDisplayInfo<T> enemyDisplayInfo;
 
 
-
-    public BasicShip(Iterable<Coordinate> where, ShipDisplayInfo<T> myDisplayInfo) {
+    public BasicShip(Iterable<Coordinate> where, ShipDisplayInfo<T> myDisplayInfo, ShipDisplayInfo<T> enemyDisplayInfo) {
         this.myPieces = new HashMap<>();
         for (Coordinate c : where) {
             myPieces.put(c, false);
         }
         this.myDisplayInfo = myDisplayInfo;
+        this.enemyDisplayInfo = enemyDisplayInfo;
     }
 
     /**
@@ -80,12 +81,25 @@ public abstract class BasicShip<T> implements Ship<T> {
         return myPieces.get(where);
     }
 
+    /**
+     * Return information at the given coordinate
+     * @param where is the coordinate
+     * @param myShip is true if the ship is on the player's own board
+     * @return the information at the given coordinate
+     */
     @Override
-    public T getDisplayInfoAt(Coordinate where) {
+    public T getDisplayInfoAt(Coordinate where, boolean myShip) {
         checkCoordinateInThisShip(where);
-        return myDisplayInfo.getInfo(where, myPieces.get(where));
+        if (myShip) {
+            return myDisplayInfo.getInfo(where, myPieces.get(where));
+        }
+        return enemyDisplayInfo.getInfo(where, myPieces.get(where));
     }
 
+    /**
+     * Get the name of this Ship, such as "submarine"
+     * @return the name of this ship
+     */
     @Override
     public Iterable<Coordinate> getCoordinates() {
         return myPieces.keySet();

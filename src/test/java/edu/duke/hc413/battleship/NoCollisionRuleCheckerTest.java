@@ -13,7 +13,7 @@ public class NoCollisionRuleCheckerTest {
     @Test
     public void test_no_collision() {
         PlacementRuleChecker<Character> checker = new NoCollisionRuleChecker<Character>(null);
-        BattleShipBoard<Character> b = new BattleShipBoard<>(2, 2, checker);
+        BattleShipBoard<Character> b = new BattleShipBoard<>(2, 2, checker, 'X');
 
         Ship<Character> s1 = new RectangleShip<Character>("Submarine",new Coordinate(0, 0), 1, 1, 's', '*');
         assertNull(checker.checkPlacement(s1, b));
@@ -27,7 +27,7 @@ public class NoCollisionRuleCheckerTest {
     @Test
     public void test_chain_rules() {
         PlacementRuleChecker<Character> checker = new NoCollisionRuleChecker<Character>(new InBoundsRuleChecker<Character>(null));
-        Board<Character> b = new BattleShipBoard<>(2, 2, checker);
+        BattleShipBoard<Character> b = new BattleShipBoard<>(2, 2, checker, 'X');
 
         Ship<Character> s1 = new RectangleShip<Character>("Submarine",new Coordinate(0, 0), 1, 1, 's', '*');
         assertNull(checker.checkPlacement(s1, b));

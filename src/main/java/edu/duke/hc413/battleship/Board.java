@@ -27,9 +27,23 @@ public interface Board<T> {
     String tryAddShip(Ship<T> toAdd);
 
     /**
-     * Get what is at the given coordinate
-     * @param where is the coordinate to check
-     * @return the object at that coordinate, or null if nothing is there
+     * Return information at the given coordinate on the player's own board
+     * @param where is the coordinate
+     * @return the information at the given coordinate on the player's own board
      */
-    T whatIsAt(Coordinate where);
+    T whatIsAtForSelf(Coordinate where);
+
+    /**
+     * Return information at the given coordinate on the enemy's board
+     * @param where is the coordinate
+     * @return the information at the given coordinate on the enemy's board
+     */
+    T whatIsAtForEnemy(Coordinate where);
+
+    /**
+     * Record that the given coordinate was fired at
+     * @param c is the coordinate that was fired at
+     * @return the ship that was hit
+     */
+    Ship<T> fireAt(Coordinate c);
 }

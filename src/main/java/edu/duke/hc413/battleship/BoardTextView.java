@@ -1,5 +1,7 @@
 package edu.duke.hc413.battleship;
 
+import java.util.function.Function;
+
 /**
  * @author HongxiChen
  * @version 1.0 2/3/26
@@ -45,9 +47,10 @@ public class BoardTextView {
 
     /**
      * A  | | | | | | | | |  A
+     * @param getSquareFn get the display info
      * @return board text including top and bottom headers
      */
-    public String displayMyOwnBoard() {
+    protected String displayAnyBoard(Function<Coordinate, Character> getSquareFn) {
         StringBuilder sb = new StringBuilder();
         String header = makeHeader();
         sb.append(header);
@@ -55,7 +58,7 @@ public class BoardTextView {
             char rowLetter = (char) ('A' + r);
             sb.append(rowLetter).append(' ');
             for (int c = 0; c < toDisplay.getWidth(); c++) {
-                Character ch = toDisplay.whatIsAt(new Coordinate(r, c));
+                Character ch = getSquareFn.apply(new Coordinate(r, c));
                 sb.append(ch == null ? ' ' : ch);
                 if (c != toDisplay.getWidth() - 1) {
                     sb.append('|');
@@ -67,5 +70,19 @@ public class BoardTextView {
         return sb.toString();
     }
 
+    /**
+     * @return textual display for this player's own board
+     */
+    public String displayMyOwnBoard() {
+        return displayAnyBoard((c) -> toDisplay.whatIsAtForSelf(c));
+    }
+
+
+    /**
+     * @return textual display for the enemy board
+     */
+    public String displayEnemyBoard() {
+        return displayAnyBoard((c) -> toDisplay.whatIsAtForEnemy(c));
+    }
 
 }

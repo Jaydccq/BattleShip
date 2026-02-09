@@ -14,7 +14,7 @@ class TextPlayerTest {
     private TextPlayer createTextPlayer(String name, int w, int h, String inputData, OutputStream out) {
         BufferedReader input = new BufferedReader(new StringReader(inputData));
         PrintStream output = new PrintStream(out, true);
-        Board<Character> board = new BattleShipBoard<>(w, h);
+        Board<Character> board = new BattleShipBoard<>(w, h, 'X');
         V1ShipFactory shipFactory = new V1ShipFactory();
         return new TextPlayer(name, board, input, output, shipFactory);
     }
