@@ -47,7 +47,7 @@ public class BoardTextView {
 
     /**
      * A  | | | | | | | | |  A
-     * @param getSquareFn get the display info
+     * @param getSquareFn function to get the display info for each coordinate
      * @return board text including top and bottom headers
      */
     protected String displayAnyBoard(Function<Coordinate, Character> getSquareFn) {
@@ -77,12 +77,41 @@ public class BoardTextView {
         return displayAnyBoard((c) -> toDisplay.whatIsAtForSelf(c));
     }
 
-
     /**
      * @return textual display for the enemy board
      */
     public String displayEnemyBoard() {
         return displayAnyBoard((c) -> toDisplay.whatIsAtForEnemy(c));
+    }
+
+    /**
+     * Display my own board on the left and enemy board on the right.
+     * @param enemyView view of enemy board
+     * @param myHeader title shown above the left board
+     * @param enemyHeader title shown above the right board
+     * @return combined side-by-side board display
+     */
+    public String displayMyBoardWithEnemyNextToIt(BoardTextView enemyView, String myHeader, String enemyHeader) {
+        String[] myLines = displayMyOwnBoard().split("\n");
+        String[] enemyLines = enemyView.displayEnemyBoard().split("\n");
+
+        StringBuilder ans = new StringBuilder();
+
+        int width = toDisplay.getWidth();
+        int boardStart = 2 * width + 19;
+        int headerStart = 2 * width + 22;
+
+        ans.append(" ".repeat(5));
+        ans.append(myHeader);
+        ans.append(" ".repeat(Math.max(0, headerStart - (5 + myHeader.length()))));
+        ans.append(enemyHeader).append("\n");
+
+        for (int i = 0; i < myLines.length; i++) {
+            ans.append(myLines[i]);
+            ans.append(" ".repeat(Math.max(0, boardStart - myLines[i].length())));
+            ans.append(enemyLines[i]).append("\n");
+        }
+        return ans.toString();
     }
 
 }

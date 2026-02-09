@@ -101,4 +101,33 @@ public class BoardTextViewTest {
                         "  0|1|2|3\n";
         assertEquals(enemyView, view.displayEnemyBoard());
     }
+
+    @Test
+    public void test_display_two_board() {
+        Board<Character> myBoard = new BattleShipBoard<>(4, 2, 'X');
+        Board<Character> enemyBoard = new BattleShipBoard<>(4, 2, 'X');
+
+        assertNull(myBoard.tryAddShip(new RectangleShip<Character>("Submarine", new Coordinate(0, 0), 2, 1, 's', '*')));
+        assertNull(myBoard.tryAddShip(new RectangleShip<Character>("Destroyer", new Coordinate(1, 1), 3, 1, 'd', '*')));
+
+        assertNull(enemyBoard.tryAddShip(new RectangleShip<Character>("Submarine", new Coordinate(0, 0), 1, 2, 's', '*')));
+        assertNull(enemyBoard.tryAddShip(new RectangleShip<Character>("Destroyer", new Coordinate(0, 1), 3, 1, 'd', '*')));
+        enemyBoard.fireAt(new Coordinate(0, 0));
+        enemyBoard.fireAt(new Coordinate(1, 0));
+        enemyBoard.fireAt(new Coordinate(0, 1));
+        enemyBoard.fireAt(new Coordinate(0, 2));
+        enemyBoard.fireAt(new Coordinate(0, 3));
+        enemyBoard.fireAt(new Coordinate(1, 3));
+
+        BoardTextView myView = new BoardTextView(myBoard);
+        BoardTextView enemyView = new BoardTextView(enemyBoard);
+
+        String expected =
+                "     Your ocean               Enemy ocean\n" +
+                        "  0|1|2|3                    0|1|2|3\n" +
+                        "A s|s| |  A                A s|d|d|d A\n" +
+                        "B  |d|d|d B                B s| | |X B\n" +
+                        "  0|1|2|3                    0|1|2|3\n";
+        assertEquals(expected, myView.displayMyBoardWithEnemyNextToIt(enemyView, "Your ocean", "Enemy ocean"));
+    }
 }
