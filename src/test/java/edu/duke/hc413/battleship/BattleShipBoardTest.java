@@ -93,7 +93,20 @@ public class BattleShipBoardTest {
         assertSame(s1, b.fireAt(new Coordinate(0, 0)));
         assertEquals('*', b.whatIsAtForSelf(new Coordinate(0, 0)));
         assertEquals('s', b.whatIsAtForEnemy(new Coordinate(0, 0)));
+    }
 
+    @Test
+    public void test_all_ships_sunk() {
+        BattleShipBoard<Character> b = new BattleShipBoard<>(2, 2, 'X');
+        Ship<Character> s1 = new RectangleShip<Character>("Destroyer", new Coordinate(0, 0), 1, 1, 's', '*');
+        Ship<Character> s2 = new RectangleShip<Character>("Destroyer", new Coordinate(0, 1), 1, 1, 'd', '*');
+        assertNull(b.tryAddShip(s1));
+        assertNull(b.tryAddShip(s2));
 
+        assertFalse(b.playerAllShipsSunk());
+        b.fireAt(new Coordinate(0, 0));
+        assertFalse(b.playerAllShipsSunk());
+        b.fireAt(new Coordinate(0, 1));
+        assertTrue(b.playerAllShipsSunk());
     }
 }

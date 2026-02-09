@@ -46,4 +46,11 @@ public interface Board<T> {
      * @return the ship that was hit
      */
     Ship<T> fireAt(Coordinate c);
+
+
+    /**
+     * Checks whether all ships are sunk.
+     * @return true if every ship is sunk
+     */
+    boolean playerAllShipsSunk();
 }

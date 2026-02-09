@@ -108,7 +108,7 @@ public class BattleShipBoard<T> implements Board<T> {
     }
 
     /**
-     * Fire at the given coordinate.
+     * Fire at the given coordinate
      * @param c is the coordinate to attack
      * @return the ship that was hit, or null
      */
@@ -122,6 +122,21 @@ public class BattleShipBoard<T> implements Board<T> {
         }
         enemyMisses.add(c);
         return null;
+    }
+
+    /**
+     * Check if all ships are sunk
+     * @return
+     */
+    @Override
+    public boolean playerAllShipsSunk() {
+        for (Ship<T> s : myShips) {
+            if (!s.isSunk()) {
+                return false;
+            }
+        }
+        return true;
+
     }
 
 }
