@@ -28,6 +28,23 @@ public class App {
         player2.doPlacementPhase();
     }
 
+
+    public void doAttackingPhase() throws IOException {
+        while (true) {
+            player1.playOneTurn(player2.getBoard(), player2.getView(), player2.getName());
+            if (player2.getBoard().playerAllShipsSunk()) {
+                player1.announceWin();
+                return;
+            }
+            player2.playOneTurn(player1.getBoard(), player1.getView(), player1.getName());
+            if (player1.getBoard().playerAllShipsSunk()) {
+                player2.announceWin();
+                return;
+            }
+        }
+    }
+
+
     /**
      * The main method to run the game
      * @param args command line arguments
@@ -42,5 +59,6 @@ public class App {
         TextPlayer p2 = new TextPlayer("B", b2, input, System.out, factory);
         App app = new App(p1, p2);
         app.doPlacementPhase();
+        app.doAttackingPhase();
     }
 }

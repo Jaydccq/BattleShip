@@ -72,5 +72,13 @@ public class PlacementTest {
         assertThrows(IllegalArgumentException.class, () -> new Placement((String) null));
     }
 
+    @Test
+    public void test_v2_orientations() {
+        assertEquals('U', new Placement("A0u").getOrientation());
+        assertEquals('R', new Placement("A0r").getOrientation());
+        assertEquals('D', new Placement("A0d").getOrientation());
+        assertEquals('L', new Placement("A0l").getOrientation());
+    }
+
 
 }

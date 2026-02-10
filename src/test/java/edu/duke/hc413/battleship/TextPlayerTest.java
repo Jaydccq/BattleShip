@@ -47,6 +47,7 @@ class TextPlayerTest {
 
         player.doOnePlacement("Destroyer", p -> new V1ShipFactory().makeDestroyer(p));
         String expected = "Player A where do you want to place a Destroyer?\n" +
+                "Current ocean:\n" +
                 "  0|1\n" +
                 "A d|  A\n" +
                 "B d|  B\n" +
@@ -87,6 +88,7 @@ class TextPlayerTest {
         String output = bytes.toString();
         assertTrue(output.contains("That placement is invalid: it does not have the correct format.\n"));
         assertEquals(2, output.split("Player A where do you want to place a Submarine\\?\\n", -1).length - 1);
+        assertTrue(output.contains("Current ocean:\n"));
         assertTrue(output.contains("A s|  A\n"));
         assertTrue(output.contains("B s|  B\n"));
     }
@@ -100,6 +102,7 @@ class TextPlayerTest {
         String output = bytes.toString();
         assertTrue(output.contains("That placement is invalid: it does not have the correct format.\n"));
         assertEquals(2, output.split("Player A where do you want to place a Submarine\\?\\n", -1).length - 1);
+        assertTrue(output.contains("Current ocean:\n"));
         assertTrue(output.contains("A s|  A\n"));
         assertTrue(output.contains("B s|  B\n"));
     }
@@ -113,11 +116,83 @@ class TextPlayerTest {
         String expected = "Player A where do you want to place a Submarine?\n" +
                 "That placement is invalid: the ship goes off the bottom of the board.\n" +
                 "Player A where do you want to place a Submarine?\n" +
+                "Current ocean:\n" +
                 "  0|1\n" +
                 "A s|  A\n" +
                 "B s|  B\n" +
                 "  0|1\n";
         assertEquals(expected, bytes.toString());
+    }
+
+
+    @Test
+    void test_read_coordinate() throws IOException {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        TextPlayer player = createTextPlayer("A", 2, 2, "AA\nA1\n", bytes);
+        Board<Character> enemyBoard = new BattleShipBoard<>(2, 2, 'X');
+
+        Coordinate c = player.readCoordinate("Where do you want to fire?", enemyBoard);
+        assertEquals(new Coordinate(0, 1), c);
+
+        String output = bytes.toString();
+        assertEquals(2, output.split("Where do you want to fire\\?\\n", -1).length - 1);
+        assertEquals(1, output.split("That coordinate is invalid: please try again\\.\\n", -1).length - 1);
+    }
+
+    @Test
+    void test_read_coordinate_out_of_bounds() throws IOException {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        TextPlayer player = createTextPlayer("A", 2, 2, "C0\nA2\nB1\n", bytes);
+        Board<Character> enemyBoard = new BattleShipBoard<>(2, 2, 'X');
+
+        Coordinate c = player.readCoordinate("Where do you want to fire?", enemyBoard);
+        assertEquals(new Coordinate(1, 1), c);
+
+        String output = bytes.toString();
+        assertEquals(3, output.split("Where do you want to fire\\?\\n", -1).length - 1);
+        assertEquals(2, output.split("That coordinate is invalid: please try again\\.\\n", -1).length - 1);
+    }
+
+    @Test
+    void test_read_coordinate_eof() {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        TextPlayer player = createTextPlayer("A", 2, 2, "", bytes);
+        Board<Character> enemyBoard = new BattleShipBoard<>(2, 2, 'X');
+        assertThrows(EOFException.class, () -> player.readCoordinate("Where do you want to fire?", enemyBoard));
+    }
+
+
+    @Test
+    void test_play_one_turn_hit() throws IOException {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        TextPlayer player = createTextPlayer("A", 2, 2, "A0\n", bytes);
+        Board<Character> enemyBoard = new BattleShipBoard<>(2, 2, 'X');
+        assertNull(enemyBoard.tryAddShip(new RectangleShip<Character>("Submarine", new Coordinate(0, 0), 1, 1, 's', '*')));
+        BoardTextView enemyView = new BoardTextView(enemyBoard);
+
+        player.playOneTurn(enemyBoard, enemyView, "B");
+
+        String output = bytes.toString();
+        assertTrue(output.contains("Player A's turn:\n"));
+        assertTrue(output.contains("Player B's ocean"));
+        assertTrue(output.contains("You hit a submarine!\n"));
+        assertTrue(enemyBoard.playerAllShipsSunk());
+    }
+
+    @Test
+    void test_play_one_turn_miss() throws IOException {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        TextPlayer player = createTextPlayer("A", 2, 2, "A1\n", bytes);
+        Board<Character> enemyBoard = new BattleShipBoard<>(2, 2, 'X');
+        assertNull(enemyBoard.tryAddShip(new RectangleShip<Character>("Submarine", new Coordinate(0, 0), 1, 1, 's', '*')));
+        BoardTextView enemyView = new BoardTextView(enemyBoard);
+
+        player.playOneTurn(enemyBoard, enemyView, "B");
+
+        String output = bytes.toString();
+        assertTrue(output.contains("You missed!\n"));
+        assertEquals('X', enemyBoard.whatIsAtForEnemy(new Coordinate(0, 1)));
+        assertFalse(enemyBoard.playerAllShipsSunk());
     }
 
 

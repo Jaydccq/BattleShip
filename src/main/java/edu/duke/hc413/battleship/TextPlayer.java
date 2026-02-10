@@ -86,10 +86,10 @@ public class TextPlayer {
 
 
     /**
-     * Handle the placement of one ship, prompting the user until a valid placement
+     * Handle the placement of one ship, until a valid placement
      *
-     * @param shipName the name of the ship to place
-     * @param createFn the function to create the ship given a Placement
+     * @param shipName the name of the ship
+     * @param createFn  function to create the ship
      * @throws IOException if there is an error reading input
      */
     public void doOnePlacement(String shipName, Function<Placement, Ship<Character>> createFn) throws IOException {
@@ -99,6 +99,7 @@ public class TextPlayer {
                 Ship<Character> ship = createFn.apply(p);
                 String problem = theBoard.tryAddShip(ship);
                 if (problem == null) {
+                    out.println("Current ocean:");
                     out.print(view.displayMyOwnBoard());
                     return;
                 }
@@ -132,5 +133,74 @@ public class TextPlayer {
         for (String shipName : shipsToPlace) {
             doOnePlacement(shipName, shipCreationFns.get(shipName));
         }
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public Board<Character> getBoard() {
+        return theBoard;
+    }
+
+    public BoardTextView getView() {
+        return view;
+    }
+
+
+    /**
+     * Read a coordinate from the user until a valid coordinate
+     * @param prompt the prompt to display
+     * @param enemyBoard the enemy board
+     * @return the Coordinate
+     * @throws IOException if there is an error reading input
+     */
+    public Coordinate readCoordinate(String prompt, Board<Character> enemyBoard) throws IOException {
+        while (true) {
+            out.println(prompt);
+            String s = inputReader.readLine();
+            if (s == null) {
+                throw new EOFException();
+            }
+            try {
+                Coordinate c = new Coordinate(s);
+                if (c.getRow() < 0 || c.getRow() >= enemyBoard.getHeight() ||
+                        c.getColumn() < 0 || c.getColumn() >= enemyBoard.getWidth()) {
+                    throw new IllegalArgumentException("Coordinate out of bounds");
+                }
+                return c;
+            }
+            catch (IllegalArgumentException e) {
+                out.println("That coordinate is invalid: please try again.");
+            }
+        }
+    }
+
+    /**
+     * Handle one turn of this player firing at the enemy board
+     *
+     * @param enemyBoard the enemy board to fire at
+     * @param enemyView the view of the enemy board to display
+     * @param enemyName the name of the enemy player (for display purposes)
+     * @throws IOException if there is an error reading input
+     */
+    public void playOneTurn(Board<Character> enemyBoard, BoardTextView enemyView, String enemyName) throws IOException {
+        out.println("Player " + name + "'s turn:");
+        out.print(view.displayMyBoardWithEnemyNextToIt(enemyView, "Your ocean", "Player " + enemyName + "'s ocean"));
+        Coordinate target = readCoordinate("Player " + name + " where do you want to fire at?", enemyBoard);
+        Ship<Character> hitShip = enemyBoard.fireAt(target);
+        if (hitShip == null) {
+            out.println("You missed!");
+        }
+        else {
+            out.println("You hit a " + hitShip.getName().toLowerCase() + "!");
+        }
+    }
+
+    /**
+     * Print this player's win message to this player's output stream.
+     */
+    public void announceWin() {
+        out.println("Player " + name + " wins!");
     }
 }
