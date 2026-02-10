@@ -19,6 +19,10 @@ class TextPlayerTest {
         return new TextPlayer(name, board, input, output, shipFactory);
     }
 
+    private int countOccurrences(String text, String target) {
+        return text.split(java.util.regex.Pattern.quote(target), -1).length - 1;
+    }
+
     @Test
     void test_read_placement() throws IOException {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
@@ -193,6 +197,31 @@ class TextPlayerTest {
         assertTrue(output.contains("You missed!\n"));
         assertEquals('X', enemyBoard.whatIsAtForEnemy(new Coordinate(0, 1)));
         assertFalse(enemyBoard.playerAllShipsSunk());
+    }
+
+    @Test
+    void test_do_placement_phase() throws IOException {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        String input = "A0V\nA1V\nA2V\nA3V\nA4V\nA5V\nA6V\nA7V\nA8V\nA9V\n";
+        TextPlayer player = createTextPlayer("A", 10, 20, input, bytes);
+
+        player.doPlacementPhase();
+
+        String output = bytes.toString();
+        assertTrue(output.contains("Player A: you are going to place the following ships.\n"));
+        assertTrue(output.contains("For each ship, type the coordinate of the upper-left corner,followed by its orientation.\n"));
+        assertTrue(output.contains("Submarines and Destroyers use H (horizontal) or V (vertical).\n"));
+        assertTrue(output.contains("Battleships and Carriers use U, R, D, or L.\n"));
+        assertTrue(output.contains("2 \"Submarines\" ships that are 1x2\n"));
+        assertTrue(output.contains("3 \"Destroyers\" that are 1x3\n"));
+        assertTrue(output.contains("3 \"Battleships\" that are T-shaped\n"));
+        assertTrue(output.contains("2 \"Carriers\" that are Z-shaped\n"));
+
+        assertEquals(2, countOccurrences(output, "Player A where do you want to place a Submarine?\n"));
+        assertEquals(3, countOccurrences(output, "Player A where do you want to place a Destroyer?\n"));
+        assertEquals(3, countOccurrences(output, "Player A where do you want to place a Battleship?\n"));
+        assertEquals(2, countOccurrences(output, "Player A where do you want to place a Carrier?\n"));
+        assertEquals(10, countOccurrences(output, "Current ocean:\n"));
     }
 
 

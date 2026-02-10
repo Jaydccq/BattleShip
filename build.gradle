@@ -57,6 +57,8 @@ clover {
     }
     compiler {
         debug = true
+        sourceCompatibility = '1.8'
+        targetCompatibility = '1.8'
     }
 }
 

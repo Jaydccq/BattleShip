@@ -120,15 +120,15 @@ public class TextPlayer {
      */
     public void doPlacementPhase() throws IOException {
         out.print(view.displayMyOwnBoard());
-        out.println("Player " + name + ": you are going to place the following ships (which are all rectangular).");
-        out.println("For each ship, type the coordinate of the upper left side of the ship,");
-        out.println("followed by either H (for horizontal) or V (for vertical).");
-        out.println("For example M4H would place a ship horizontally starting at M4 and going to the right. You have");
+        out.println("Player " + name + ": you are going to place the following ships.");
+        out.println("For each ship, type the coordinate of the upper-left corner,followed by its orientation.");
+        out.println("Submarines and Destroyers use H (horizontal) or V (vertical).");
+        out.println("Battleships and Carriers use U, R, D, or L.");
         out.println();
-        out.println("2 \"Submarines\" ships that are 1x2 ");
+        out.println("2 \"Submarines\" ships that are 1x2");
         out.println("3 \"Destroyers\" that are 1x3");
-        out.println("3 \"Battleships\" that are 1x4");
-        out.println("2 \"Carriers\" that are 1x6");
+        out.println("3 \"Battleships\" that are T-shaped");
+        out.println("2 \"Carriers\" that are Z-shaped");
         out.println();
         for (String shipName : shipsToPlace) {
             doOnePlacement(shipName, shipCreationFns.get(shipName));

@@ -1,6 +1,7 @@
 package edu.duke.hc413.battleship;
 
 import java.util.HashMap;
+import java.util.HashSet;
 
 /**
  * @author HongxiChen
@@ -22,6 +23,12 @@ public abstract class BasicShip<T> implements Ship<T> {
     protected final ShipDisplayInfo<T> enemyDisplayInfo;
 
 
+    /**
+     * Create a BasicShip with the given coordinates
+     * @param where the coordinates
+     * @param myDisplayInfo display information
+     * @param enemyDisplayInfo display information for enemy
+     */
     public BasicShip(Iterable<Coordinate> where, ShipDisplayInfo<T> myDisplayInfo, ShipDisplayInfo<T> enemyDisplayInfo) {
         this.myPieces = new HashMap<>();
         for (Coordinate c : where) {
@@ -29,6 +36,47 @@ public abstract class BasicShip<T> implements Ship<T> {
         }
         this.myDisplayInfo = myDisplayInfo;
         this.enemyDisplayInfo = enemyDisplayInfo;
+    }
+
+    /**
+     * Convert the up shape
+     * @param upShape shape of this ship
+     * @param placement placement of this ship
+     * @return Coordinates occupied by this ship
+     */
+    protected static HashSet<Coordinate> makeCoordsFromUpShape(int[][] upShape, Placement placement) {
+        int turns = ShipOrientation.fromChar(placement.getOrientation()).getTurn();
+        int[][] rotated = new int[upShape.length][2];
+        int minRow = Integer.MAX_VALUE;
+        int minCol = Integer.MAX_VALUE;
+
+        for (int i = 0; i < upShape.length; i++) {
+            int row = upShape[i][0];
+            int col = upShape[i][1];
+            for (int t = 0; t < turns; t++) {
+                int newRow = col;
+                int newCol = -row;
+                row = newRow;
+                col = newCol;
+            }
+            rotated[i][0] = row;
+            rotated[i][1] = col;
+            if (row < minRow) {
+                minRow = row;
+            }
+            if (col < minCol) {
+                minCol = col;
+            }
+        }
+
+        HashSet<Coordinate> coords = new HashSet<>();
+        Coordinate upperLeft = placement.getWhere();
+        for (int i = 0; i < rotated.length; i++) {
+            int row = rotated[i][0] - minRow + upperLeft.getRow();
+            int col = rotated[i][1] - minCol + upperLeft.getColumn();
+            coords.add(new Coordinate(row, col));
+        }
+        return coords;
     }
 
     /**
@@ -41,6 +89,11 @@ public abstract class BasicShip<T> implements Ship<T> {
     }
 
 
+    /**
+     * Check if the given Coordinate is part of this Ship
+     * @param c is the Coordinate
+     * @throws IllegalArgumentException if the given Coordinate is not part of this Ship
+     */
     protected void checkCoordinateInThisShip(Coordinate c) {
         if (!myPieces.containsKey(c)) {
             throw new IllegalArgumentException("This Coordinate not part of ship: " + c);
