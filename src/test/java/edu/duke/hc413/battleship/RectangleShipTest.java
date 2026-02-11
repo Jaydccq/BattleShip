@@ -7,7 +7,9 @@ package edu.duke.hc413.battleship;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -47,6 +49,24 @@ public class RectangleShipTest {
     public void test_checkCoordinate_not_in() {
         RectangleShip<Character> s = new RectangleShip<Character>("Submarine",new Coordinate(0, 0), 1, 2, 's', '*');
         assertThrows(IllegalArgumentException.class, () -> s.wasHitAt(new Coordinate(5, 5)));
+    }
+
+    @Test
+    public void test_getCoordinatesInOrder_returns_copy_in_fixed_order() {
+        RectangleShip<Character> s = new RectangleShip<Character>("Destroyer", new Coordinate(1, 2), 2, 2, 'd', '*');
+        List<Coordinate> expected = List.of(
+                new Coordinate(1, 2),
+                new Coordinate(1, 3),
+                new Coordinate(2, 2),
+                new Coordinate(2, 3)
+        );
+
+        ArrayList<Coordinate> actual = new ArrayList<>();
+        for (Coordinate c : s.getCoordinatesInOrder()) {
+            actual.add(c);
+        }
+        assertEquals(expected, actual);
+
     }
 
 }

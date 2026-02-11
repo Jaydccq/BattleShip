@@ -109,4 +109,35 @@ public class BattleShipBoardTest {
         b.fireAt(new Coordinate(0, 1));
         assertTrue(b.playerAllShipsSunk());
     }
+
+    @Test
+    public void test_remove_ship() {
+        BattleShipBoard<Character> b = new BattleShipBoard<>(3, 3, 'X');
+        Ship<Character> s1 = new RectangleShip<Character>("Submarine", new Coordinate(0, 0), 1, 1, 's', '*');
+        Ship<Character> s2 = new RectangleShip<Character>("Submarine", new Coordinate(0, 1), 1, 1, 's', '*');
+
+        assertNull(b.tryAddShip(s1));
+        assertSame(s1, b.getShipAt(new Coordinate(0, 0)));
+
+        assertTrue(b.removeShip(s1));
+        assertNull(b.getShipAt(new Coordinate(0, 0)));
+
+        assertFalse(b.removeShip(s1));
+        assertFalse(b.removeShip(s2));
+    }
+
+    @Test
+    public void test_fire_at_miss() {
+        BattleShipBoard<Character> b = new BattleShipBoard<>(2, 2, 'X');
+        Coordinate c = new Coordinate(0, 0);
+        Ship<Character> s1 = new RectangleShip<Character>("Submarine", c, 1, 1, 's', '*');
+        assertNull(b.tryAddShip(s1));
+
+        assertSame(s1, b.fireAt(c));
+        assertEquals('s', b.whatIsAtForEnemy(c));
+
+        assertTrue(b.removeShip(s1));
+        assertNull(b.fireAt(c));
+        assertEquals('s', b.whatIsAtForEnemy(c));
+    }
 }

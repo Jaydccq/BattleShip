@@ -54,5 +54,18 @@ public interface Board<T> {
      */
     boolean playerAllShipsSunk();
 
+    /**
+     * Get the ship at the given coordinate
+     * @param where is the coordinate to check
+     * @return the ship at the given coordinate, or null if there is no ship
+     */
+    Ship<T> getShipAt(Coordinate where);
+
+    /**
+     * Remove the given ship from the board
+     * @param toRemove is the ship to remove
+     * @return true if the ship was removed successfully, false if the ship was not found
+     */
+    boolean removeShip(Ship<T> toRemove);
 
 }

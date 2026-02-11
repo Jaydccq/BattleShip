@@ -1,7 +1,9 @@
 package edu.duke.hc413.battleship;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 
 /**
  * @author HongxiChen
@@ -19,6 +21,7 @@ public abstract class BasicShip<T> implements Ship<T> {
      * if myPieces.get(c)  is true, c is part of this ship and has been hit
      */
     protected final HashMap<Coordinate,Boolean> myPieces;
+    protected final ArrayList<Coordinate> coordinateOrder;
     protected final ShipDisplayInfo<T> myDisplayInfo;
     protected final ShipDisplayInfo<T> enemyDisplayInfo;
 
@@ -31,7 +34,9 @@ public abstract class BasicShip<T> implements Ship<T> {
      */
     public BasicShip(Iterable<Coordinate> where, ShipDisplayInfo<T> myDisplayInfo, ShipDisplayInfo<T> enemyDisplayInfo) {
         this.myPieces = new HashMap<>();
+        this.coordinateOrder = new ArrayList<>();
         for (Coordinate c : where) {
+            coordinateOrder.add(c);
             myPieces.put(c, false);
         }
         this.myDisplayInfo = myDisplayInfo;
@@ -69,7 +74,7 @@ public abstract class BasicShip<T> implements Ship<T> {
             }
         }
 
-        HashSet<Coordinate> coords = new HashSet<>();
+        HashSet<Coordinate> coords = new LinkedHashSet<>();
         Coordinate upperLeft = placement.getWhere();
         for (int i = 0; i < rotated.length; i++) {
             int row = rotated[i][0] - minRow + upperLeft.getRow();
@@ -156,5 +161,14 @@ public abstract class BasicShip<T> implements Ship<T> {
     @Override
     public Iterable<Coordinate> getCoordinates() {
         return myPieces.keySet();
+    }
+
+    /**
+     * Get the coordinates of this ship in the order specified by UP_SHAP
+     * @return the coordinates
+     */
+    @Override
+    public Iterable<Coordinate> getCoordinatesInOrder() {
+        return new ArrayList<>(coordinateOrder);
     }
 }

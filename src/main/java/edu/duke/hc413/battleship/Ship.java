@@ -59,4 +59,10 @@ public interface Ship<T> {
      * @return An Iterable with the coordinates that this Ship occupies
      */
     public Iterable<Coordinate> getCoordinates();
+
+    /**
+     * Get the coordinates of this ship in the order specified by UP_SHAP
+     * @return the coordinates
+     */
+    public Iterable<Coordinate> getCoordinatesInOrder();
 }

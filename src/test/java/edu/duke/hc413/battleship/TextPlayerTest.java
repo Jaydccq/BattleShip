@@ -1,11 +1,10 @@
 package edu.duke.hc413.battleship;
 
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.parallel.ResourceAccessMode;
-import org.junit.jupiter.api.parallel.ResourceLock;
-import org.junit.jupiter.api.parallel.Resources;
 
 import java.io.*;
+import java.lang.reflect.Method;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -14,9 +13,9 @@ class TextPlayerTest {
     private TextPlayer createTextPlayer(String name, int w, int h, String inputData, OutputStream out) {
         BufferedReader input = new BufferedReader(new StringReader(inputData));
         PrintStream output = new PrintStream(out, true);
-        Board<Character> board = new BattleShipBoard<>(w, h, 'X');
+        Board<Character> b = new BattleShipBoard<>(w, h, 'X');
         V1ShipFactory shipFactory = new V1ShipFactory();
-        return new TextPlayer(name, board, input, output, shipFactory);
+        return new TextPlayer(name, b, input, output, shipFactory);
     }
 
     private int countOccurrences(String text, String target) {
@@ -29,7 +28,7 @@ class TextPlayerTest {
         TextPlayer player = createTextPlayer("A", 10, 20, "B2V\nC8H\na4v\n", bytes);
 
         String prompt = "Please enter a location for a ship:";
-        Placement[] expected = new Placement[] {
+        Placement[] expected = new Placement[]{
                 new Placement(new Coordinate(1, 2), 'V'),
                 new Placement(new Coordinate(2, 8), 'H'),
                 new Placement(new Coordinate(0, 4), 'V')
@@ -224,5 +223,65 @@ class TextPlayerTest {
         assertEquals(10, countOccurrences(output, "Current ocean:\n"));
     }
 
+    @Test
+    void test_do_move_action_success() throws Exception {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        Board<Character> b = new BattleShipBoard<>(6, 6, 'X');
+        BufferedReader input = new BufferedReader(new StringReader("A0\nC1H\n"));
+        PrintStream output = new PrintStream(bytes, true);
+        TextPlayer player = new TextPlayer("A", b, input, output, new V1ShipFactory());
+        Ship<Character> destroyer = new V1ShipFactory().makeDestroyer(new Placement("A0H"));
+        assertNull(b.tryAddShip(destroyer));
+        b.fireAt(new Coordinate(0, 1));
+        player.doMoveAction();
+        Ship<Character> moved = b.getShipAt(new Coordinate(2, 1));
+        assertNotNull(moved);
+        assertEquals("Destroyer", moved.getName());
+        assertNull(b.getShipAt(new Coordinate(0, 0)));
+        assertFalse(moved.wasHitAt(new Coordinate(2, 1)));
+        assertTrue(moved.wasHitAt(new Coordinate(2, 2)));
+        assertFalse(moved.wasHitAt(new Coordinate(2, 3)));
+        assertTrue(bytes.toString().contains("You moved your destroyer.\n"));
+    }
 
+    @Test
+    void test_do_move_action_invalid_no_ship() throws Exception {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        TextPlayer player = createTextPlayer("A", 6, 6, "A0\n", bytes);
+        player.doMoveAction();
+        String output = bytes.toString();
+        assertTrue(output.contains("Player A choose one of your ship coordinates to move:\n"));
+        assertTrue(output.contains("That move is invalid: there is no ship at that coordinate.\n"));
+    }
+
+    @Test
+    void test_do_move_action_invalid_format() throws Exception {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        Board<Character> b = new BattleShipBoard<>(6, 6, 'X');
+        BufferedReader input = new BufferedReader(new StringReader("A0\nD1Z\n"));
+        PrintStream output = new PrintStream(bytes, true);
+        TextPlayer player = new TextPlayer("A", b, input, output, new V1ShipFactory());
+        assertNull(b.tryAddShip(new V1ShipFactory().makeDestroyer(new Placement("A0H"))));
+        player.doMoveAction();
+        assertNotNull(b.getShipAt(new Coordinate(0, 0)));
+        assertTrue(bytes.toString().contains("That move is invalid: it does not have the correct format.\n"));
+    }
+
+
+    @Test
+    void test_do_move_action_add_ship_fails() throws Exception {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        Board<Character> b = new BattleShipBoard<>(6, 6, 'X');
+        BufferedReader input = new BufferedReader(new StringReader("A0\nC0H\n"));
+        PrintStream output = new PrintStream(bytes, true);
+        TextPlayer player = new TextPlayer("A", b, input, output, new V1ShipFactory());
+        Ship<Character> oldShip = new V1ShipFactory().makeDestroyer(new Placement("A0H"));
+        assertNull(b.tryAddShip(oldShip));
+        assertNull(b.tryAddShip(new V1ShipFactory().makeSubmarine(new Placement("C0H"))));
+        oldShip.recordHitAt(new Coordinate(0, 2));
+        player.doMoveAction();
+        assertEquals(oldShip, b.getShipAt(new Coordinate(0, 1)));
+        assertTrue(oldShip.wasHitAt(new Coordinate(0, 2)));
+        assertTrue(bytes.toString().contains("That placement is invalid: the ship overlaps another ship.\n"));
+    }
 }

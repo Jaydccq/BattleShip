@@ -4,9 +4,7 @@ import java.io.BufferedReader;
 import java.io.EOFException;
 import java.io.IOException;
 import java.io.PrintStream;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
+import java.util.*;
 import java.util.function.Function;
 
 /**
@@ -23,6 +21,9 @@ public class TextPlayer {
     private final AbstractShipFactory<Character> shipFactory;
     private final ArrayList<String> shipsToPlace;
     private final HashMap<String, Function<Placement, Ship<Character>>> shipCreationFns;
+    private int movesRemaining;
+    private int sonarRemaining;
+
 
     /**
      * Construct TextPlayer with the given name, board, input reader, output stream, and ship factory
@@ -43,6 +44,8 @@ public class TextPlayer {
         this.shipFactory = shipFactory;
         this.shipsToPlace = new ArrayList<>();
         this.shipCreationFns = new HashMap<>();
+        this.movesRemaining = 3;
+        this.sonarRemaining = 3;
         setupShipCreationMap();
         setupShipCreationList();
     }
@@ -173,6 +176,83 @@ public class TextPlayer {
             catch (IllegalArgumentException e) {
                 out.println("That coordinate is invalid: please try again.");
             }
+        }
+    }
+
+    /**
+     * Get the coordinates of a ship in a consistent order
+     * @param ship
+     * @return
+     */
+    private ArrayList<Coordinate> indexedCoordinates(Ship<Character> ship) {
+        ArrayList<Coordinate> coords = new ArrayList<>();
+        for (Coordinate c : ship.getCoordinatesInOrder()) {
+            coords.add(c);
+        }
+        return coords;
+    }
+
+    /**
+     * Capture the hit pattern of a ship of the ship's coordinates
+     * @param ship the ship
+     * @return a list of booleans indicating which coordinates of the ship have been hit
+     */
+    private ArrayList<Boolean> captureHit(Ship<Character> ship) {
+        ArrayList<Boolean> ans = new ArrayList<>();
+        List<Coordinate> coords = indexedCoordinates(ship);
+        for (Coordinate c : coords) {
+            ans.add(ship.wasHitAt(c));
+        }
+        return ans;
+    }
+
+    /**
+     * Apply a hit pattern to a ship
+     * @param ship the ship
+     * @param hitPattern the list of booleans indicating which coordinates of the ship have been hit
+     */
+    private void applyHit(Ship<Character> ship, ArrayList<Boolean> hitPattern) {
+        List<Coordinate> coords = indexedCoordinates(ship);
+        int n = Math.min(coords.size(), hitPattern.size());
+        for (int i = 0; i < n; i++) {
+            if (hitPattern.get(i)) {
+                ship.recordHitAt(coords.get(i));
+            }
+        }
+    }
+
+    public boolean doMoveAction() throws IOException {
+        try {
+            Coordinate from = readCoordinate("Player " + name + " choose one of your ship coordinates to move:", theBoard);
+            Ship<Character> oldShip = theBoard.getShipAt(from);
+            if (oldShip == null) {
+                out.println("That move is invalid: there is no ship at that coordinate.");
+                return false;
+            }
+
+            Placement newPlacement = readPlacement("Player " + name + " where do you want to move your " + oldShip.getName() + "?");
+
+            Function<Placement, Ship<Character>> createFn = shipCreationFns.get(oldShip.getName());
+
+            Ship<Character> newShip = createFn.apply(newPlacement);
+            ArrayList<Boolean> hitPattern = captureHit(oldShip);
+
+            theBoard.removeShip(oldShip);
+            String error = theBoard.tryAddShip(newShip);
+            if (error != null) {
+                theBoard.tryAddShip(oldShip);
+                out.println(error);
+                return false;
+            }
+
+            applyHit(newShip, hitPattern);
+            movesRemaining--;
+            out.println("You moved your " + oldShip.getName().toLowerCase() + ".");
+            return true;
+        }
+        catch (IllegalArgumentException e) {
+            out.println("That move is invalid: it does not have the correct format.");
+            return false;
         }
     }
 

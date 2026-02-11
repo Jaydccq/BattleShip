@@ -1,6 +1,7 @@
 package edu.duke.hc413.battleship;
 
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 
 /**
  * @author HongxiChen
@@ -24,7 +25,7 @@ public class RectangleShip<T> extends BasicShip<T> {
      * @return a set containing all coordinates in the rectangle
      */
     public static HashSet<Coordinate> makeCoords(Coordinate upperLeft, int width, int height) {
-        HashSet<Coordinate> coords_set = new HashSet<>();
+        HashSet<Coordinate> coords_set = new LinkedHashSet<>();
         for (int r = 0; r < height; r++) {
             for (int c = 0; c < width; c++) {
                 coords_set.add(new Coordinate(upperLeft.getRow() + r, upperLeft.getColumn() + c));

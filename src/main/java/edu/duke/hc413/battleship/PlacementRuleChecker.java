@@ -20,7 +20,9 @@ public abstract class PlacementRuleChecker<T> {
      * @return
      */
     protected abstract String checkMyRule(Ship<T> theShip, Board<T> theBoard);
-    //if we fail our own rule: stop the placement is not legal
+    /**
+     * if we fail our own rule: stop the placement is not legal
+     */
     public String checkPlacement(Ship<T> theShip, Board<T> theBoard) {
         String problem = checkMyRule(theShip, theBoard);
         if (problem != null) {

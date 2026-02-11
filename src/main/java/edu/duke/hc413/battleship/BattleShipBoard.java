@@ -1,6 +1,7 @@
 package edu.duke.hc413.battleship;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 
 /**
@@ -23,6 +24,7 @@ public class BattleShipBoard<T> implements Board<T> {
     private final PlacementRuleChecker<T> placementChecker;
     private final HashSet<Coordinate> enemyMisses;
     private final T missInfo;
+    private final HashMap<Coordinate, T> enemyHits;
 
     /**
      * Construct a BattleShipBoard with width and height
@@ -45,7 +47,9 @@ public class BattleShipBoard<T> implements Board<T> {
         this.myShips = new ArrayList<>();
         this.placementChecker = placementChecker;
         this.enemyMisses = new HashSet<>();
+        this.enemyHits = new HashMap<>();
         this.missInfo = missInfo;
+
     }
 
     public BattleShipBoard(int w, int h, T missInfo) {
@@ -85,13 +89,19 @@ public class BattleShipBoard<T> implements Board<T> {
      * @return the object at that coordinate
      */
     protected T whatIsAt(Coordinate where, boolean isSelf) {
+        if (!isSelf) {
+            if (enemyHits.containsKey(where)) {
+                return enemyHits.get(where);
+            }
+            if (enemyMisses.contains(where)) {
+                return missInfo;
+            }
+            return null;
+        }
         for (Ship<T> s : myShips) {
             if (s.occupiesCoordinates(where)) {
-                return s.getDisplayInfoAt(where, isSelf);
+                return s.getDisplayInfoAt(where, true);
             }
-        }
-        if (!isSelf && enemyMisses.contains(where)) {
-            return missInfo;
         }
         return null;
     }
@@ -114,13 +124,16 @@ public class BattleShipBoard<T> implements Board<T> {
      */
     @Override
     public Ship<T> fireAt(Coordinate c) {
-        for (Ship<T> s : myShips) {
-            if (s.occupiesCoordinates(c)) {
-                s.recordHitAt(c);
-                return s;
-            }
+        Ship<T> hit = getShipAt(c);
+        if (hit != null) {
+            hit.recordHitAt(c);
+            enemyMisses.remove(c);
+            enemyHits.put(c, hit.getDisplayInfoAt(c, false));
+            return hit;
         }
-        enemyMisses.add(c);
+        if (!enemyHits.containsKey(c)) {
+            enemyMisses.add(c);
+        }
         return null;
     }
 
@@ -138,5 +151,31 @@ public class BattleShipBoard<T> implements Board<T> {
         return true;
 
     }
+
+    /**
+     * Get the ship at the given coordinate
+     * @param where is the coordinate to check
+     * @return the ship at the given coordinate, or null if there is no ship
+     */
+    @Override
+    public Ship<T> getShipAt(Coordinate where) {
+        for (Ship<T> s : myShips) {
+            if (s.occupiesCoordinates(where)) {
+                return s;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Remove the given ship from the board
+     * @param toRemove is the ship to remove
+     * @return true if the ship was removed successfully, false if the ship was not found
+     */
+    @Override
+    public boolean removeShip(Ship<T> toRemove) {
+        return myShips.remove(toRemove);
+    }
+
 
 }
