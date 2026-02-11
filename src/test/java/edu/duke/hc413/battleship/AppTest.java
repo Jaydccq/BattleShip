@@ -1,5 +1,11 @@
 package edu.duke.hc413.battleship;
 
+/**
+ *
+ * @author HongxiChen
+ * @version 1.0 2/4/26
+ */
+
 import edu.duke.hc413.battleship.App;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -11,7 +17,7 @@ import java.io.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class AppTest {
+public class AppTest {
 
     private void runMainFortestN(String inputFile, String outputFile) throws IOException {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();

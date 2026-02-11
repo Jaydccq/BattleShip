@@ -1,13 +1,16 @@
 package edu.duke.hc413.battleship;
 
-import org.junit.jupiter.api.Disabled;
+/**
+ *
+ * @author HongxiChen
+ * @version 1.0 2/8/26
+ */
+
 import org.junit.jupiter.api.Test;
-
 import java.io.*;
-
 import static org.junit.jupiter.api.Assertions.*;
 
-class TextPlayerTest {
+public class TextPlayerTest {
 
     private TextPlayer createTextPlayer(String name, int w, int h, String inputData, OutputStream out) {
         BufferedReader input = new BufferedReader(new StringReader(inputData));

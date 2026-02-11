@@ -14,7 +14,7 @@ import static java.lang.Math.abs;
  * @author HongxiChen
  * @version 1.0 2/7/26
  */
-public class TextPlayer {
+public class TextPlayer implements GamePlayer{
     private final String name;
     private final Board<Character> theBoard;
     private final BoardTextView view;
@@ -52,8 +52,8 @@ public class TextPlayer {
         setupShipCreationList();
     }
 
-    /** Set up the mapping from ship names to their creation functions using the ship factory
-     *
+    /**
+     *  Set up the mapping from ship names to their creation functions using the ship factory
      */
     protected void setupShipCreationMap() {
         shipCreationFns.put("Submarine", (p) -> shipFactory.makeSubmarine(p));
@@ -123,6 +123,7 @@ public class TextPlayer {
      *
      * @throws IOException if there is an error reading input
      */
+    @Override
     public void doPlacementPhase() throws IOException {
         out.print(view.displayMyOwnBoard());
         out.println("Player " + name + ": you are going to place the following ships.");
@@ -140,14 +141,17 @@ public class TextPlayer {
         }
     }
 
+    @Override
     public String getName() {
         return name;
     }
 
+    @Override
     public Board<Character> getBoard() {
         return theBoard;
     }
 
+    @Override
     public BoardTextView getView() {
         return view;
     }
@@ -384,6 +388,7 @@ public class TextPlayer {
      * @param enemyName the name of the enemy player (for display purposes)
      * @throws IOException if there is an error reading input
      */
+    @Override
     public void playOneTurn(Board<Character> enemyBoard, BoardTextView enemyView, String enemyName) throws IOException {
         out.println("Player " + name + "'s turn:");
         out.print(view.displayMyBoardWithEnemyNextToIt(enemyView, "Your ocean", "Player " + enemyName + "'s ocean"));
@@ -408,6 +413,7 @@ public class TextPlayer {
     /**
      * Print this player's win message to this player's output stream.
      */
+    @Override
     public void announceWin() {
         out.println("Player " + name + " wins!");
     }
