@@ -4,7 +4,6 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.io.*;
-import java.lang.reflect.Method;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -168,7 +167,7 @@ class TextPlayerTest {
     @Test
     void test_play_one_turn_hit() throws IOException {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        TextPlayer player = createTextPlayer("A", 2, 2, "A0\n", bytes);
+        TextPlayer player = createTextPlayer("A", 2, 2, "F\nA0\n", bytes);
         Board<Character> enemyBoard = new BattleShipBoard<>(2, 2, 'X');
         assertNull(enemyBoard.tryAddShip(new RectangleShip<Character>("Submarine", new Coordinate(0, 0), 1, 1, 's', '*')));
         BoardTextView enemyView = new BoardTextView(enemyBoard);
@@ -185,7 +184,7 @@ class TextPlayerTest {
     @Test
     void test_play_one_turn_miss() throws IOException {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        TextPlayer player = createTextPlayer("A", 2, 2, "A1\n", bytes);
+        TextPlayer player = createTextPlayer("A", 2, 2, "F\nA1\n", bytes);
         Board<Character> enemyBoard = new BattleShipBoard<>(2, 2, 'X');
         assertNull(enemyBoard.tryAddShip(new RectangleShip<Character>("Submarine", new Coordinate(0, 0), 1, 1, 's', '*')));
         BoardTextView enemyView = new BoardTextView(enemyBoard);
@@ -284,4 +283,128 @@ class TextPlayerTest {
         assertTrue(oldShip.wasHitAt(new Coordinate(0, 2)));
         assertTrue(bytes.toString().contains("That placement is invalid: the ship overlaps another ship.\n"));
     }
+
+    @Test
+    void test_play_one_turn_sonar_scan() throws IOException {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        TextPlayer player = createTextPlayer("A", 6, 6, "S\nD3\n", bytes);
+        Board<Character> enemyBoard = new BattleShipBoard<>(6, 6, 'X');
+        assertNull(enemyBoard.tryAddShip(new RectangleShip<Character>("Submarine", new Coordinate(0, 1), 1, 1, 's', '*')));
+        assertNull(enemyBoard.tryAddShip(new RectangleShip<Character>("Submarine", new Coordinate(5, 3), 1, 1, 's', '*')));
+        assertNull(enemyBoard.tryAddShip(new RectangleShip<Character>("Destroyer", new Coordinate(2, 4), 1, 1, 'd', '*')));
+        assertNull(enemyBoard.tryAddShip(new RectangleShip<Character>("Battleship", new Coordinate(1, 3), 1, 1, 'b', '*')));
+        assertNull(enemyBoard.tryAddShip(new RectangleShip<Character>("Battleship", new Coordinate(3, 5), 1, 1, 'b', '*')));
+        assertNull(enemyBoard.tryAddShip(new RectangleShip<Character>("Carrier", new Coordinate(3, 3), 1, 1, 'c', '*')));
+        assertNull(enemyBoard.tryAddShip(new RectangleShip<Character>("Carrier", new Coordinate(0, 0), 1, 1, 'c', '*')));
+
+        BoardTextView enemyView = new BoardTextView(enemyBoard);
+
+        player.playOneTurn(enemyBoard, enemyView, "B");
+
+        String output = bytes.toString();
+        assertTrue(output.contains("Submarines occupy 1 squares\n"));
+        assertTrue(output.contains("Destroyers occupy 1 squares\n"));
+        assertTrue(output.contains("Battleships occupy 2 squares\n"));
+        assertTrue(output.contains("Carriers occupy 1 squares\n"));
+    }
+
+    @Test
+    void test_play_one_turn_sonar_remaining_decrements() throws IOException {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        TextPlayer player = createTextPlayer("A", 6, 6, "S\nD3\nF\nA0\n", bytes);
+        Board<Character> enemyBoard = new BattleShipBoard<>(6, 6, 'X');
+        assertNull(enemyBoard.tryAddShip(new RectangleShip<Character>("Submarine", new Coordinate(0, 0), 1, 1, 's', '*')));
+        BoardTextView enemyView = new BoardTextView(enemyBoard);
+
+        player.playOneTurn(enemyBoard, enemyView, "B");
+        player.playOneTurn(enemyBoard, enemyView, "B");
+
+        String output = bytes.toString();
+        assertTrue(output.contains(" S Sonar scan (3 remaining)\n"));
+        assertTrue(output.contains(" S Sonar scan (2 remaining)\n"));
+        assertTrue(output.contains("You hit a submarine!\n"));
+    }
+
+    @Test
+    void test_play_one_turn_move_success() throws IOException {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        Board<Character> myBoard = new BattleShipBoard<>(6, 6, 'X');
+        BufferedReader input = new BufferedReader(new StringReader("M\nA0\nC1H\n"));
+        TextPlayer player = new TextPlayer("A", myBoard, input, new PrintStream(bytes, true), new V1ShipFactory());
+        assertNull(myBoard.tryAddShip(new V1ShipFactory().makeDestroyer(new Placement("A0H"))));
+
+        Board<Character> enemyBoard = new BattleShipBoard<>(6, 6, 'X');
+        BoardTextView enemyView = new BoardTextView(enemyBoard);
+        player.playOneTurn(enemyBoard, enemyView, "B");
+
+        assertNotNull(myBoard.getShipAt(new Coordinate(2, 1)));
+        assertNull(myBoard.getShipAt(new Coordinate(0, 0)));
+        assertTrue(bytes.toString().contains("You moved your destroyer.\n"));
+    }
+
+    @Test
+    void test_read_action_choice_empty_then_move() throws Exception {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        TextPlayer player = createTextPlayer("A", 2, 2, "\nM\n", bytes);
+        player.readActionChoice();
+        String output = bytes.toString();
+        assertTrue(output.contains("That action is invalid: please try again.\n"));
+        assertTrue(output.contains(" M Move a ship to another square (3 remaining)\n"));
+        assertTrue(output.contains(" S Sonar scan (3 remaining)\n"));
+    }
+
+    @Test
+    void test_play_one_turn_move_invalid_then_sonar() throws IOException {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        TextPlayer player = createTextPlayer("A", 2, 2, "M\nA0\nS\nA0\n", bytes);
+        Board<Character> enemyBoard = new BattleShipBoard<>(2, 2, 'X');
+        assertNull(enemyBoard.tryAddShip(new RectangleShip<Character>("Destroyer", new Coordinate(0, 0), 1, 1, 'd', '*')));
+        BoardTextView enemyView = new BoardTextView(enemyBoard);
+        player.playOneTurn(enemyBoard, enemyView, "B");
+        String output = bytes.toString();
+        assertTrue(output.contains("That move is invalid: there is no ship at that coordinate.\n"));
+        assertTrue(output.contains("Destroyers occupy 1 squares\n"));
+    }
+    @Test
+    void test_read_action_choice_eof() {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        TextPlayer player = createTextPlayer("A", 2, 2, "", bytes);
+        assertThrows(EOFException.class, player::readActionChoice);
+        String output = bytes.toString();
+    }
+
+    @Test
+    void test_read_action_choice_no_special_actions_when_both_remaining_zero() throws IOException {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        Board<Character> myBoard = new BattleShipBoard<>(2, 2, 'X');
+        Board<Character> enemyBoard = new BattleShipBoard<>(2, 2, 'X');
+        String input =  "A0\nA1V\n" +
+                        "A1\nA0V\n" +
+                        "A0\nA1V\n" +
+                        "S\nA0\n" +
+                        "S\nA0\n" +
+                        "S\nA0\n" +
+                        "M\nS\nF\n";
+        BufferedReader inputReader = new BufferedReader(new StringReader(input));
+        TextPlayer player = new TextPlayer("A", myBoard, inputReader, new PrintStream(bytes, true), new V1ShipFactory());
+        assertNull(myBoard.tryAddShip(new V1ShipFactory().makeSubmarine(new Placement("A0V"))));
+        assertNull(enemyBoard.tryAddShip(new RectangleShip<Character>("Destroyer", new Coordinate(0, 0), 1, 1, 'd', '*')));
+        BoardTextView enemyView = new BoardTextView(enemyBoard);
+
+        for (int i = 0; i < 3; i++) {
+            assertTrue(player.doMoveAction());
+        }
+        for (int i = 0; i < 3; i++) {
+            player.playOneTurn(enemyBoard, enemyView, "B");
+        }
+        bytes.reset();
+        char action = player.readActionChoice();
+        assertEquals('F', action);
+        String output = bytes.toString();
+        assertEquals(3, countOccurrences(output, "Possible actions for Player A:\n"));
+        assertFalse(output.contains(" M Move a ship to another square"));
+        assertFalse(output.contains(" S Sonar scan"));
+        assertEquals(2, countOccurrences(output, "That action is invalid: please try again.\n"));
+    }
+
 }

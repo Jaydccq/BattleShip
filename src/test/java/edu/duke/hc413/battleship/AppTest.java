@@ -56,7 +56,7 @@ class AppTest {
         assertNull(b1.tryAddShip(new RectangleShip<Character>("Submarine", new Coordinate(0, 0), 1, 1, 's', '*')));
         assertNull(b2.tryAddShip(new RectangleShip<Character>("Submarine", new Coordinate(0, 1), 1, 1, 's', '*')));
 
-        BufferedReader input = new BufferedReader(new StringReader("A1\n"));
+        BufferedReader input = new BufferedReader(new StringReader("F\nA1\n"));
 
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         ByteArrayOutputStream sysBytes = new ByteArrayOutputStream();
@@ -86,7 +86,7 @@ class AppTest {
         assertNull(b1.tryAddShip(new RectangleShip<Character>("Submarine", new Coordinate(0, 1), 1, 1, 's', '*')));
         assertNull(b2.tryAddShip(new RectangleShip<Character>("Submarine", new Coordinate(0, 0), 1, 1, 's', '*')));
 
-        BufferedReader input = new BufferedReader(new StringReader("A1\nA1\n"));
+        BufferedReader input = new BufferedReader(new StringReader("F\nA1\nF\nA1\n"));
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         TextPlayer p1 = new TextPlayer("A", b1, input, new PrintStream(bytes, true), new V1ShipFactory());
         TextPlayer p2 = new TextPlayer("B", b2, input, new PrintStream(bytes, true), new V1ShipFactory());

@@ -7,6 +7,8 @@ import java.io.PrintStream;
 import java.util.*;
 import java.util.function.Function;
 
+import static java.lang.Math.abs;
+
 /**
  *
  * @author HongxiChen
@@ -60,8 +62,8 @@ public class TextPlayer {
         shipCreationFns.put("Carrier", (p) -> shipFactory.makeCarrier(p));
     }
 
-    /** Set up the list of ships to place, with number of each type of ship
-     *
+    /**
+     * Set up the list of ships to place, with number of each type of ship
      */
     protected void setupShipCreationList() {
         shipsToPlace.addAll(Collections.nCopies(2, "Submarine"));
@@ -221,6 +223,11 @@ public class TextPlayer {
         }
     }
 
+    /**
+     * Handle one move action for this player, until a valid move
+     * @return  true if the move was successful, false if the move was invalid and should be retried
+     * @throws IOException if there is an error reading input
+     */
     public boolean doMoveAction() throws IOException {
         try {
             Coordinate from = readCoordinate("Player " + name + " choose one of your ship coordinates to move:", theBoard);
@@ -257,6 +264,119 @@ public class TextPlayer {
     }
 
     /**
+     * Read the action choice from the user until a valid choice
+     * @return the action choice character
+     * @throws IOException if there is an error reading input
+     */
+    public char readActionChoice() throws IOException {
+        while (true) {
+            out.println("Possible actions for Player " + name + ":");
+            out.println();
+            out.println(" F Fire at a square");
+            if (movesRemaining > 0) {
+                out.println(" M Move a ship to another square (" + movesRemaining + " remaining)");
+            }
+            if (sonarRemaining > 0) {
+                out.println(" S Sonar scan (" + sonarRemaining + " remaining)");
+            }
+            out.println();
+            out.println("Player " + name + ", what would you like to do?");
+            String line = inputReader.readLine();
+            if (line == null) {
+                throw new EOFException();
+            }
+            if (line.isEmpty()) {
+                out.println("That action is invalid: please try again.");
+                continue;
+            }
+            char action = Character.toUpperCase(line.charAt(0));
+            if (action == 'F') {
+                return action;
+            }
+            if (action == 'M' && movesRemaining > 0) {
+                return action;
+            }
+            if (action == 'S' && sonarRemaining > 0) {
+                return action;
+            }
+            out.println("That action is invalid: please try again.");
+        }
+    }
+
+//                           *
+//                          ***
+//                         *****
+//                        ***C***
+//                         *****
+//                          ***
+//                           *
+
+    /**
+     * Handle one sonar action for this player, until a valid action
+     *
+     * @param enemyBoard the enemy board to scan
+     * @throws IOException if there is an error reading input
+     */
+    private void doSonarAction(Board<Character> enemyBoard) throws IOException {
+        Coordinate center = readCoordinate("Player " + name + " where do you want to do a sonar scan?", enemyBoard);
+        int submarines = 0;
+        int destroyers = 0;
+        int battleships = 0;
+        int carriers = 0;
+        for (int r = center.getRow() - 3; r <= center.getRow() + 3; r++) {
+            for (int c = center.getColumn() - 3; c <= center.getColumn() + 3; c++) {
+                if (abs(r-center.getRow()) + abs(c-center.getColumn()) > 3) {
+                    continue;
+                }
+                if (r < 0 || r >= enemyBoard.getHeight() || c < 0 || c >= enemyBoard.getWidth()) {
+                    continue;
+                }
+                Coordinate current = new Coordinate(r, c);
+                Ship<Character> ship = enemyBoard.getShipAt(current);
+                if (ship == null) {
+                    continue;
+                }
+                String shipName = ship.getName().toLowerCase();
+                if (shipName.equals("submarine")) {
+                    submarines++;
+                }
+                else if (shipName.equals("destroyer")) {
+                    destroyers++;
+                }
+                else if (shipName.equals("battleship")) {
+                    battleships++;
+                }
+                else {
+                    carriers++;
+                }
+            }
+        }
+
+        sonarRemaining--;
+        out.println("Submarines occupy " + submarines + " squares");
+        out.println("Destroyers occupy " + destroyers + " squares");
+        out.println("Battleships occupy " + battleships + " squares");
+        out.println("Carriers occupy " + carriers + " squares");
+    }
+
+    /**
+     * Handle one fire action for this player
+     * @param enemyBoard the enemy board
+     * @throws IOException if there is an error reading input
+     */
+    private void doFireAction(Board<Character> enemyBoard) throws IOException {
+        Coordinate target = readCoordinate("Player " + name + " where do you want to fire at?", enemyBoard);
+        Ship<Character> hitShip = enemyBoard.fireAt(target);
+        if (hitShip == null) {
+            out.println("You missed!");
+        }
+        else {
+            out.println("You hit a " + hitShip.getName().toLowerCase() + "!");
+        }
+    }
+
+
+    /**
      * Handle one turn of this player firing at the enemy board
      *
      * @param enemyBoard the enemy board to fire at
@@ -267,13 +387,21 @@ public class TextPlayer {
     public void playOneTurn(Board<Character> enemyBoard, BoardTextView enemyView, String enemyName) throws IOException {
         out.println("Player " + name + "'s turn:");
         out.print(view.displayMyBoardWithEnemyNextToIt(enemyView, "Your ocean", "Player " + enemyName + "'s ocean"));
-        Coordinate target = readCoordinate("Player " + name + " where do you want to fire at?", enemyBoard);
-        Ship<Character> hitShip = enemyBoard.fireAt(target);
-        if (hitShip == null) {
-            out.println("You missed!");
-        }
-        else {
-            out.println("You hit a " + hitShip.getName().toLowerCase() + "!");
+        while(true) {
+            char action = readActionChoice();
+            if (action == 'F') {
+                doFireAction(enemyBoard);
+                return;
+            }
+            else if (action == 'M') {
+                if (doMoveAction()) {
+                    return;
+                }
+            }
+            else {
+                doSonarAction(enemyBoard);
+                return;
+            }
         }
     }
 
