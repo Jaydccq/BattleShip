@@ -26,11 +26,21 @@ public class App {
      * @throws IOException if there is an error reading input
      */
     public void doPlacementPhase() throws IOException {
+        boolean bothHuman = player1 instanceof TextPlayer && player2 instanceof TextPlayer;
+        if (bothHuman) {
+            ((TextPlayer) player1).printNotice("Player B: close your eyes while Player A places ships.");
+        }
         player1.doPlacementPhase();
+        if (bothHuman) {
+            ((TextPlayer) player1).printNotice("Player A: close your eyes while Player B places ships.");
+        }
         player2.doPlacementPhase();
     }
 
-
+    /**
+     * Do the attacking phase of the game
+     * @throws IOException if there is an error reading input
+     */
     public void doAttackingPhase() throws IOException {
         while (true) {
             player1.playOneTurn(player2.getBoard(), player2.getView(), player2.getName());

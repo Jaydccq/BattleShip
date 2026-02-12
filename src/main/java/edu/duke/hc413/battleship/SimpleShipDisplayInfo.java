@@ -21,7 +21,6 @@ public class SimpleShipDisplayInfo<T> implements ShipDisplayInfo<T> {
 
     /**
      * Get the display information based on the given coordinate or has been hit.
-     *
      * @return the display information for the ship part
      */
     @Override

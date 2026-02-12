@@ -18,11 +18,17 @@ public class ZShapedShip<T> extends BasicShip<T> {
 
     private final String name;
 
+    /**
+     * Create a Z-shaped ship with the given name, placement, and display info
+     */
     public ZShapedShip(String name, Placement placement, ShipDisplayInfo<T> myDisplayInfo, ShipDisplayInfo<T> enemyDisplayInfo) {
         super(makeCoordsFromUpShape(UP_SHAPE, placement), myDisplayInfo, enemyDisplayInfo);
         this.name = name;
     }
 
+    /**
+     * Create a Z-shaped ship with  the given name, placement, and display data
+     */
     public ZShapedShip(String name, Placement placement, T data, T onHit) {
         this(name, placement, new SimpleShipDisplayInfo<T>(data, onHit), new SimpleShipDisplayInfo<T>(null, data));
     }

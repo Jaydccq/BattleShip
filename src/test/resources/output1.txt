@@ -1,5 +1,6 @@
 Should Player A be a Human or Computer? (H/C)
 Should Player B be a Human or Computer? (H/C)
+Player B: close your eyes while Player A places ships.
   0|1|2|3|4|5|6|7|8|9
 A  | | | | | | | | |  A
 B  | | | | | | | | |  B
@@ -272,6 +273,7 @@ R  | | | | | | | | |  R
 S  | | | | | | | | |  S
 T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9
+Player A: close your eyes while Player B places ships.
   0|1|2|3|4|5|6|7|8|9
 A  | | | | | | | | |  A
 B  | | | | | | | | |  B

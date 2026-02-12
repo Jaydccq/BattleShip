@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class AppTest {
 
-    private void runMainFortestN(String inputFile, String outputFile) throws IOException {
+    private String runMainFortestN(String inputFile, String outputFile) throws IOException {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         PrintStream out = new PrintStream(bytes, true);
 
@@ -44,6 +44,7 @@ public class AppTest {
         String expected = new String(expectedStream.readAllBytes());
         String actual = bytes.toString();
         assertEquals(expected, actual);
+        return actual;
     }
 
     @Test
@@ -169,7 +170,9 @@ public class AppTest {
     @Test
     @ResourceLock(value = Resources.SYSTEM_OUT, mode = ResourceAccessMode.READ_WRITE)
     void test_main_human_vs_human() throws IOException {
-        runMainFortestN("input1.txt", "output1.txt");
+        String output = runMainFortestN("input1.txt", "output1.txt");
+        assertTrue(output.contains("Player B: close your eyes while Player A places ships.\n"));
+        assertTrue(output.contains("Player A: close your eyes while Player B places ships.\n"));
     }
 
     @Test

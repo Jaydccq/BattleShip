@@ -16,11 +16,7 @@ public class TShapedShip<T> extends BasicShip<T> {
     private final String name;
 
     /**
-     * Constructor for TShapedShip
-     * @param name
-     * @param placement
-     * @param myDisplayInfo
-     * @param enemyDisplayInfo
+     * Create a T-shaped ship with the given name, placement, and display info
      */
     public TShapedShip(String name, Placement placement, ShipDisplayInfo<T> myDisplayInfo,ShipDisplayInfo<T> enemyDisplayInfo) {
         super(makeCoordsFromUpShape(UP_SHAPE, placement), myDisplayInfo, enemyDisplayInfo);
@@ -28,11 +24,7 @@ public class TShapedShip<T> extends BasicShip<T> {
     }
 
     /**
-     * Constructor for TShapedShip
-     * @param name
-     * @param placement
-     * @param data
-     * @param onHit
+     * Create a T-shaped ship with  the given name, placement, and display data
      */
     public TShapedShip(String name, Placement placement, T data, T onHit) {
         this(name, placement, new SimpleShipDisplayInfo<T>(data, onHit), new SimpleShipDisplayInfo<T>(null, data));

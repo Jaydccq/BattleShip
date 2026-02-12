@@ -158,6 +158,14 @@ public class TextPlayer implements GamePlayer{
         return view;
     }
 
+    /**
+     * Print a system notice to this player's output stream.
+     * @param message is the notice text
+     */
+    public void printNotice(String message) {
+        out.println(message);
+    }
+
 
     /**
      * Read a coordinate from the user until a valid coordinate
