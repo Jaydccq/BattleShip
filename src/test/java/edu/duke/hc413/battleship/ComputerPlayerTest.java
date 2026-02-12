@@ -65,6 +65,33 @@ public class ComputerPlayerTest {
         assertEquals(First, bytes.toString());
     }
 
+    @Test
+    void test_play_one_turn_uses_predictable_cycle() throws IOException {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        Board<Character> b = new BattleShipBoard<>(2, 2, 'X');
+        Board<Character> enemyBoard = new BattleShipBoard<>(2, 2, 'X');
+        ComputerPlayer player = new ComputerPlayer("B", b, new PrintStream(bytes, true), new V1ShipFactory());
+        BoardTextView enemyView = new BoardTextView(enemyBoard);
+
+        player.playOneTurn(enemyBoard, enemyView, "A");
+        player.playOneTurn(enemyBoard, enemyView, "A");
+        player.playOneTurn(enemyBoard, enemyView, "A");
+        player.playOneTurn(enemyBoard, enemyView, "A");
+
+        String output = bytes.toString();
+        assertTrue(output.contains("Player B missed at A0!\n"));
+        assertTrue(output.contains("Player B missed at A1!\n"));
+        assertTrue(output.contains("Player B missed at B0!\n"));
+        assertTrue(output.contains("Player B missed at B1!\n"));
+        assertTrue(output.indexOf("Player B missed at A0!\n") < output.indexOf("Player B missed at A1!\n"));
+        assertTrue(output.indexOf("Player B missed at A1!\n") < output.indexOf("Player B missed at B0!\n"));
+        assertTrue(output.indexOf("Player B missed at B0!\n") < output.indexOf("Player B missed at B1!\n"));
+
+        String allFiredOutput = bytes.toString();
+        player.playOneTurn(enemyBoard, enemyView, "A");
+        assertEquals(allFiredOutput, bytes.toString());
+    }
+
 
     @Test
     void test_do_placement_phase_count_ships() throws IOException {

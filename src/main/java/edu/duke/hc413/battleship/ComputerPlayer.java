@@ -18,7 +18,6 @@ public class ComputerPlayer implements GamePlayer {
     private final ArrayList<String> shipsToPlace;
     private final HashMap<String, Function<Placement, Ship<Character>>> shipCreationFns;
     private final HashSet<Coordinate> firedShots;
-    private final Random random;
 
     /**
      * Construct a ComputerPlayer with name, board, output stream, and ship factory
@@ -36,7 +35,6 @@ public class ComputerPlayer implements GamePlayer {
         this.shipsToPlace = new ArrayList<>();
         this.shipCreationFns = new HashMap<>();
         this.firedShots = new HashSet<>();
-        this.random = new Random();
         setupShipCreationMap(shipFactory);
         setupShipCreationList();
     }
@@ -112,23 +110,22 @@ public class ComputerPlayer implements GamePlayer {
 
     /**
      * Pick the next target to fire at
-     * Try random coordinates until an unfired coordinate is found
+     * pre
      * @param enemyBoard the enemy board
-     * @return the coordinate of the next target
+     * @return the coordinate of the next target, or null if no targets left
      */
     private Coordinate pickNextTarget(Board<Character> enemyBoard) {
         int height = enemyBoard.getHeight();
         int width = enemyBoard.getWidth();
-        int total = height * width;
-        if (firedShots.size() >= total) {
-            return null;
-        }
-        while (true) {
-            Coordinate target = new Coordinate(random.nextInt(height), random.nextInt(width));
-            if (firedShots.add(target)) {
-                return target;
+        for (int row = 0; row < height; row++) {
+            for (int col = 0; col < width; col++) {
+                Coordinate target = new Coordinate(row, col);
+                if (firedShots.add(target)) {
+                    return target;
+                }
             }
         }
+        return null;
     }
 
     /**
@@ -188,4 +185,3 @@ public class ComputerPlayer implements GamePlayer {
         return view;
     }
 }
-
