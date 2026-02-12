@@ -1,0 +1,126 @@
+Should Player A be a Human or Computer? (H/C)
+Should Player B be a Human or Computer? (H/C)
+Player A hit your submarine at A0!
+Player B hit your submarine at A0!
+Player A hit your submarine at A1!
+Player B hit your submarine at A1!
+Player A hit your destroyer at A2!
+Player B hit your destroyer at A2!
+Player A hit your destroyer at A3!
+Player B hit your destroyer at A3!
+Player A hit your destroyer at A4!
+Player B hit your destroyer at A4!
+Player A missed at A5!
+Player B missed at A5!
+Player A hit your battleship at A6!
+Player B hit your battleship at A6!
+Player A hit your battleship at A7!
+Player B hit your battleship at A7!
+Player A hit your battleship at A8!
+Player B hit your battleship at A8!
+Player A hit your battleship at A9!
+Player B hit your battleship at A9!
+Player A hit your submarine at B0!
+Player B hit your submarine at B0!
+Player A hit your submarine at B1!
+Player B hit your submarine at B1!
+Player A hit your destroyer at B2!
+Player B hit your destroyer at B2!
+Player A hit your destroyer at B3!
+Player B hit your destroyer at B3!
+Player A hit your destroyer at B4!
+Player B hit your destroyer at B4!
+Player A hit your battleship at B5!
+Player B hit your battleship at B5!
+Player A hit your battleship at B6!
+Player B hit your battleship at B6!
+Player A hit your battleship at B7!
+Player B hit your battleship at B7!
+Player A hit your battleship at B8!
+Player B hit your battleship at B8!
+Player A hit your battleship at B9!
+Player B hit your battleship at B9!
+Player A hit your carrier at C0!
+Player B hit your carrier at C0!
+Player A missed at C1!
+Player B missed at C1!
+Player A hit your destroyer at C2!
+Player B hit your destroyer at C2!
+Player A hit your destroyer at C3!
+Player B hit your destroyer at C3!
+Player A hit your destroyer at C4!
+Player B hit your destroyer at C4!
+Player A hit your carrier at C5!
+Player B hit your carrier at C5!
+Player A hit your carrier at C6!
+Player B hit your carrier at C6!
+Player A hit your carrier at C7!
+Player B hit your carrier at C7!
+Player A hit your battleship at C8!
+Player B hit your battleship at C8!
+Player A hit your battleship at C9!
+Player B hit your battleship at C9!
+Player A hit your carrier at D0!
+Player B hit your carrier at D0!
+Player A missed at D1!
+Player B missed at D1!
+Player A missed at D2!
+Player B missed at D2!
+Player A hit your carrier at D3!
+Player B hit your carrier at D3!
+Player A hit your carrier at D4!
+Player B hit your carrier at D4!
+Player A hit your carrier at D5!
+Player B hit your carrier at D5!
+Player A hit your carrier at D6!
+Player B hit your carrier at D6!
+Player A missed at D7!
+Player B missed at D7!
+Player A missed at D8!
+Player B missed at D8!
+Player A hit your battleship at D9!
+Player B hit your battleship at D9!
+Player A hit your carrier at E0!
+Player B hit your carrier at E0!
+Player A hit your carrier at E1!
+Player B hit your carrier at E1!
+Player A missed at E2!
+Player B missed at E2!
+Player A missed at E3!
+Player B missed at E3!
+Player A missed at E4!
+Player B missed at E4!
+Player A missed at E5!
+Player B missed at E5!
+Player A missed at E6!
+Player B missed at E6!
+Player A missed at E7!
+Player B missed at E7!
+Player A missed at E8!
+Player B missed at E8!
+Player A missed at E9!
+Player B missed at E9!
+Player A hit your carrier at F0!
+Player B hit your carrier at F0!
+Player A hit your carrier at F1!
+Player B hit your carrier at F1!
+Player A missed at F2!
+Player B missed at F2!
+Player A missed at F3!
+Player B missed at F3!
+Player A missed at F4!
+Player B missed at F4!
+Player A missed at F5!
+Player B missed at F5!
+Player A missed at F6!
+Player B missed at F6!
+Player A missed at F7!
+Player B missed at F7!
+Player A missed at F8!
+Player B missed at F8!
+Player A missed at F9!
+Player B missed at F9!
+Player A missed at G0!
+Player B missed at G0!
+Player A hit your carrier at G1!
+Player A wins!

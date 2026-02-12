@@ -166,6 +166,15 @@ public class TextPlayerTest {
         assertThrows(EOFException.class, () -> player.readCoordinate("Where do you want to fire?", enemyBoard));
     }
 
+    @Test
+    void test_read_coordinate_once_eof() {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        TextPlayer player = createTextPlayer("A", 2, 2, "", bytes);
+        Board<Character> enemyBoard = new BattleShipBoard<>(2, 2, 'X');
+        assertThrows(EOFException.class, () -> player.readCoordinateOnce("Where do you want to fire?", enemyBoard));
+        assertEquals("Where do you want to fire?\n", bytes.toString());
+    }
+
 
     @Test
     void test_play_one_turn_hit() throws IOException {
@@ -409,5 +418,6 @@ public class TextPlayerTest {
         assertFalse(output.contains(" S Sonar scan"));
         assertEquals(2, countOccurrences(output, "That action is invalid: please try again.\n"));
     }
+
 
 }

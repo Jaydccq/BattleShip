@@ -165,10 +165,22 @@ public class AppTest {
         assertTrue(output.contains("You missed!\n"));
     }
 
-    @Disabled
+
     @Test
     @ResourceLock(value = Resources.SYSTEM_OUT, mode = ResourceAccessMode.READ_WRITE)
-    void test_main_case1() throws IOException {
-        runMainFortestN("input.txt", "output.txt");
+    void test_main_human_vs_human() throws IOException {
+        runMainFortestN("input1.txt", "output1.txt");
+    }
+
+    @Test
+    @ResourceLock(value = Resources.SYSTEM_OUT, mode = ResourceAccessMode.READ_WRITE)
+    void test_main_human_vs_computer() throws IOException {
+        runMainFortestN("input2.txt", "output2.txt");
+    }
+
+    @Test
+    @ResourceLock(value = Resources.SYSTEM_OUT, mode = ResourceAccessMode.READ_WRITE)
+    void test_main_computer_vs_computer() throws IOException {
+        runMainFortestN("input3.txt", "output3.txt");
     }
 }

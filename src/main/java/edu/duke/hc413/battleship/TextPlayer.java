@@ -1,5 +1,7 @@
 package edu.duke.hc413.battleship;
 
+import org.jspecify.annotations.NonNull;
+
 import java.io.BufferedReader;
 import java.io.EOFException;
 import java.io.IOException;
@@ -172,17 +174,46 @@ public class TextPlayer implements GamePlayer{
                 throw new EOFException();
             }
             try {
-                Coordinate c = new Coordinate(s);
-                if (c.getRow() < 0 || c.getRow() >= enemyBoard.getHeight() ||
-                        c.getColumn() < 0 || c.getColumn() >= enemyBoard.getWidth()) {
-                    throw new IllegalArgumentException("Coordinate out of bounds");
-                }
-                return c;
+                return getCoordinate(enemyBoard, s);
             }
             catch (IllegalArgumentException e) {
                 out.println("That coordinate is invalid: please try again.");
             }
         }
+    }
+
+    /**
+     * Read a coordinate from the user once
+     * @param prompt the prompt
+     * @param enemyBoard the enemy board
+     * @return the Coordinate
+     * @throws IOException if there is an error reading input or if the input is invalid
+     */
+    public Coordinate readCoordinateOnce(String prompt, Board<Character> enemyBoard) throws IOException {
+        out.println(prompt);
+        String s = inputReader.readLine();
+        if (s == null) {
+            throw new EOFException();
+        }
+
+        return getCoordinate(enemyBoard, s);
+    }
+
+    /**
+     * Convert a string to a Coordinate and check that it is within the bounds of the board
+     * @param enemyBoard the enemy board
+     * @param s the string to convert
+     * @return the Coordinate
+     * @throws IllegalArgumentException if the coordinate is out of bounds or if the string is not a valid coordinate
+     */
+    @NonNull
+    private Coordinate getCoordinate(Board<Character> enemyBoard, String s) {
+        Coordinate c = new Coordinate(s);
+        if (c.getRow() < 0 || c.getRow() >= enemyBoard.getHeight() ||
+                c.getColumn() < 0 || c.getColumn() >= enemyBoard.getWidth()) {
+            throw new IllegalArgumentException("Coordinate out of bounds");
+        }
+        return c;
     }
 
     /**
@@ -234,7 +265,7 @@ public class TextPlayer implements GamePlayer{
      */
     public boolean doMoveAction() throws IOException {
         try {
-            Coordinate from = readCoordinate("Player " + name + " choose one of your ship coordinates to move:", theBoard);
+            Coordinate from = readCoordinateOnce("Player " + name + " choose one of your ship coordinates to move:", theBoard);
             Ship<Character> oldShip = theBoard.getShipAt(from);
             if (oldShip == null) {
                 out.println("That move is invalid: there is no ship at that coordinate.");
