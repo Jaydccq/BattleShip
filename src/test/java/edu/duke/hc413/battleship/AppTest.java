@@ -46,13 +46,65 @@ public class AppTest {
         assertEquals(expected, actual);
     }
 
-
-    @Disabled
     @Test
-    @ResourceLock(value = Resources.SYSTEM_OUT, mode = ResourceAccessMode.READ_WRITE)
-    void test_main_case1() throws IOException {
-        runMainFortestN("input.txt", "output.txt");
+    void test_ask_is_computer_human() throws IOException {
+        BufferedReader input = new BufferedReader(new StringReader("h\n"));
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        PrintStream out = new PrintStream(bytes, true);
+
+        boolean ans = App.askIsComputer("B", input, out);
+        assertFalse(ans);
+        assertTrue(bytes.toString().contains("Should Player B be a Human or Computer? (H/C)\n"));
     }
+
+    @Test
+    void test_ask_is_computer_retry_then_computer() throws IOException {
+        BufferedReader input = new BufferedReader(new StringReader("\nX\nc\n"));
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        PrintStream out = new PrintStream(bytes, true);
+
+        boolean ans = App.askIsComputer("A", input, out);
+        assertTrue(ans);
+
+        String output = bytes.toString();
+        assertEquals(3, output.split("Should Player A be a Human or Computer\\? \\(H/C\\)\\n", -1).length - 1);
+        assertEquals(2, output.split("That choice is invalid: please enter H or C\\.\\n", -1).length - 1);
+    }
+
+    @Test
+    void test_ask_is_computer_eof() {
+        BufferedReader input = new BufferedReader(new StringReader(""));
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        PrintStream out = new PrintStream(bytes, true);
+
+        assertThrows(EOFException.class, () -> App.askIsComputer("A", input, out));
+    }
+
+
+    @Test
+    void test_create_player_human_returns_text_player() {
+        Board<Character> b = new BattleShipBoard<>(2, 2, 'X');
+        BufferedReader input = new BufferedReader(new StringReader(""));
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+
+        GamePlayer p = App.createPlayer("A", false, b, input, new PrintStream(bytes, true), new V2ShipFactory());
+        assertTrue(p instanceof TextPlayer);
+        assertEquals("A", p.getName());
+        assertSame(b, p.getBoard());
+    }
+
+    @Test
+    void test_create_player_computer_returns_computer_player() {
+        Board<Character> b = new BattleShipBoard<>(2, 2, 'X');
+        BufferedReader input = new BufferedReader(new StringReader(""));
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+
+        GamePlayer p = App.createPlayer("B", true, b, input, new PrintStream(bytes, true), new V2ShipFactory());
+        assertTrue(p instanceof ComputerPlayer);
+        assertEquals("B", p.getName());
+        assertSame(b, p.getBoard());
+    }
+
 
     @Test
     @ResourceLock(value = Resources.SYSTEM_OUT, mode = ResourceAccessMode.READ_WRITE)
@@ -92,7 +144,7 @@ public class AppTest {
         assertNull(b1.tryAddShip(new RectangleShip<Character>("Submarine", new Coordinate(0, 1), 1, 1, 's', '*')));
         assertNull(b2.tryAddShip(new RectangleShip<Character>("Submarine", new Coordinate(0, 0), 1, 1, 's', '*')));
 
-        BufferedReader input = new BufferedReader(new StringReader("F\nA1\nF\nA1\n"));
+        BufferedReader input = new BufferedReader(new StringReader("F\nA1\nF\nB0\nF\nB1\nF\nA1\n"));
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         TextPlayer p1 = new TextPlayer("A", b1, input, new PrintStream(bytes, true), new V1ShipFactory());
         TextPlayer p2 = new TextPlayer("B", b2, input, new PrintStream(bytes, true), new V1ShipFactory());
@@ -110,5 +162,13 @@ public class AppTest {
         assertTrue(output.contains("Player B wins!\n"));
         assertFalse(output.contains("Player A wins!\n"));
         assertTrue(output.contains("You hit a submarine!\n"));
+        assertTrue(output.contains("You missed!\n"));
+    }
+
+    @Disabled
+    @Test
+    @ResourceLock(value = Resources.SYSTEM_OUT, mode = ResourceAccessMode.READ_WRITE)
+    void test_main_case1() throws IOException {
+        runMainFortestN("input.txt", "output.txt");
     }
 }

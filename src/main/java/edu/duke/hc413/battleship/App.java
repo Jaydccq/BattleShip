@@ -6,15 +6,17 @@ package edu.duke.hc413.battleship;
 import java.io.*;
 
 public class App {
-    private final TextPlayer player1;
-    private final TextPlayer player2;
+    private static final int BOARD_WIDTH = 10;
+    private static final int BOARD_HEIGHT = 20;
+    private final GamePlayer player1;
+    private final GamePlayer player2;
 
     /**
      * Constructor for App
      * @param p1 the first player
      * @param p2 the second player
      */
-    public App(TextPlayer p1, TextPlayer p2) {
+    public App(GamePlayer p1, GamePlayer p2) {
         this.player1 = p1;
         this.player2 = p2;
     }
@@ -44,6 +46,58 @@ public class App {
         }
     }
 
+    /**
+     * Ask the user if a player should be a computer or human
+     * @param playerName the name of the player to ask
+     * @param input  input stream
+     * @param out output stream
+     * @return true if the player is a computer, false if the player is a human
+     * @throws IOException if there is an error reading input
+     */
+    static boolean askIsComputer(String playerName, BufferedReader input, PrintStream out) throws IOException {
+        while (true) {
+            out.println("Should Player " + playerName + " be a Human or Computer? (H/C)");
+            String line = input.readLine();
+            if (line == null) {
+                throw new EOFException();
+            }
+            if (line.isEmpty()) {
+                out.println("That choice is invalid: please enter H or C.");
+                continue;
+            }
+            char choice = Character.toUpperCase(line.charAt(0));
+            if (choice == 'H') {
+                return false;
+            }
+            if (choice == 'C') {
+                return true;
+            }
+            out.println("That choice is invalid: please enter H or C.");
+        }
+    }
+
+    /**
+     * Create a GamePlayer
+     * @param playerName name of the player
+     * @param isComputer whether the player is a computer or human
+     * @param board the board for player
+     * @param input input stream for human
+     * @param out output stream for both players
+     * @param factory ship factory to use
+     * @return GamePlayer instance
+     */
+    static GamePlayer createPlayer(String playerName,
+                                   boolean isComputer,
+                                   Board<Character> board,
+                                   BufferedReader input,
+                                   PrintStream out,
+                                   AbstractShipFactory<Character> factory) {
+        if (isComputer) {
+            return new ComputerPlayer(playerName, board, out, factory);
+        }
+        return new TextPlayer(playerName, board, input, out, factory);
+    }
+
 
     /**
      * The main method to run the game
@@ -51,12 +105,17 @@ public class App {
      * @throws IOException if there is an error reading input
      */
     public static void main(String[] args) throws IOException {
-        Board<Character> b1 = new BattleShipBoard<>(10, 20, 'X');
-        Board<Character> b2 = new BattleShipBoard<>(10, 20, 'X');
+        Board<Character> b1 = new BattleShipBoard<>(BOARD_WIDTH, BOARD_HEIGHT, 'X');
+        Board<Character> b2 = new BattleShipBoard<>(BOARD_WIDTH, BOARD_HEIGHT, 'X');
         BufferedReader input = new BufferedReader(new InputStreamReader(System.in));
-        V1ShipFactory factory = new V1ShipFactory();
-        TextPlayer p1 = new TextPlayer("A", b1, input, System.out, factory);
-        TextPlayer p2 = new TextPlayer("B", b2, input, System.out, factory);
+        PrintStream out = System.out;
+        V2ShipFactory factory = new V2ShipFactory();
+
+        boolean p1IsComputer = askIsComputer("A", input, out);
+        boolean p2IsComputer = askIsComputer("B", input, out);
+        GamePlayer p1 = createPlayer("A", p1IsComputer, b1, input, out, factory);
+        GamePlayer p2 = createPlayer("B", p2IsComputer, b2, input, out, factory);
+
         App app = new App(p1, p2);
         app.doPlacementPhase();
         app.doAttackingPhase();
