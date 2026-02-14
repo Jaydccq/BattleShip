@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 
@@ -15,7 +16,66 @@ import static org.junit.jupiter.api.Assertions.*;
  * @version 1.0 2/11/26
  */
 public class ComputerPlayerTest {
+    private static class FailOnThirdAddBoard implements Board<Character> {
+        private final int width;
+        private final int height;
+        private int tryAddShipCalls;
 
+        FailOnThirdAddBoard(int width, int height) {
+            this.width = width;
+            this.height = height;
+            this.tryAddShipCalls = 0;
+        }
+
+        @Override
+        public int getWidth() {
+            return width;
+        }
+
+        @Override
+        public int getHeight() {
+            return height;
+        }
+
+        @Override
+        public String tryAddShip(Ship<Character> toAdd) {
+            tryAddShipCalls++;
+            if (tryAddShipCalls == 3) {
+                return "forced final placement failure";
+            }
+            return null;
+        }
+
+        @Override
+        public Character whatIsAtForSelf(Coordinate where) {
+            return null;
+        }
+
+        @Override
+        public Character whatIsAtForEnemy(Coordinate where) {
+            return null;
+        }
+
+        @Override
+        public Ship<Character> fireAt(Coordinate c) {
+            return null;
+        }
+
+        @Override
+        public boolean playerAllShipsSunk() {
+            return false;
+        }
+
+        @Override
+        public Ship<Character> getShipAt(Coordinate where) {
+            return null;
+        }
+
+        @Override
+        public boolean removeShip(Ship<Character> toRemove) {
+            return true;
+        }
+    }
 
     @Test
     void test_play_one_turn_hit() throws IOException {
@@ -133,6 +193,16 @@ public class ComputerPlayerTest {
         assertThrows(IllegalStateException.class, player::doPlacementPhase);
     }
 
+    @Test
+    void test_do_placement_phase_throws_when_fails() {
+        Board<Character> b = new FailOnThirdAddBoard(1, 1);
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        ComputerPlayer player = new ComputerPlayer("C", b, new PrintStream(bytes, true), new V1ShipFactory());
+
+        IllegalStateException ex = assertThrows(IllegalStateException.class, player::doPlacementPhase);
+        assertTrue(ex.getMessage().contains("Could not place Submarine for computer player C: forced final placement failure"));
+    }
+
 
     @Test
     void test_getters_and_announce() {
@@ -147,4 +217,66 @@ public class ComputerPlayerTest {
         player.announceWin();
         assertTrue(bytes.toString().contains("Player B wins!\n"));
     }
+
+
+    @Test
+    void test_get_ship_size_mapping() {
+        Board<Character> b = new BattleShipBoard<>(2, 2, 'X');
+        ComputerPlayer player = new ComputerPlayer("B", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+
+        assertEquals(2, player.getShipSize("Submarine"));
+        assertEquals(3, player.getShipSize("Destroyer"));
+        assertEquals(4, player.getShipSize("Battleship"));
+        assertEquals(7, player.getShipSize("Carrier"));
+        assertEquals(0, player.getShipSize("Unknown"));
+    }
+
+    @Test
+    void test_is_in_bounds() {
+        Board<Character> myBoard = new BattleShipBoard<>(2, 2, 'X');
+        Board<Character> enemyBoard = new BattleShipBoard<>(2, 2, 'X');
+        ComputerPlayer player = new ComputerPlayer("B", myBoard, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+
+        assertEquals(true, player.isInBounds(new Coordinate(0, 0), enemyBoard));
+        assertEquals(true, player.isInBounds(new Coordinate(1, 1), enemyBoard));
+        assertEquals(false, player.isInBounds(new Coordinate(-1, 0), enemyBoard));
+        assertEquals(false, player.isInBounds(new Coordinate(3, 0), enemyBoard));
+    }
+
+    @Test
+    void test_can_place_line_respects_known_blocks() {
+        Board<Character> myBoard = new BattleShipBoard<>(3, 3, 'X');
+        Board<Character> enemyBoard = new BattleShipBoard<>(3, 3, 'X');
+        ComputerPlayer player = new ComputerPlayer("B", myBoard, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+
+        HashSet<Coordinate> confirmedSunk = player.getConfirmedSunkCoords();
+        HashSet<Coordinate> sonarCleared = player.getSonarClearedZones();
+        confirmedSunk.add(new Coordinate(1, 1));
+        sonarCleared.add(new Coordinate(2, 2));
+        enemyBoard.fireAt(new Coordinate(0, 0));
+
+        assertEquals(false, player.canPlaceLine(0, 2, 0, 1, 2, enemyBoard));
+        assertEquals(false, player.canPlaceLine(1, 0, 0, 1, 2, enemyBoard));
+        assertEquals(false, player.canPlaceLine(2, 1, 0, 1, 2, enemyBoard));
+        assertEquals(false, player.canPlaceLine(0, 0, 0, 1, 2, enemyBoard));
+    }
+
+    @Test
+    void test_compute_probability_map() {
+        Board<Character> myBoard = new BattleShipBoard<>(3, 3, 'X');
+        Board<Character> enemyBoard = new BattleShipBoard<>(3, 3, 'X');
+        ComputerPlayer player = new ComputerPlayer("B", myBoard, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+
+        ArrayList<Integer> shipSizes = player.getRemainingShipSizes();
+        shipSizes.clear();
+        shipSizes.add(2);
+
+        HashSet<Coordinate> firedShots = player.getFiredShots();
+        firedShots.add(new Coordinate(0, 1));
+
+        int[][] probMap = player.computeProbabilityMap(enemyBoard);
+        assertEquals(0, probMap[0][1]);
+    }
+
+
 }

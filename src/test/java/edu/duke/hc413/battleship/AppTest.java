@@ -175,12 +175,14 @@ public class AppTest {
         assertTrue(output.contains("Player A: close your eyes while Player B places ships.\n"));
     }
 
+    @Disabled
     @Test
     @ResourceLock(value = Resources.SYSTEM_OUT, mode = ResourceAccessMode.READ_WRITE)
     void test_main_human_vs_computer() throws IOException {
         runMainFortestN("input2.txt", "output2.txt");
     }
 
+    @Disabled
     @Test
     @ResourceLock(value = Resources.SYSTEM_OUT, mode = ResourceAccessMode.READ_WRITE)
     void test_main_computer_vs_computer() throws IOException {

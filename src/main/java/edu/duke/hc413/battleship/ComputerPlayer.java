@@ -19,6 +19,13 @@ public class ComputerPlayer implements GamePlayer {
     private final HashMap<String, Function<Placement, Ship<Character>>> shipCreationFns;
     private final HashSet<Coordinate> firedShots;
 
+
+    private final ArrayList<Integer> remainingShipSizes;
+    private final HashSet<Coordinate> confirmedSunkCoords;
+    //The set of area coordinates where the sonar detected total of 0 ship grids
+    private final HashSet<Coordinate> sonarClearedZones;
+    private final Random rng;
+
     /**
      * Construct a ComputerPlayer with name, board, output stream, and ship factory
      * @param name  player name
@@ -35,6 +42,13 @@ public class ComputerPlayer implements GamePlayer {
         this.shipsToPlace = new ArrayList<>();
         this.shipCreationFns = new HashMap<>();
         this.firedShots = new HashSet<>();
+
+        this.remainingShipSizes = new ArrayList<>();
+        this.confirmedSunkCoords = new HashSet<>();
+        this.sonarClearedZones = new HashSet<>();
+        this.rng = new Random();
+        remainingShipSizes.addAll(Arrays.asList(2, 2, 3, 3, 3, 4, 4, 4, 7, 7));
+
         setupShipCreationMap(shipFactory);
         setupShipCreationList();
     }
@@ -57,6 +71,72 @@ public class ComputerPlayer implements GamePlayer {
         shipsToPlace.addAll(Collections.nCopies(2, "Carrier"));
     }
 
+
+    /**
+     * Check if a line of the given size can be placed
+     * without going out of bounds or overlapping with known sunk ships or sonar cleared zones
+     * @param startR starting row
+     * @param startC starting column
+     * @param dr row direction
+     * @param dc column direction
+     * @param size size of the ship to place
+     * @param enemyBoard the enemy board to check against
+     * @return true if the line can be placed, false otherwise
+     */
+    boolean canPlaceLine(int startR, int startC, int dr, int dc, int size, Board<Character> enemyBoard) {
+        for (int i = 0; i < size; i++) {
+            int r = startR + i * dr;
+            int c = startC + i * dc;
+            Coordinate coord = new Coordinate(r, c);
+            // Check bounds and known information about the enemy board
+            if (!isInBounds(coord, enemyBoard)) {
+                return false;
+            }
+            if (confirmedSunkCoords.contains(coord) || sonarClearedZones.contains(coord)) {
+                return false;
+            }
+            // Check if there is a ship part here
+            Character info = enemyBoard.whatIsAtForEnemy(coord);
+            if (info != null && info == 'X') {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    int[][] computeProbabilityMap(Board<Character> enemyBoard) {
+        int height = enemyBoard.getHeight();
+        int width = enemyBoard.getWidth();
+        int[][] probMap = new int[height][width];
+
+        for (int size : remainingShipSizes) {
+            for (int row = 0; row < height; row++) {
+                for (int col = 0; col < width; col++) {
+                    // Check horizontal placement
+                    if (canPlaceLine(row, col, 0, 1, size, enemyBoard)) {
+                        for (int i = 0; i < size; i++) {
+                            if (!firedShots.contains(new Coordinate(row, col + i))) {
+                                probMap[row][col + i]++;
+                            }
+                        }
+                    }
+                    // Check vertical placement
+                    if (canPlaceLine(row, col, 1, 0, size, enemyBoard)) {
+                        for (int i = 0; i < size; i++) {
+                            if (!firedShots.contains(new Coordinate(row + i, col))) {
+                                probMap[row + i][col]++;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return probMap;
+    }
+
+
+
+
     /**
      * Get the orientations to try for a given ship name
      * @param shipName is the name of the ship to get orientations for
@@ -71,30 +151,43 @@ public class ComputerPlayer implements GamePlayer {
 
     /**
      * Try to place one ship with the given name on the board
-     * Try all possible placements if a valid placement is found
+     * Collect all valid placements first, then pick one at random
      * @param shipName name of the ship
      * @throws IllegalStateException if no valid placement could be found for this ship
      */
     private void placeOneShip(String shipName) {
         Function<Placement, Ship<Character>> createFn = shipCreationFns.get(shipName);
         char[] orientations = getOrientations(shipName);
+        ArrayList<Placement> validPlacements = new ArrayList<>();
         for (int row = 0; row < theBoard.getHeight(); row++) {
             for (int col = 0; col < theBoard.getWidth(); col++) {
                 Coordinate where = new Coordinate(row, col);
                 for (char orientation : orientations) {
                     try {
-                        Ship<Character> ship = createFn.apply(new Placement(where, orientation));
+                        Placement p = new Placement(where, orientation);
+                        Ship<Character> ship = createFn.apply(p);
                         if (theBoard.tryAddShip(ship) == null) {
-                            return;
+                            validPlacements.add(p);
+                            theBoard.removeShip(ship);
                         }
                     }
                     catch (IllegalArgumentException e) {
-                       //OUT
+                        // out
                     }
                 }
             }
         }
-        throw new IllegalStateException("Could not place " + shipName + " for computer player " + name + ".");
+
+        if (validPlacements.isEmpty()) {
+            throw new IllegalStateException("Could not place " + shipName + " for computer player " + name + ".");
+        }
+
+        Placement chosen = validPlacements.get(rng.nextInt(validPlacements.size()));
+        Ship<Character> finalShip = createFn.apply(chosen);
+        String error = theBoard.tryAddShip(finalShip);
+        if (error != null) {
+            throw new IllegalStateException("Could not place " + shipName + " for computer player " + name + ": " + error);
+        }
     }
 
     /**
@@ -184,4 +277,42 @@ public class ComputerPlayer implements GamePlayer {
     public BoardTextView getView() {
         return view;
     }
+
+    int getShipSize(String shipName) {
+        if ("Submarine".equals(shipName)) {
+            return 2;
+        }
+        if ("Destroyer".equals(shipName)) {
+            return 3;
+        }
+        if ("Battleship".equals(shipName)) {
+            return 4;
+        }
+        if ("Carrier".equals(shipName)) {
+            return 7;
+        }
+        return 0;
+    }
+
+    boolean isInBounds(Coordinate c, Board<Character> board) {
+        return c.getRow() >= 0 && c.getRow() < board.getHeight() && c.getColumn() >= 0 && c.getColumn() < board.getWidth();
+    }
+
+    // helpers for tests
+    ArrayList<Integer> getRemainingShipSizes() {
+        return remainingShipSizes;
+    }
+
+    HashSet<Coordinate> getConfirmedSunkCoords() {
+        return confirmedSunkCoords;
+    }
+
+    HashSet<Coordinate> getSonarClearedZones() {
+        return sonarClearedZones;
+    }
+
+    HashSet<Coordinate> getFiredShots() {
+        return firedShots;
+    }
+
 }
