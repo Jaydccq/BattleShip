@@ -278,5 +278,65 @@ public class ComputerPlayerTest {
         assertEquals(0, probMap[0][1]);
     }
 
+    @Test
+    void test_pick_search_mode_shot() {
+        Board<Character> myBoard = new BattleShipBoard<>(3, 3, 'X');
+        Board<Character> enemyBoard = new BattleShipBoard<>(3, 3, 'X');
+        ComputerPlayer player = new ComputerPlayer("B", myBoard, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+
+        ArrayList<Integer> shipSizes = player.getRemainingShipSizes();
+        shipSizes.clear();
+        shipSizes.add(2);
+
+        Coordinate shot = player.pickSearchModeShot(enemyBoard);
+        assertEquals(new Coordinate(1, 1), shot);
+    }
+
+    @Test
+    void test_pick_search_mode_shot_falls_back_stride_cells() {
+        Board<Character> myBoard = new BattleShipBoard<>(3, 3, 'X');
+        Board<Character> enemyBoard = new BattleShipBoard<>(3, 3, 'X');
+        ComputerPlayer player = new ComputerPlayer("B", myBoard, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+
+        ArrayList<Integer> shipSizes = player.getRemainingShipSizes();
+        shipSizes.clear();
+        shipSizes.add(2);
+
+        HashSet<Coordinate> firedShots = player.getFiredShots();
+        firedShots.add(new Coordinate(0, 0));
+        firedShots.add(new Coordinate(0, 2));
+        firedShots.add(new Coordinate(1, 1));
+        firedShots.add(new Coordinate(2, 0));
+        firedShots.add(new Coordinate(2, 2));
+
+        Coordinate shot = player.pickSearchModeShot(enemyBoard);
+        assertEquals(new Coordinate(0, 1), shot);
+    }
+
+    @Test
+    void test_pick_search_mode_shot_no_cells_left() {
+        Board<Character> myBoard = new BattleShipBoard<>(2, 2, 'X');
+        Board<Character> enemyBoard = new BattleShipBoard<>(2, 2, 'X');
+        ComputerPlayer player = new ComputerPlayer("B", myBoard, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+
+        HashSet<Coordinate> firedShots = player.getFiredShots();
+        firedShots.add(new Coordinate(0, 0));
+        firedShots.add(new Coordinate(0, 1));
+        firedShots.add(new Coordinate(1, 0));
+        firedShots.add(new Coordinate(1, 1));
+
+        assertNull(player.pickSearchModeShot(enemyBoard));
+    }
+
+    @Test
+    void test_pick_search_mode_shot_with_empty() {
+        Board<Character> myBoard = new BattleShipBoard<>(2, 2, 'X');
+        Board<Character> enemyBoard = new BattleShipBoard<>(2, 2, 'X');
+        ComputerPlayer player = new ComputerPlayer("B", myBoard, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+        player.getRemainingShipSizes().clear();
+        Coordinate shot = player.pickSearchModeShot(enemyBoard);
+        assertEquals(new Coordinate(0, 0), shot);
+    }
+
 
 }

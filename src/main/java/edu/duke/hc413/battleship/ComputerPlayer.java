@@ -135,7 +135,54 @@ public class ComputerPlayer implements GamePlayer {
     }
 
 
+    /**
+     * Pick the next shot to fire in search mode
+     * Use a probability map based on remaining ship sizes and known information
+     * @param enemyBoard  the enemy board to check against
+     * @return the coordinate of the next shot to fire
+     */
+    Coordinate pickSearchModeShot(Board<Character> enemyBoard) {
+        int[][] prob = computeProbabilityMap(enemyBoard);
+        int minShipSize = remainingShipSizes.isEmpty() ? 1 : Collections.min(remainingShipSizes);
 
+        Coordinate best = null;
+        int bestProb = Integer.MIN_VALUE;
+
+        for (int row = 0; row < enemyBoard.getHeight(); row++) {
+            for (int col = 0; col < enemyBoard.getWidth(); col++) {
+                Coordinate cord = new Coordinate(row, col);
+                if (firedShots.contains(cord)) {
+                    continue;
+                }
+                if ((row + col) % minShipSize != 0) {
+                    continue;
+                }
+                if (prob[row][col] > bestProb) {
+                    bestProb = prob[row][col];
+                    best = cord;
+                }
+            }
+        }
+
+        if (best != null) {
+            return best;
+        }
+
+        bestProb = Integer.MIN_VALUE;
+        for (int row = 0; row < enemyBoard.getHeight(); row++) {
+            for (int col = 0; col < enemyBoard.getWidth(); col++) {
+                Coordinate coord = new Coordinate(row, col);
+                if (firedShots.contains(coord)) {
+                    continue;
+                }
+                if (prob[row][col] > bestProb) {
+                    bestProb = prob[row][col];
+                    best = coord;
+                }
+            }
+        }
+        return best;
+    }
 
     /**
      * Get the orientations to try for a given ship name
