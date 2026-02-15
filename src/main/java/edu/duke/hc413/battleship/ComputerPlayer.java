@@ -26,9 +26,11 @@ public class ComputerPlayer implements GamePlayer {
     private final ArrayList<Integer> remainingShipSizes;
     private final HashSet<Coordinate> confirmedSunkCoords;
     //The set of area coordinates where the sonar detected total of 0 ship grids
-    private final HashSet<Coordinate> sonarClearedZones;
+    private final HashSet<Coordinate> sonarZeroZones;
     private final Random rng;
-
+    private int sonarRemaining;
+    private int consecutiveMisses;
+    private final HashMap<String, Integer> sunkCounts;
     /**
      * Construct a ComputerPlayer with name, board, output stream, and ship factory
      * @param name  player name
@@ -49,10 +51,14 @@ public class ComputerPlayer implements GamePlayer {
         this.currentMode = AIMode.SEARCH;
         this.remainingShipSizes = new ArrayList<>();
         this.confirmedSunkCoords = new HashSet<>();
-        this.sonarClearedZones = new HashSet<>();
+        this.sonarZeroZones = new HashSet<>();
         this.rng = new Random();
         this.targetQueue = new ArrayDeque<>();
         this.activeHits = new HashMap<>();
+        this.sunkCounts = new HashMap<>();
+        this.sonarRemaining = 3;
+        this.consecutiveMisses = 0;
+
         remainingShipSizes.addAll(Arrays.asList(2, 2, 3, 3, 3, 4, 4, 4, 7, 7));
 
         setupShipCreationMap(shipFactory);
@@ -98,7 +104,7 @@ public class ComputerPlayer implements GamePlayer {
             if (!isInBounds(coord, enemyBoard)) {
                 return false;
             }
-            if (confirmedSunkCoords.contains(coord) || sonarClearedZones.contains(coord)) {
+            if (confirmedSunkCoords.contains(coord) || sonarZeroZones.contains(coord)) {
                 return false;
             }
             // Check if there is a ship part here
@@ -273,6 +279,25 @@ public class ComputerPlayer implements GamePlayer {
     }
 
     /**
+     * Check if all adjacent coordinates of the given hits have been explored
+     * @param hits the list of hit coordinates
+     * @param enemyBoard the enemy board
+     * @return true if all adjacent coordinates have been fired at, false otherwise
+     */
+    private boolean checkIfAdjacentExplored(ArrayList<Coordinate> hits, Board<Character> enemyBoard) {
+        int[][] dirs = new int[][]{{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+        for (Coordinate hit : hits) {
+            for (int[] d : dirs) {
+                Coordinate adj = new Coordinate(hit.getRow() + d[0], hit.getColumn() + d[1]);
+                if (isInBounds(adj, enemyBoard) && !firedShots.contains(adj)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /**
      * If there are multiple hits, check if they are collinear and enqueue next targets
      * @param hits the list of hit coordinates
      * @param enemyBoard the enemy board
@@ -360,9 +385,85 @@ public class ComputerPlayer implements GamePlayer {
             }
         }
 
-        currentMode = AIMode.TARGET;
+        currentMode = AIMode.SEARCH;
         return pickSearchModeShot(enemyBoard);
     }
+
+    /**
+     * Remove a sunk ship from active hits, add its hit coordinates to confirmed sunk coords
+     * update sunk counts and remaining ship sizes, clear target queue, and update mode
+     * @param sunkShip the ship that was sunk
+     * @param enemyBoard the enemy board
+     */
+    private void handleShipSunk(Ship<Character> sunkShip, Board<Character> enemyBoard) {
+        ArrayList<Coordinate> hits = activeHits.remove(sunkShip);
+        if (hits != null) {
+            confirmedSunkCoords.addAll(hits);
+        }
+
+        String shipName = sunkShip.getName();
+        sunkCounts.merge(shipName, 1, Integer::sum);
+        remainingShipSizes.remove(Integer.valueOf(getShipSize(shipName)));
+
+        targetQueue.clear();
+        if (activeHits.isEmpty()) {
+            currentMode = AIMode.SEARCH;
+        }
+        else {
+            currentMode = AIMode.TARGET;
+            regenerateTargetQueue(enemyBoard);
+        }
+    }
+
+    /**
+     * Process the result of firing at a target coordinate
+     * If it was a hit, update active hits and check if the ship is sunk
+     * If it was a miss and target mode, check if we need to remove any active hits
+     * @param target the coordinate that was fired
+     * @param hitShip the ship that was hit, or null if it was a miss
+     * @param enemyBoard the enemy board
+     */
+    private void processFire(Coordinate target, Ship<Character> hitShip, Board<Character> enemyBoard) {
+        if (hitShip != null) {
+            consecutiveMisses = 0;
+            ArrayList<Coordinate> hits = activeHits.get(hitShip);
+            if (hits == null) {
+                hits = new ArrayList<>();
+                activeHits.put(hitShip, hits);
+            }
+            if (!hits.contains(target)) {
+                hits.add(target);
+            }
+            if (hitShip.isSunk()) {
+                handleShipSunk(hitShip, enemyBoard);
+            }
+            else {
+                currentMode = AIMode.TARGET;
+                regenerateTargetQueue(enemyBoard);
+            }
+            return;
+        }
+        if (currentMode == AIMode.TARGET) {
+            // If we missed, check if any active hits are now fully explored and can be removed
+            Iterator<Map.Entry<Ship<Character>, ArrayList<Coordinate>>> it = activeHits.entrySet().iterator();
+            while (it.hasNext()) {
+                Map.Entry<Ship<Character>, ArrayList<Coordinate>> entry = it.next();
+                if (!entry.getKey().isSunk() && checkIfAdjacentExplored(entry.getValue(), enemyBoard)) {
+                    it.remove();
+                }
+            }
+
+            if (activeHits.isEmpty()) {
+                targetQueue.clear();
+                currentMode = AIMode.SEARCH;
+            }
+            else {
+                regenerateTargetQueue(enemyBoard);
+            }
+        }
+    }
+
+
 
 
     /**
@@ -506,6 +607,18 @@ public class ComputerPlayer implements GamePlayer {
         regenerateTargetQueue(enemyBoard);
     }
 
+    boolean debugCheckIfAdjacentExplored(ArrayList<Coordinate> hits, Board<Character> enemyBoard) {
+        return checkIfAdjacentExplored(hits, enemyBoard);
+    }
+
+    void debugHandleShipSunk(Ship<Character> sunkShip, Board<Character> enemyBoard) {
+        handleShipSunk(sunkShip, enemyBoard);
+    }
+
+    void debugProcessFire(Coordinate target, Ship<Character> hitShip, Board<Character> enemyBoard) {
+        processFire(target, hitShip, enemyBoard);
+    }
+
     Coordinate debugPickTargetModeShot(Board<Character> enemyBoard) {
         return pickTargetModeShot(enemyBoard);
     }
@@ -518,8 +631,8 @@ public class ComputerPlayer implements GamePlayer {
         return confirmedSunkCoords;
     }
 
-    HashSet<Coordinate> getSonarClearedZones() {
-        return sonarClearedZones;
+    HashSet<Coordinate> getSonarZeroZones() {
+        return sonarZeroZones;
     }
 
     HashSet<Coordinate> getFiredShots() {

@@ -181,7 +181,7 @@ public class ComputerPlayerTest {
         ComputerPlayer player = new ComputerPlayer("B", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
 
         HashSet<Coordinate> confirmedSunk = player.getConfirmedSunkCoords();
-        HashSet<Coordinate> sonarCleared = player.getSonarClearedZones();
+        HashSet<Coordinate> sonarCleared = player.getSonarZeroZones();
         confirmedSunk.add(new Coordinate(1, 1));
         sonarCleared.add(new Coordinate(2, 2));
         enemyBoard.fireAt(new Coordinate(0, 0));
@@ -438,7 +438,7 @@ public class ComputerPlayerTest {
         fallbackPlayer.getFiredShots().add(new Coordinate(1, 0));
 
         assertEquals(new Coordinate(1, 1), fallbackPlayer.debugPickTargetModeShot(enemyBoard2));
-        assertEquals(AIMode.TARGET, fallbackPlayer.getCurrentModeForTest());
+        assertEquals(AIMode.SEARCH, fallbackPlayer.getCurrentModeForTest());
     }
 
     @Test
@@ -451,6 +451,169 @@ public class ComputerPlayerTest {
         player.getFiredShots().add(new Coordinate(0, 1));
         player.getFiredShots().add(new Coordinate(1, 0));
         assertEquals(new Coordinate(1, 1), player.debugPickTargetModeShot(enemyBoard));
+    }
+
+    @Test
+    void test_check_if_adjacent_explored() {
+        Board<Character> b = new BattleShipBoard<>(3, 3, 'X');
+        Board<Character> enemyBoard = new BattleShipBoard<>(3, 3, 'X');
+        ComputerPlayer player = new ComputerPlayer("C", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+
+        ArrayList<Coordinate> hits = new ArrayList<>();
+        hits.add(new Coordinate(1, 1));
+        assertFalse(player.debugCheckIfAdjacentExplored(hits, enemyBoard));
+
+        player.getFiredShots().add(new Coordinate(0, 1));
+        player.getFiredShots().add(new Coordinate(2, 1));
+        player.getFiredShots().add(new Coordinate(1, 0));
+        player.getFiredShots().add(new Coordinate(1, 2));
+        assertTrue(player.debugCheckIfAdjacentExplored(hits, enemyBoard));
+    }
+
+
+
+    @Test
+    void test_handle_ship_sunk_null_hits() {
+        Board<Character> b = new BattleShipBoard<>(3, 3, 'X');
+        Board<Character> enemyBoard = new BattleShipBoard<>(3, 3, 'X');
+        ComputerPlayer player = new ComputerPlayer("C", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+
+        Ship<Character> ship = new RectangleShip<Character>("Submarine", new Coordinate(1, 1), 1, 1, 's', '*');
+        assertFalse(player.getActiveHitsForTest().containsKey(ship));
+        assertTrue(player.getConfirmedSunkCoords().isEmpty());
+
+        player.debugHandleShipSunk(ship, enemyBoard);
+
+        assertTrue(player.getConfirmedSunkCoords().isEmpty());
+        assertEquals(AIMode.SEARCH, player.getCurrentModeForTest());
+    }
+
+    @Test
+    void test_handle_ship_sunk_active_hits() {
+        Board<Character> b = new BattleShipBoard<>(3, 3, 'X');
+        Board<Character> enemyBoard = new BattleShipBoard<>(3, 3, 'X');
+        ComputerPlayer player = new ComputerPlayer("C", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+
+        Ship<Character> sunkShip = new RectangleShip<Character>("Submarine", new Coordinate(1, 1), 1, 1, 's', '*');
+        ArrayList<Coordinate> sunkHits = new ArrayList<>();
+        sunkHits.add(new Coordinate(1, 1));
+        player.getActiveHitsForTest().put(sunkShip, sunkHits);
+
+        Ship<Character> remainingShip = new RectangleShip<Character>("Destroyer", new Coordinate(0, 0), 1, 1, 'd', '*');
+        ArrayList<Coordinate> remainingHits = new ArrayList<>();
+        remainingHits.add(new Coordinate(0, 0));
+        player.getActiveHitsForTest().put(remainingShip, remainingHits);
+        player.getTargetQueueForTest().addLast(new Coordinate(2, 2));
+
+        player.debugHandleShipSunk(sunkShip, enemyBoard);
+
+        assertFalse(player.getActiveHitsForTest().containsKey(sunkShip));
+        assertTrue(player.getActiveHitsForTest().containsKey(remainingShip));
+        assertEquals(AIMode.TARGET, player.getCurrentModeForTest());
+        assertFalse(player.getTargetQueueForTest().isEmpty());
+    }
+
+
+
+    @Test
+    void test_process_fire_hit_sunk() {
+        Board<Character> b = new BattleShipBoard<>(3, 3, 'X');
+        Board<Character> enemyBoard = new BattleShipBoard<>(3, 3, 'X');
+        ComputerPlayer player = new ComputerPlayer("C", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+
+        Coordinate target = new Coordinate(1, 1);
+        Ship<Character> ship = new RectangleShip<Character>("Submarine", new Coordinate(1, 1), 1, 1, 's', '*');
+        ship.recordHitAt(target);
+
+        player.debugProcessFire(target, ship, enemyBoard);
+
+        assertFalse(player.getActiveHitsForTest().containsKey(ship));
+        assertTrue(player.getConfirmedSunkCoords().contains(target));
+        assertEquals(AIMode.SEARCH, player.getCurrentModeForTest());
+    }
+
+    @Test
+    void test_process_fire_explored_active_hits() {
+        Board<Character> b = new BattleShipBoard<>(3, 3, 'X');
+        Board<Character> enemyBoard = new BattleShipBoard<>(3, 3, 'X');
+        ComputerPlayer player = new ComputerPlayer("C", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+
+        Coordinate hit = new Coordinate(1, 1);
+        Ship<Character> ship = new RectangleShip<Character>("Submarine", new Coordinate(1, 1), 1, 1, 's', '*');
+        player.debugProcessFire(hit, ship, enemyBoard);
+        assertEquals(AIMode.TARGET, player.getCurrentModeForTest());
+
+        player.getFiredShots().add(new Coordinate(0, 1));
+        player.getFiredShots().add(new Coordinate(2, 1));
+        player.getFiredShots().add(new Coordinate(1, 0));
+        player.getFiredShots().add(new Coordinate(1, 2));
+
+        player.debugProcessFire(new Coordinate(0, 0), null, enemyBoard);
+
+        assertTrue(player.getActiveHitsForTest().isEmpty());
+        assertTrue(player.getTargetQueueForTest().isEmpty());
+        assertEquals(AIMode.SEARCH, player.getCurrentModeForTest());
+    }
+
+    @Test
+    void test_process_fire_miss_in_target_mode() {
+        Board<Character> b = new BattleShipBoard<>(3, 3, 'X');
+        Board<Character> enemyBoard = new BattleShipBoard<>(3, 3, 'X');
+        ComputerPlayer player = new ComputerPlayer("C", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+
+        Coordinate hit = new Coordinate(1, 1);
+        Ship<Character> ship = new RectangleShip<Character>("Submarine", new Coordinate(1, 1), 1, 1, 's', '*');
+        player.debugProcessFire(hit, ship, enemyBoard);
+        assertEquals(AIMode.TARGET, player.getCurrentModeForTest());
+
+        player.getFiredShots().add(new Coordinate(0, 1));
+        player.getFiredShots().add(new Coordinate(2, 1));
+        player.getFiredShots().add(new Coordinate(1, 0));
+
+        player.debugProcessFire(new Coordinate(0, 0), null, enemyBoard);
+
+        assertFalse(player.getActiveHitsForTest().isEmpty());
+        assertFalse(player.getTargetQueueForTest().isEmpty());
+        assertEquals(AIMode.TARGET, player.getCurrentModeForTest());
+    }
+
+    @Test
+    void test_process_fire_hit_target() {
+        Board<Character> b = new BattleShipBoard<>(3, 3, 'X');
+        Board<Character> enemyBoard = new BattleShipBoard<>(3, 3, 'X');
+        ComputerPlayer player = new ComputerPlayer("C", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+
+        Coordinate target = new Coordinate(1, 1);
+        Ship<Character> ship = new RectangleShip<Character>("Submarine", new Coordinate(1, 1), 1, 1, 's', '*');
+        ArrayList<Coordinate> hits = new ArrayList<>();
+        hits.add(target);
+        player.getActiveHitsForTest().put(ship, hits);
+
+        player.debugProcessFire(target, ship, enemyBoard);
+
+        assertEquals(1, player.getActiveHitsForTest().get(ship).size());
+        assertEquals(target, player.getActiveHitsForTest().get(ship).get(0));
+        assertEquals(AIMode.TARGET, player.getCurrentModeForTest());
+    }
+
+    @Test
+    void test_process_fire_miss_in_search() {
+        Board<Character> b = new BattleShipBoard<>(3, 3, 'X');
+        Board<Character> enemyBoard = new BattleShipBoard<>(3, 3, 'X');
+        ComputerPlayer player = new ComputerPlayer("C", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+
+        Ship<Character> ship = new RectangleShip<Character>("Submarine", new Coordinate(1, 1), 1, 1, 's', '*');
+        ArrayList<Coordinate> hits = new ArrayList<>();
+        hits.add(new Coordinate(1, 1));
+        player.getActiveHitsForTest().put(ship, hits);
+        player.getTargetQueueForTest().addLast(new Coordinate(0, 0));
+        assertEquals(AIMode.SEARCH, player.getCurrentModeForTest());
+
+        player.debugProcessFire(new Coordinate(2, 2), null, enemyBoard);
+
+        assertTrue(player.getActiveHitsForTest().containsKey(ship));
+        assertEquals(1, player.getTargetQueueForTest().size());
+        assertEquals(AIMode.SEARCH, player.getCurrentModeForTest());
     }
 
 }
