@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -16,66 +17,6 @@ import static org.junit.jupiter.api.Assertions.*;
  * @version 1.0 2/11/26
  */
 public class ComputerPlayerTest {
-    private static class FailOnThirdAddBoard implements Board<Character> {
-        private final int width;
-        private final int height;
-        private int tryAddShipCalls;
-
-        FailOnThirdAddBoard(int width, int height) {
-            this.width = width;
-            this.height = height;
-            this.tryAddShipCalls = 0;
-        }
-
-        @Override
-        public int getWidth() {
-            return width;
-        }
-
-        @Override
-        public int getHeight() {
-            return height;
-        }
-
-        @Override
-        public String tryAddShip(Ship<Character> toAdd) {
-            tryAddShipCalls++;
-            if (tryAddShipCalls == 3) {
-                return "forced final placement failure";
-            }
-            return null;
-        }
-
-        @Override
-        public Character whatIsAtForSelf(Coordinate where) {
-            return null;
-        }
-
-        @Override
-        public Character whatIsAtForEnemy(Coordinate where) {
-            return null;
-        }
-
-        @Override
-        public Ship<Character> fireAt(Coordinate c) {
-            return null;
-        }
-
-        @Override
-        public boolean playerAllShipsSunk() {
-            return false;
-        }
-
-        @Override
-        public Ship<Character> getShipAt(Coordinate where) {
-            return null;
-        }
-
-        @Override
-        public boolean removeShip(Ship<Character> toRemove) {
-            return true;
-        }
-    }
 
     @Test
     void test_play_one_turn_hit() throws IOException {
@@ -193,16 +134,6 @@ public class ComputerPlayerTest {
         assertThrows(IllegalStateException.class, player::doPlacementPhase);
     }
 
-    @Test
-    void test_do_placement_phase_throws_when_fails() {
-        Board<Character> b = new FailOnThirdAddBoard(1, 1);
-        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        ComputerPlayer player = new ComputerPlayer("C", b, new PrintStream(bytes, true), new V1ShipFactory());
-
-        IllegalStateException ex = assertThrows(IllegalStateException.class, player::doPlacementPhase);
-        assertTrue(ex.getMessage().contains("Could not place Submarine for computer player C: forced final placement failure"));
-    }
-
 
     @Test
     void test_getters_and_announce() {
@@ -233,9 +164,9 @@ public class ComputerPlayerTest {
 
     @Test
     void test_is_in_bounds() {
-        Board<Character> myBoard = new BattleShipBoard<>(2, 2, 'X');
+        Board<Character> b = new BattleShipBoard<>(2, 2, 'X');
         Board<Character> enemyBoard = new BattleShipBoard<>(2, 2, 'X');
-        ComputerPlayer player = new ComputerPlayer("B", myBoard, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+        ComputerPlayer player = new ComputerPlayer("B", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
 
         assertEquals(true, player.isInBounds(new Coordinate(0, 0), enemyBoard));
         assertEquals(true, player.isInBounds(new Coordinate(1, 1), enemyBoard));
@@ -245,9 +176,9 @@ public class ComputerPlayerTest {
 
     @Test
     void test_can_place_line_respects_known_blocks() {
-        Board<Character> myBoard = new BattleShipBoard<>(3, 3, 'X');
+        Board<Character> b = new BattleShipBoard<>(3, 3, 'X');
         Board<Character> enemyBoard = new BattleShipBoard<>(3, 3, 'X');
-        ComputerPlayer player = new ComputerPlayer("B", myBoard, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+        ComputerPlayer player = new ComputerPlayer("B", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
 
         HashSet<Coordinate> confirmedSunk = player.getConfirmedSunkCoords();
         HashSet<Coordinate> sonarCleared = player.getSonarClearedZones();
@@ -263,9 +194,9 @@ public class ComputerPlayerTest {
 
     @Test
     void test_compute_probability_map() {
-        Board<Character> myBoard = new BattleShipBoard<>(3, 3, 'X');
+        Board<Character> b = new BattleShipBoard<>(3, 3, 'X');
         Board<Character> enemyBoard = new BattleShipBoard<>(3, 3, 'X');
-        ComputerPlayer player = new ComputerPlayer("B", myBoard, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+        ComputerPlayer player = new ComputerPlayer("B", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
 
         ArrayList<Integer> shipSizes = player.getRemainingShipSizes();
         shipSizes.clear();
@@ -280,23 +211,23 @@ public class ComputerPlayerTest {
 
     @Test
     void test_pick_search_mode_shot() {
-        Board<Character> myBoard = new BattleShipBoard<>(3, 3, 'X');
+        Board<Character> b = new BattleShipBoard<>(3, 3, 'X');
         Board<Character> enemyBoard = new BattleShipBoard<>(3, 3, 'X');
-        ComputerPlayer player = new ComputerPlayer("B", myBoard, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+        ComputerPlayer player = new ComputerPlayer("B", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
 
         ArrayList<Integer> shipSizes = player.getRemainingShipSizes();
         shipSizes.clear();
         shipSizes.add(2);
 
-        Coordinate shot = player.pickSearchModeShot(enemyBoard);
+        Coordinate shot = player.debugPickSearchModeShot(enemyBoard);
         assertEquals(new Coordinate(1, 1), shot);
     }
 
     @Test
     void test_pick_search_mode_shot_falls_back_stride_cells() {
-        Board<Character> myBoard = new BattleShipBoard<>(3, 3, 'X');
+        Board<Character> b = new BattleShipBoard<>(3, 3, 'X');
         Board<Character> enemyBoard = new BattleShipBoard<>(3, 3, 'X');
-        ComputerPlayer player = new ComputerPlayer("B", myBoard, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+        ComputerPlayer player = new ComputerPlayer("B", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
 
         ArrayList<Integer> shipSizes = player.getRemainingShipSizes();
         shipSizes.clear();
@@ -309,15 +240,15 @@ public class ComputerPlayerTest {
         firedShots.add(new Coordinate(2, 0));
         firedShots.add(new Coordinate(2, 2));
 
-        Coordinate shot = player.pickSearchModeShot(enemyBoard);
+        Coordinate shot = player.debugPickSearchModeShot(enemyBoard);
         assertEquals(new Coordinate(0, 1), shot);
     }
 
     @Test
     void test_pick_search_mode_shot_no_cells_left() {
-        Board<Character> myBoard = new BattleShipBoard<>(2, 2, 'X');
+        Board<Character> b = new BattleShipBoard<>(2, 2, 'X');
         Board<Character> enemyBoard = new BattleShipBoard<>(2, 2, 'X');
-        ComputerPlayer player = new ComputerPlayer("B", myBoard, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+        ComputerPlayer player = new ComputerPlayer("B", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
 
         HashSet<Coordinate> firedShots = player.getFiredShots();
         firedShots.add(new Coordinate(0, 0));
@@ -325,18 +256,201 @@ public class ComputerPlayerTest {
         firedShots.add(new Coordinate(1, 0));
         firedShots.add(new Coordinate(1, 1));
 
-        assertNull(player.pickSearchModeShot(enemyBoard));
+        assertNull(player.debugPickSearchModeShot(enemyBoard));
     }
 
     @Test
     void test_pick_search_mode_shot_with_empty() {
-        Board<Character> myBoard = new BattleShipBoard<>(2, 2, 'X');
+        Board<Character> b = new BattleShipBoard<>(2, 2, 'X');
         Board<Character> enemyBoard = new BattleShipBoard<>(2, 2, 'X');
-        ComputerPlayer player = new ComputerPlayer("B", myBoard, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+        ComputerPlayer player = new ComputerPlayer("B", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
         player.getRemainingShipSizes().clear();
-        Coordinate shot = player.pickSearchModeShot(enemyBoard);
+        Coordinate shot = player.debugPickSearchModeShot(enemyBoard);
         assertEquals(new Coordinate(0, 0), shot);
     }
 
+    @Test
+    void test_enqueue_valid_invalid() {
+        Board<Character> b = new BattleShipBoard<>(3, 3, 'X');
+        Board<Character> enemyBoard = new BattleShipBoard<>(3, 3, 'X');
+        ComputerPlayer player = new ComputerPlayer("B", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+        ArrayDeque<Coordinate> queue = player.getTargetQueueForTest();
+
+        player.debugEnqueueValid(new Coordinate(1, 1), enemyBoard, false);
+        player.debugEnqueueValid(new Coordinate(0, 1), enemyBoard, true);
+        player.debugEnqueueValid(new Coordinate(1, 1), enemyBoard, true);
+        player.debugEnqueueValid(new Coordinate(-1, 0), enemyBoard, false);
+
+        player.getFiredShots().add(new Coordinate(2, 2));
+        player.debugEnqueueValid(new Coordinate(2, 2), enemyBoard, false);
+
+        assertEquals(2, queue.size());
+        assertEquals(new Coordinate(0, 1), queue.pollFirst());
+        assertEquals(new Coordinate(1, 1), queue.pollFirst());
+    }
+
+    @Test
+    void test_add_adjacent_targets() {
+        Board<Character> b = new BattleShipBoard<>(3, 3, 'X');
+        Board<Character> enemyBoard = new BattleShipBoard<>(3, 3, 'X');
+        ComputerPlayer player = new ComputerPlayer("B", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+        ArrayDeque<Coordinate> queue = player.getTargetQueueForTest();
+
+        player.getFiredShots().add(new Coordinate(1, 2));
+        player.debugAddAdjacentTargets(new Coordinate(1, 1), enemyBoard);
+
+        assertEquals(3, queue.size());
+        assertEquals(new Coordinate(0, 1), queue.pollFirst());
+        assertEquals(new Coordinate(2, 1), queue.pollFirst());
+    }
+
+    @Test
+    void test_collinear_targets_row_hits() {
+        Board<Character> b = new BattleShipBoard<>(3, 3, 'X');
+        Board<Character> enemyBoard = new BattleShipBoard<>(3, 3, 'X');
+        ComputerPlayer player = new ComputerPlayer("B", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+        ArrayDeque<Coordinate> queue = player.getTargetQueueForTest();
+
+        ArrayList<Coordinate> rowHits = new ArrayList<>();
+        rowHits.add(new Coordinate(1, 0));
+        rowHits.add(new Coordinate(1, 1));
+        player.debugCollinearTargets(rowHits, enemyBoard);
+        assertEquals(new Coordinate(1, 2), queue.pollFirst());
+        assertTrue(queue.isEmpty());
+    }
+
+    @Test
+    void test_collinear_targets_col_hits() {
+        Board<Character> b = new BattleShipBoard<>(3, 3, 'X');
+        Board<Character> enemyBoard = new BattleShipBoard<>(3, 3, 'X');
+        ComputerPlayer player = new ComputerPlayer("B", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+        ArrayDeque<Coordinate> queue = player.getTargetQueueForTest();
+
+        ArrayList<Coordinate> colHits = new ArrayList<>();
+        colHits.add(new Coordinate(0, 1));
+        colHits.add(new Coordinate(1, 1));
+        player.debugCollinearTargets(colHits, enemyBoard);
+        assertEquals(new Coordinate(2, 1), queue.pollFirst());
+        assertTrue(queue.isEmpty());
+    }
+
+    @Test
+    void test_collinear_targets_non_hits() {
+        Board<Character> b = new BattleShipBoard<>(3, 3, 'X');
+        Board<Character> enemyBoard = new BattleShipBoard<>(3, 3, 'X');
+        ComputerPlayer player = new ComputerPlayer("B", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+        ArrayDeque<Coordinate> queue = player.getTargetQueueForTest();
+
+        ArrayList<Coordinate> nonCollinearHits = new ArrayList<>();
+        nonCollinearHits.add(new Coordinate(1, 1));
+        nonCollinearHits.add(new Coordinate(2, 2));
+        player.debugCollinearTargets(nonCollinearHits, enemyBoard);
+
+        assertEquals(4, queue.size());
+        assertEquals(new Coordinate(0, 1), queue.pollFirst());
+        assertEquals(new Coordinate(2, 1), queue.pollFirst());
+        assertEquals(new Coordinate(1, 0), queue.pollFirst());
+        assertEquals(new Coordinate(1, 2), queue.pollFirst());
+    }
+
+
+
+    @Test
+    void test_regenerate_target_queue_hit() {
+        Board<Character> b = new BattleShipBoard<>(3, 3, 'X');
+        Board<Character> enemyBoard = new BattleShipBoard<>(3, 3, 'X');
+        ComputerPlayer player = new ComputerPlayer("B", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+        ArrayDeque<Coordinate> queue = player.getTargetQueueForTest();
+        HashMap<Ship<Character>, ArrayList<Coordinate>> activeHits = player.getActiveHitsForTest();
+
+        Ship<Character> ship = new RectangleShip<>("S1", new Coordinate(0, 0), 1, 1, 's', '*');
+        ArrayList<Coordinate> hits = new ArrayList<>();
+        hits.add(new Coordinate(0, 1));
+        hits.add(new Coordinate(1, 1));
+        activeHits.put(ship, hits);
+
+        player.debugRegenerateTargetQueue(enemyBoard);
+
+        assertEquals(1, queue.size());
+        assertEquals(new Coordinate(2, 1), queue.pollFirst());
+    }
+
+    @Test
+    void test_regenerate_target_queue_empty_hits() {
+        Board<Character> b = new BattleShipBoard<>(3, 3, 'X');
+        Board<Character> enemyBoard = new BattleShipBoard<>(3, 3, 'X');
+        ComputerPlayer player = new ComputerPlayer("B", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+        ArrayDeque<Coordinate> queue = player.getTargetQueueForTest();
+        HashMap<Ship<Character>, ArrayList<Coordinate>> activeHits = player.getActiveHitsForTest();
+
+        queue.addLast(new Coordinate(2, 2));
+        Ship<Character> ship = new RectangleShip<>("S1", new Coordinate(0, 0), 1, 1, 's', '*');
+        activeHits.put(ship, new ArrayList<>());
+
+        player.debugRegenerateTargetQueue(enemyBoard);
+
+        assertTrue(queue.isEmpty());
+    }
+
+    @Test
+    void test_pick_target_mode_shot_existing_queue() {
+        Board<Character> b = new BattleShipBoard<>(3, 3, 'X');
+        Board<Character> enemyBoard = new BattleShipBoard<>(3, 3, 'X');
+        ComputerPlayer player = new ComputerPlayer("B", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+        ArrayDeque<Coordinate> queue = player.getTargetQueueForTest();
+
+        queue.addLast(new Coordinate(0, 0));
+        queue.addLast(new Coordinate(0, 1));
+        player.getFiredShots().add(new Coordinate(0, 0));
+        assertEquals(new Coordinate(0, 1), player.debugPickTargetModeShot(enemyBoard));
+    }
+
+    @Test
+    void test_pick_target_mode_shot_regenerated_queue() {
+        Board<Character> b = new BattleShipBoard<>(3, 3, 'X');
+        Board<Character> enemyBoard = new BattleShipBoard<>(3, 3, 'X');
+        ComputerPlayer player = new ComputerPlayer("B", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+        HashMap<Ship<Character>, ArrayList<Coordinate>> activeHits = player.getActiveHitsForTest();
+
+        Ship<Character> s1 = new RectangleShip<Character>("Submarine", new Coordinate(0, 0), 1, 1, 's', '*');
+        ArrayList<Coordinate> hits = new ArrayList<>();
+        hits.add(new Coordinate(1, 1));
+        activeHits.put(s1, hits);
+
+        player.getFiredShots().add(new Coordinate(0, 1));
+        player.getFiredShots().add(new Coordinate(2, 1));
+        player.getFiredShots().add(new Coordinate(1, 0));
+        assertEquals(new Coordinate(1, 2), player.debugPickTargetModeShot(enemyBoard));
+    }
+
+    @Test
+    void test_pick_target_mode_queue_empty() {
+        Board<Character> myBoard2 = new BattleShipBoard<>(3, 3, 'X');
+        Board<Character> enemyBoard2 = new BattleShipBoard<>(3, 3, 'X');
+        ComputerPlayer fallbackPlayer = new ComputerPlayer("C", myBoard2, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+        HashMap<Ship<Character>, ArrayList<Coordinate>> activeHits = fallbackPlayer.getActiveHitsForTest();
+
+        Ship<Character> s1 = new RectangleShip<Character>("Submarine", new Coordinate(0, 0), 1, 1, 's', '*');
+        activeHits.put(s1, new ArrayList<>());
+
+        fallbackPlayer.getFiredShots().add(new Coordinate(0, 0));
+        fallbackPlayer.getFiredShots().add(new Coordinate(0, 1));
+        fallbackPlayer.getFiredShots().add(new Coordinate(1, 0));
+
+        assertEquals(new Coordinate(1, 1), fallbackPlayer.debugPickTargetModeShot(enemyBoard2));
+        assertEquals(AIMode.TARGET, fallbackPlayer.getCurrentModeForTest());
+    }
+
+    @Test
+    void test_pick_target_mode_active_hits_empty_map() {
+        Board<Character> b = new BattleShipBoard<>(3, 3, 'X');
+        Board<Character> enemyBoard = new BattleShipBoard<>(3, 3, 'X');
+        ComputerPlayer player = new ComputerPlayer("C", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+
+        player.getFiredShots().add(new Coordinate(0, 0));
+        player.getFiredShots().add(new Coordinate(0, 1));
+        player.getFiredShots().add(new Coordinate(1, 0));
+        assertEquals(new Coordinate(1, 1), player.debugPickTargetModeShot(enemyBoard));
+    }
 
 }

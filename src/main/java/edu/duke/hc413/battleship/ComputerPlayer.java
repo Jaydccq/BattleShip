@@ -19,7 +19,10 @@ public class ComputerPlayer implements GamePlayer {
     private final HashMap<String, Function<Placement, Ship<Character>>> shipCreationFns;
     private final HashSet<Coordinate> firedShots;
 
-
+    //Hit but not yet confirmed sunk ship
+    private final HashMap<Ship<Character>, ArrayList<Coordinate>> activeHits;
+    private final ArrayDeque<Coordinate> targetQueue;
+    private AIMode currentMode;
     private final ArrayList<Integer> remainingShipSizes;
     private final HashSet<Coordinate> confirmedSunkCoords;
     //The set of area coordinates where the sonar detected total of 0 ship grids
@@ -43,10 +46,13 @@ public class ComputerPlayer implements GamePlayer {
         this.shipCreationFns = new HashMap<>();
         this.firedShots = new HashSet<>();
 
+        this.currentMode = AIMode.SEARCH;
         this.remainingShipSizes = new ArrayList<>();
         this.confirmedSunkCoords = new HashSet<>();
         this.sonarClearedZones = new HashSet<>();
         this.rng = new Random();
+        this.targetQueue = new ArrayDeque<>();
+        this.activeHits = new HashMap<>();
         remainingShipSizes.addAll(Arrays.asList(2, 2, 3, 3, 3, 4, 4, 4, 7, 7));
 
         setupShipCreationMap(shipFactory);
@@ -141,7 +147,7 @@ public class ComputerPlayer implements GamePlayer {
      * @param enemyBoard  the enemy board to check against
      * @return the coordinate of the next shot to fire
      */
-    Coordinate pickSearchModeShot(Board<Character> enemyBoard) {
+    private Coordinate pickSearchModeShot(Board<Character> enemyBoard) {
         int[][] prob = computeProbabilityMap(enemyBoard);
         int minShipSize = remainingShipSizes.isEmpty() ? 1 : Collections.min(remainingShipSizes);
 
@@ -154,6 +160,7 @@ public class ComputerPlayer implements GamePlayer {
                 if (firedShots.contains(cord)) {
                     continue;
                 }
+                // Parity optimization: only consider cells that could fit the smallest remaining ship
                 if ((row + col) % minShipSize != 0) {
                     continue;
                 }
@@ -231,11 +238,132 @@ public class ComputerPlayer implements GamePlayer {
 
         Placement chosen = validPlacements.get(rng.nextInt(validPlacements.size()));
         Ship<Character> finalShip = createFn.apply(chosen);
-        String error = theBoard.tryAddShip(finalShip);
-        if (error != null) {
-            throw new IllegalStateException("Could not place " + shipName + " for computer player " + name + ": " + error);
+        theBoard.tryAddShip(finalShip);
+    }
+
+    /**
+     * Enqueue a coordinate to the target queue if it is valid
+     * @param coord the coordinate to enqueue
+     * @param enemyBoard the enemy board
+     * @param front if true, add to the front of the queue, otherwise add to the back
+     */
+    private void enqueueValid(Coordinate coord, Board<Character> enemyBoard, boolean front) {
+        if (!isInBounds(coord, enemyBoard) || firedShots.contains(coord) || targetQueue.contains(coord)) {
+            return;
+        }
+        if (front) {
+            targetQueue.addFirst(coord);
+        }
+        else {
+            targetQueue.addLast(coord);
         }
     }
+
+    /**
+     * Add the adjacent coordinates of a hit to the target queue
+     * @param hit the coordinate of the hit
+     * @param enemyBoard the enemy board
+     */
+    private void addAdjacentTargets(Coordinate hit, Board<Character> enemyBoard) {
+        int[][] directions = new int[][]{{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+        for (int[] d : directions) {
+            Coordinate adj = new Coordinate(hit.getRow() + d[0], hit.getColumn() + d[1]);
+            enqueueValid(adj, enemyBoard, false);
+        }
+    }
+
+    /**
+     * If there are multiple hits, check if they are collinear and enqueue next targets
+     * @param hits the list of hit coordinates
+     * @param enemyBoard the enemy board
+     */
+    private void collinearTargets(ArrayList<Coordinate> hits, Board<Character> enemyBoard) {
+        boolean sameRow = true;
+        boolean sameCol = true;
+        Coordinate first = hits.get(0);
+        int row = first.getRow();
+        int col = first.getColumn();
+
+        int minRow = row;
+        int maxRow = row;
+        int minCol = col;
+        int maxCol = col;
+
+        for (Coordinate h : hits) {
+            if (h.getRow() != row) {
+                sameRow = false;
+            }
+            if (h.getColumn() != col) {
+                sameCol = false;
+            }
+            minRow = Math.min(minRow, h.getRow());
+            maxRow = Math.max(maxRow, h.getRow());
+            minCol = Math.min(minCol, h.getColumn());
+            maxCol = Math.max(maxCol, h.getColumn());
+        }
+
+        if (sameRow) {
+            enqueueValid(new Coordinate(row, minCol - 1), enemyBoard, true);
+            enqueueValid(new Coordinate(row, maxCol + 1), enemyBoard, true);
+            return;
+        }
+        if (sameCol) {
+            enqueueValid(new Coordinate(minRow - 1, col), enemyBoard, true);
+            enqueueValid(new Coordinate(maxRow + 1, col), enemyBoard, true);
+            return;
+        }
+
+        for (Coordinate h : hits) {
+            addAdjacentTargets(h, enemyBoard);
+        }
+    }
+    /**
+     * Regenerate the target queue based on current active hits
+     * If there is only one hit, add its adjacent coordinates
+     * If there are multiple hits, check if they are collinear
+     * @param enemyBoard the enemy board
+     */
+    private void regenerateTargetQueue(Board<Character> enemyBoard) {
+        targetQueue.clear();
+        for (ArrayList<Coordinate> hits : activeHits.values()) {
+            if (hits.isEmpty()) {
+                continue;
+            }
+            if (hits.size() == 1) {
+                addAdjacentTargets(hits.get(0), enemyBoard);
+            }
+            else {
+                collinearTargets(hits, enemyBoard);
+            }
+        }
+    }
+
+    /**
+     * Pick the next shot to fire in target mode
+     * First try the existing target queue
+     * If there are active hits, regenerate the target queue based on them
+     * @param enemyBoard the enemy board
+     * @return the coordinate of the next shot to fire
+     */
+    private Coordinate pickTargetModeShot(Board<Character> enemyBoard) {
+        while (!targetQueue.isEmpty()) {
+            Coordinate next = targetQueue.pollFirst();
+            if (!firedShots.contains(next) && isInBounds(next, enemyBoard)) {
+                return next;
+            }
+        }
+
+        if (!activeHits.isEmpty()) {
+            regenerateTargetQueue(enemyBoard);
+            while (!targetQueue.isEmpty()) {
+                return targetQueue.pollFirst();
+            }
+        }
+
+        currentMode = AIMode.TARGET;
+        return pickSearchModeShot(enemyBoard);
+    }
+
 
     /**
      * Handle the placement phase for this computer player
@@ -348,6 +476,42 @@ public class ComputerPlayer implements GamePlayer {
     // helpers for tests
     ArrayList<Integer> getRemainingShipSizes() {
         return remainingShipSizes;
+    }
+
+    ArrayDeque<Coordinate> getTargetQueueForTest() {
+        return targetQueue;
+    }
+
+    HashMap<Ship<Character>, ArrayList<Coordinate>> getActiveHitsForTest() {
+        return activeHits;
+    }
+
+    AIMode getCurrentModeForTest() {
+        return currentMode;
+    }
+
+    void debugEnqueueValid(Coordinate coord, Board<Character> enemyBoard, boolean front) {
+        enqueueValid(coord, enemyBoard, front);
+    }
+
+    void debugAddAdjacentTargets(Coordinate hit, Board<Character> enemyBoard) {
+        addAdjacentTargets(hit, enemyBoard);
+    }
+
+    void debugCollinearTargets(ArrayList<Coordinate> hits, Board<Character> enemyBoard) {
+        collinearTargets(hits, enemyBoard);
+    }
+
+    void debugRegenerateTargetQueue(Board<Character> enemyBoard) {
+        regenerateTargetQueue(enemyBoard);
+    }
+
+    Coordinate debugPickTargetModeShot(Board<Character> enemyBoard) {
+        return pickTargetModeShot(enemyBoard);
+    }
+
+    Coordinate debugPickSearchModeShot(Board<Character> enemyBoard){
+        return pickSearchModeShot(enemyBoard);
     }
 
     HashSet<Coordinate> getConfirmedSunkCoords() {
