@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.PrintStream;
 import java.util.*;
 import java.util.function.Function;
+import static java.lang.Math.abs;
 
 /**
  *
@@ -24,7 +25,7 @@ public class ComputerPlayer implements GamePlayer {
     private final ArrayDeque<Coordinate> targetQueue;
     private AIMode currentMode;
     private final ArrayList<Integer> remainingShipSizes;
-    private final HashSet<Coordinate> confirmedSunkCoords;
+    private final HashSet<Coordinate> sunkCoords;
     //The set of area coordinates where the sonar detected total of 0 ship grids
     private final HashSet<Coordinate> sonarZeroZones;
     private final Random rng;
@@ -50,7 +51,7 @@ public class ComputerPlayer implements GamePlayer {
 
         this.currentMode = AIMode.SEARCH;
         this.remainingShipSizes = new ArrayList<>();
-        this.confirmedSunkCoords = new HashSet<>();
+        this.sunkCoords = new HashSet<>();
         this.sonarZeroZones = new HashSet<>();
         this.rng = new Random();
         this.targetQueue = new ArrayDeque<>();
@@ -104,7 +105,7 @@ public class ComputerPlayer implements GamePlayer {
             if (!isInBounds(coord, enemyBoard)) {
                 return false;
             }
-            if (confirmedSunkCoords.contains(coord) || sonarZeroZones.contains(coord)) {
+            if (sunkCoords.contains(coord) || sonarZeroZones.contains(coord)) {
                 return false;
             }
             // Check if there is a ship part here
@@ -398,7 +399,7 @@ public class ComputerPlayer implements GamePlayer {
     private void handleShipSunk(Ship<Character> sunkShip, Board<Character> enemyBoard) {
         ArrayList<Coordinate> hits = activeHits.remove(sunkShip);
         if (hits != null) {
-            confirmedSunkCoords.addAll(hits);
+            sunkCoords.addAll(hits);
         }
 
         String shipName = sunkShip.getName();
@@ -443,6 +444,7 @@ public class ComputerPlayer implements GamePlayer {
             }
             return;
         }
+        consecutiveMisses++;
         if (currentMode == AIMode.TARGET) {
             // If we missed, check if any active hits are now fully explored and can be removed
             Iterator<Map.Entry<Ship<Character>, ArrayList<Coordinate>>> it = activeHits.entrySet().iterator();
@@ -464,7 +466,127 @@ public class ComputerPlayer implements GamePlayer {
     }
 
 
+    /**
+     * Determine if the computer player should use sonar
+     * based on remaining uses, current mode, consecutive misses, remaining ship sizes, and enemy board size
+     * @param enemyBoard the enemy board
+     * @return true if the computer player should use sonar, false otherwise
+     */
+    private boolean shouldUseSonar(Board<Character> enemyBoard) {
+        return sonarRemaining > 0
+                && currentMode == AIMode.SEARCH
+                && consecutiveMisses >= 8
+                && remainingShipSizes.size() <= 4
+                && enemyBoard.getHeight() > 0
+                && enemyBoard.getWidth() > 0;
+    }
 
+    /**
+     * Use probability map to choose the best center coordinate for sonar scan
+     * @param enemyBoard the enemy board to check against
+     * @return the best center coordinate for sonar scan
+     */
+    private Coordinate chooseSonarCenter(Board<Character> enemyBoard) {
+        int[][] prob = computeProbabilityMap(enemyBoard);
+        Coordinate best = null;
+        int bestSum = -1;
+
+        for (int r = 0; r < enemyBoard.getHeight(); r++) {
+            for (int c = 0; c < enemyBoard.getWidth(); c++) {
+                Coordinate center = new Coordinate(r, c);
+                int sum = 0;
+                int unfired = 0;
+                for (int nr = center.getRow() - 3; nr <= center.getRow() + 3; nr++) {
+                    for (int nc = center.getColumn() - 3; nc <= center.getColumn() + 3; nc++) {
+                        if (abs(nr-center.getRow()) + abs(nc-center.getColumn()) > 3) {
+                            continue;
+                        }
+                        if (nr < 0 || nr >= enemyBoard.getHeight() || nc < 0 || nc >= enemyBoard.getWidth()) {
+                            continue;
+                        }
+                        Coordinate cord = new Coordinate(nr, nc);
+                        if (!firedShots.contains(cord)) {
+                            unfired++;
+                            sum += prob[nr][nc];
+                        }
+                    }
+                }
+
+                if (unfired > 5 && sum > bestSum) {
+                    bestSum = sum;
+                    best = center;
+                }
+            }
+        }
+        return best;
+    }
+
+    /**
+     * Process the result of using sonar at a center coordinate
+     * @param center the center coordinate of the sonar scan
+     * @param enemyBoard the enemy board
+     */
+    private void processSonar(Coordinate center, Board<Character> enemyBoard) {
+        int submarines = 0;
+        int destroyers = 0;
+        int battleships = 0;
+        int carriers = 0;
+
+        for (int r = center.getRow() - 3; r <= center.getRow() + 3; r++) {
+            for (int c = center.getColumn() - 3; c <= center.getColumn() + 3; c++) {
+                if (abs(r-center.getRow()) + abs(c-center.getColumn()) > 3) {
+                    continue;
+                }
+                if (r < 0 || r >= enemyBoard.getHeight() || c < 0 || c >= enemyBoard.getWidth()) {
+                    continue;
+                }
+                Coordinate current = new Coordinate(r, c);
+                Ship<Character> ship = enemyBoard.getShipAt(current);
+                if (ship == null) {
+                    continue;
+                }
+                String shipName = ship.getName().toLowerCase();
+                if (shipName.equals("submarine")) {
+                    submarines++;
+                }
+                else if (shipName.equals("destroyer")) {
+                    destroyers++;
+                }
+                else if (shipName.equals("battleship")) {
+                    battleships++;
+                }
+                else {
+                    carriers++;
+                }
+            }
+        }
+
+        sonarRemaining--;
+        out.println("Player " + name + " used sonar at " + toStringCord(center) + ":");
+        out.println("Submarines occupy " + submarines + " squares");
+        out.println("Destroyers occupy " + destroyers + " squares");
+        out.println("Battleships occupy " + battleships + " squares");
+        out.println("Carriers occupy " + carriers + " squares");
+
+        // if no ships detected, add all squares in the area to sonar zero zones to avoid firing there in the future
+        int total = submarines + destroyers + battleships + carriers;
+        if (total == 0) {
+            for (int r = center.getRow() - 3; r <= center.getRow() + 3; r++) {
+                for (int c = center.getColumn() - 3; c <= center.getColumn() + 3; c++) {
+                    if (abs(r-center.getRow()) + abs(c-center.getColumn()) > 3) {
+                        continue;
+                    }
+                    if (r < 0 || r >= enemyBoard.getHeight() || c < 0 || c >= enemyBoard.getWidth()) {
+                        continue;
+                    }
+                    Coordinate coord = new Coordinate(r, c);
+                    if (!firedShots.contains(coord)) {
+                        sonarZeroZones.add(coord);
+                    }
+                }
+            }
+        }
+    }
 
     /**
      * Handle the placement phase for this computer player
@@ -477,25 +599,6 @@ public class ComputerPlayer implements GamePlayer {
         }
     }
 
-    /**
-     * Pick the next target to fire at
-     * pre
-     * @param enemyBoard the enemy board
-     * @return the coordinate of the next target, or null if no targets left
-     */
-    private Coordinate pickNextTarget(Board<Character> enemyBoard) {
-        int height = enemyBoard.getHeight();
-        int width = enemyBoard.getWidth();
-        for (int row = 0; row < height; row++) {
-            for (int col = 0; col < width; col++) {
-                Coordinate target = new Coordinate(row, col);
-                if (firedShots.add(target)) {
-                    return target;
-                }
-            }
-        }
-        return null;
-    }
 
     /**
      * Convert a coordinate string (e.g. "A0", "B3", etc.)
@@ -516,10 +619,28 @@ public class ComputerPlayer implements GamePlayer {
      */
     @Override
     public void playOneTurn(Board<Character> enemyBoard, BoardTextView enemyView, String enemyName) throws IOException {
-        Coordinate target = pickNextTarget(enemyBoard);
+        if (shouldUseSonar(enemyBoard)) {
+            Coordinate sonarCenter = chooseSonarCenter(enemyBoard);
+            if (sonarCenter != null) {
+                processSonar(sonarCenter, enemyBoard);
+                return;
+            }
+        }
+
+        Coordinate target;
+        if (currentMode == AIMode.TARGET && !activeHits.isEmpty()) {
+            target = pickTargetModeShot(enemyBoard);
+        }
+        else {
+            currentMode = AIMode.SEARCH;
+            target = pickSearchModeShot(enemyBoard);
+        }
+
         if (target == null) {
             return;
         }
+
+        firedShots.add(target);
         Ship<Character> hitShip = enemyBoard.fireAt(target);
         if (hitShip == null) {
             out.println("Player " + name + " missed at " + toStringCord(target) + "!");
@@ -528,6 +649,8 @@ public class ComputerPlayer implements GamePlayer {
             out.println("Player " + name + " hit your " + hitShip.getName().toLowerCase()
                     + " at " + toStringCord(target) + "!");
         }
+
+        processFire(target, hitShip, enemyBoard);
     }
 
     /**
@@ -619,6 +742,18 @@ public class ComputerPlayer implements GamePlayer {
         processFire(target, hitShip, enemyBoard);
     }
 
+    boolean debugShouldUseSonar(Board<Character> enemyBoard) {
+        return shouldUseSonar(enemyBoard);
+    }
+
+    Coordinate debugChooseSonarCenter(Board<Character> enemyBoard) {
+        return chooseSonarCenter(enemyBoard);
+    }
+
+    void debugProcessSonar(Coordinate center, Board<Character> enemyBoard) {
+        processSonar(center, enemyBoard);
+    }
+
     Coordinate debugPickTargetModeShot(Board<Character> enemyBoard) {
         return pickTargetModeShot(enemyBoard);
     }
@@ -627,12 +762,16 @@ public class ComputerPlayer implements GamePlayer {
         return pickSearchModeShot(enemyBoard);
     }
 
-    HashSet<Coordinate> getConfirmedSunkCoords() {
-        return confirmedSunkCoords;
+    HashSet<Coordinate> getSunkCoords() {
+        return sunkCoords;
     }
 
     HashSet<Coordinate> getSonarZeroZones() {
         return sonarZeroZones;
+    }
+
+    int getSonarRemainingForTest() {
+        return sonarRemaining;
     }
 
     HashSet<Coordinate> getFiredShots() {

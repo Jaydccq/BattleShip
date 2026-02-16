@@ -7,5 +7,9 @@ package edu.duke.hc413.battleship;
  */
 public enum AIMode {
     SEARCH,
-    TARGET
+    TARGET;
+
+    boolean isSearch() {
+        return this == SEARCH;
+    }
 }

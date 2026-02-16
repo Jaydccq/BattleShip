@@ -84,13 +84,81 @@ public class ComputerPlayerTest {
         assertTrue(output.contains("Player B missed at A1!\n"));
         assertTrue(output.contains("Player B missed at B0!\n"));
         assertTrue(output.contains("Player B missed at B1!\n"));
-        assertTrue(output.indexOf("Player B missed at A0!\n") < output.indexOf("Player B missed at A1!\n"));
-        assertTrue(output.indexOf("Player B missed at A1!\n") < output.indexOf("Player B missed at B0!\n"));
-        assertTrue(output.indexOf("Player B missed at B0!\n") < output.indexOf("Player B missed at B1!\n"));
 
         String allFiredOutput = bytes.toString();
         player.playOneTurn(enemyBoard, enemyView, "A");
         assertEquals(allFiredOutput, bytes.toString());
+    }
+
+    @Test
+    void test_play_one_turn_uses_sonar() throws IOException {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        Board<Character> b = new BattleShipBoard<>(3, 3, 'X');
+        Board<Character> enemyBoard = new BattleShipBoard<>(3, 3, 'X');
+        ComputerPlayer player = new ComputerPlayer("B", b, new PrintStream(bytes, true), new V1ShipFactory());
+        BoardTextView enemyView = new BoardTextView(enemyBoard);
+
+        player.getRemainingShipSizes().clear();
+        player.getRemainingShipSizes().add(2);
+        player.getRemainingShipSizes().add(3);
+        player.getRemainingShipSizes().add(4);
+        player.getRemainingShipSizes().add(4);
+        for (int i = 0; i < 8; i++) {
+            player.debugProcessFire(new Coordinate(0, 0), null, enemyBoard);
+        }
+
+        int sonarBefore = player.getSonarRemainingForTest();
+        player.playOneTurn(enemyBoard, enemyView, "A");
+
+        assertTrue(bytes.toString().contains("Player B used sonar at "));
+        assertEquals(sonarBefore - 1, player.getSonarRemainingForTest());
+        assertTrue(player.getFiredShots().isEmpty());
+    }
+
+    @Test
+    void test_play_one_turn_sonar_center_null() throws IOException {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        Board<Character> b = new BattleShipBoard<>(3, 3, 'X');
+        Board<Character> enemyBoard = new BattleShipBoard<>(3, 3, 'X');
+        ComputerPlayer player = new ComputerPlayer("B", b, new PrintStream(bytes, true), new V1ShipFactory());
+        BoardTextView enemyView = new BoardTextView(enemyBoard);
+
+        player.getRemainingShipSizes().clear();
+        player.getRemainingShipSizes().add(2);
+        player.getRemainingShipSizes().add(3);
+        player.getRemainingShipSizes().add(4);
+        player.getRemainingShipSizes().add(4);
+        for (int i = 0; i < 8; i++) {
+            player.debugProcessFire(new Coordinate(0, 0), null, enemyBoard);
+        }
+        for (int r = 0; r < enemyBoard.getHeight(); r++) {
+            for (int c = 0; c < enemyBoard.getWidth(); c++) {
+                player.getFiredShots().add(new Coordinate(r, c));
+            }
+        }
+
+        int sonarBefore = player.getSonarRemainingForTest();
+        player.playOneTurn(enemyBoard, enemyView, "A");
+
+        assertEquals(sonarBefore, player.getSonarRemainingForTest());
+        assertFalse(bytes.toString().contains("used sonar at"));
+    }
+
+    @Test
+    void test_play_one_turn_target_mode_uses_target_shot() throws IOException {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        Board<Character> b = new BattleShipBoard<>(3, 3, 'X');
+        Board<Character> enemyBoard = new BattleShipBoard<>(3, 3, 'X');
+        ComputerPlayer player = new ComputerPlayer("B", b, new PrintStream(bytes, true), new V1ShipFactory());
+        BoardTextView enemyView = new BoardTextView(enemyBoard);
+
+        Ship<Character> trackingShip = new RectangleShip<Character>("Destroyer", new Coordinate(1, 1), 1, 2, 'd', '*');
+        player.debugProcessFire(new Coordinate(1, 1), trackingShip, enemyBoard);
+
+        player.playOneTurn(enemyBoard, enemyView, "A");
+
+        assertTrue(player.getFiredShots().contains(new Coordinate(0, 1)));
+        assertTrue(bytes.toString().contains("Player B missed at A1!"));
     }
 
 
@@ -180,7 +248,7 @@ public class ComputerPlayerTest {
         Board<Character> enemyBoard = new BattleShipBoard<>(3, 3, 'X');
         ComputerPlayer player = new ComputerPlayer("B", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
 
-        HashSet<Coordinate> confirmedSunk = player.getConfirmedSunkCoords();
+        HashSet<Coordinate> confirmedSunk = player.getSunkCoords();
         HashSet<Coordinate> sonarCleared = player.getSonarZeroZones();
         confirmedSunk.add(new Coordinate(1, 1));
         sonarCleared.add(new Coordinate(2, 2));
@@ -480,11 +548,11 @@ public class ComputerPlayerTest {
 
         Ship<Character> ship = new RectangleShip<Character>("Submarine", new Coordinate(1, 1), 1, 1, 's', '*');
         assertFalse(player.getActiveHitsForTest().containsKey(ship));
-        assertTrue(player.getConfirmedSunkCoords().isEmpty());
+        assertTrue(player.getSunkCoords().isEmpty());
 
         player.debugHandleShipSunk(ship, enemyBoard);
 
-        assertTrue(player.getConfirmedSunkCoords().isEmpty());
+        assertTrue(player.getSunkCoords().isEmpty());
         assertEquals(AIMode.SEARCH, player.getCurrentModeForTest());
     }
 
@@ -528,7 +596,7 @@ public class ComputerPlayerTest {
         player.debugProcessFire(target, ship, enemyBoard);
 
         assertFalse(player.getActiveHitsForTest().containsKey(ship));
-        assertTrue(player.getConfirmedSunkCoords().contains(target));
+        assertTrue(player.getSunkCoords().contains(target));
         assertEquals(AIMode.SEARCH, player.getCurrentModeForTest());
     }
 
@@ -614,6 +682,110 @@ public class ComputerPlayerTest {
         assertTrue(player.getActiveHitsForTest().containsKey(ship));
         assertEquals(1, player.getTargetQueueForTest().size());
         assertEquals(AIMode.SEARCH, player.getCurrentModeForTest());
+    }
+
+
+    @Test
+    void test_should_use_sonar_true_when_ready() {
+        Board<Character> b = new BattleShipBoard<>(3, 3, 'X');
+        Board<Character> enemyBoard = new BattleShipBoard<>(3, 3, 'X');
+        ComputerPlayer player = new ComputerPlayer("C", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+
+        player.getRemainingShipSizes().clear();
+        player.getRemainingShipSizes().add(2);
+        player.getRemainingShipSizes().add(3);
+        player.getRemainingShipSizes().add(4);
+        player.getRemainingShipSizes().add(4);
+        for (int i = 0; i < 8; i++) {
+            player.debugProcessFire(new Coordinate(0, 0), null, enemyBoard);
+        }
+
+        assertTrue(player.debugShouldUseSonar(enemyBoard));
+    }
+
+    @Test
+    void test_choose_sonar_center_null_board() {
+        Board<Character> b = new BattleShipBoard<>(1, 1, 'X');
+        Board<Character> enemyBoard = new BattleShipBoard<>(1, 1, 'X');
+        ComputerPlayer player = new ComputerPlayer("C", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+
+        assertNull(player.debugChooseSonarCenter(enemyBoard));
+    }
+
+    @Test
+    void test_choose_sonar_center_returns_bounds() {
+        Board<Character> b = new BattleShipBoard<>(3, 3, 'X');
+        Board<Character> enemyBoard = new BattleShipBoard<>(3, 3, 'X');
+        ComputerPlayer player = new ComputerPlayer("C", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+
+        Coordinate center = player.debugChooseSonarCenter(enemyBoard);
+
+        assertNotNull(center);
+        assertTrue(center.getRow() >= 0 && center.getRow() < enemyBoard.getHeight());
+        assertTrue(center.getColumn() >= 0 && center.getColumn() < enemyBoard.getWidth());
+    }
+
+    @Test
+    void test_choose_sonar_center_all_fired() {
+        Board<Character> b = new BattleShipBoard<>(3, 3, 'X');
+        Board<Character> enemyBoard = new BattleShipBoard<>(3, 3, 'X');
+        ComputerPlayer player = new ComputerPlayer("C", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+
+        for (int r = 0; r < enemyBoard.getHeight(); r++) {
+            for (int c = 0; c < enemyBoard.getWidth(); c++) {
+                player.getFiredShots().add(new Coordinate(r, c));
+            }
+        }
+
+        assertNull(player.debugChooseSonarCenter(enemyBoard));
+    }
+
+
+    @Test
+    void test_process_sonar_zero_zone_skips() {
+        Board<Character> b = new BattleShipBoard<>(3, 3, 'X');
+        Board<Character> enemyBoard = new BattleShipBoard<>(3, 3, 'X');
+        ComputerPlayer player = new ComputerPlayer("C", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+
+        Coordinate fired = new Coordinate(1, 1);
+        player.getFiredShots().add(fired);
+        player.debugProcessSonar(new Coordinate(1, 1), enemyBoard);
+
+        assertFalse(player.getSonarZeroZones().contains(fired));
+        assertTrue(player.getSonarZeroZones().contains(new Coordinate(0, 1)));
+    }
+
+    @Test
+    void test_process_sonar_with_ship_counts() {
+        Board<Character> b = new BattleShipBoard<>(3, 3, 'X');
+        Board<Character> enemyBoard = new BattleShipBoard<>(3, 3, 'X');
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        ComputerPlayer player = new ComputerPlayer("C", b, new PrintStream(bytes, true), new V1ShipFactory());
+        assertNull(enemyBoard.tryAddShip(new RectangleShip<Character>("Submarine", new Coordinate(1, 1), 1, 1, 's', '*')));
+
+        player.debugProcessSonar(new Coordinate(1, 1), enemyBoard);
+
+        assertTrue(bytes.toString().contains("Submarines occupy 1 squares"));
+        assertTrue(player.getSonarZeroZones().isEmpty());
+    }
+
+    @Test
+    void test_process_sonar_reports() {
+        Board<Character> b = new BattleShipBoard<>(3, 3, 'X');
+        Board<Character> enemyBoard = new BattleShipBoard<>(3, 3, 'X');
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        ComputerPlayer player = new ComputerPlayer("C", b, new PrintStream(bytes, true), new V1ShipFactory());
+
+        assertNull(enemyBoard.tryAddShip(new RectangleShip<Character>("Destroyer", new Coordinate(0, 0), 1, 1, 'd', '*')));
+        assertNull(enemyBoard.tryAddShip(new RectangleShip<Character>("Battleship", new Coordinate(0, 1), 1, 1, 'b', '*')));
+        assertNull(enemyBoard.tryAddShip(new RectangleShip<Character>("Carrier", new Coordinate(0, 2), 1, 1, 'c', '*')));
+
+        player.debugProcessSonar(new Coordinate(1, 1), enemyBoard);
+
+        String out = bytes.toString();
+        assertTrue(out.contains("Destroyers occupy 1 squares"));
+        assertTrue(out.contains("Battleships occupy 1 squares"));
+        assertTrue(out.contains("Carriers occupy 1 squares"));
     }
 
 }
