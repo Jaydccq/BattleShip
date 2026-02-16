@@ -27,6 +27,7 @@ public class TestCaseGenerate {
         lines.add("H");
         lines.addAll(humanPlacements());
         lines.addAll(humanPlacements());
+        lines.addAll(specialActionPairedPass());
         lines.addAll(firePairedPass());
         return lines;
     }
@@ -36,6 +37,7 @@ public class TestCaseGenerate {
         lines.add("H");
         lines.add("C");
         lines.addAll(humanPlacements());
+        lines.addAll(specialActionSinglePass());
         for (int i = 0; i < 3; i++) {
             lines.addAll(fireSinglePass());
         }
@@ -44,6 +46,22 @@ public class TestCaseGenerate {
 
     private static List<String> buildComputerVsComputer() {
         return List.of("C", "C");
+    }
+
+    private static List<String> specialActionPairedPass() {
+        return List.of(
+                "S", "D3",
+                "S", "D3",
+                "M", "A0", "P8H",
+                "M", "A2", "R7H"
+        );
+    }
+
+    private static List<String> specialActionSinglePass() {
+        return List.of(
+                "S", "D3",
+                "M", "A2", "R7H"
+        );
     }
 
     private static List<String> humanPlacements() {

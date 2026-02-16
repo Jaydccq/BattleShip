@@ -10,6 +10,11 @@ G3U
 G6U
 K0U
 K3U
+S
+D3
+M
+A2
+R7H
 F
 A0
 F

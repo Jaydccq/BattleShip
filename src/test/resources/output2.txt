@@ -303,13 +303,16 @@ Possible actions for Player A:
  S Sonar scan (3 remaining)
 
 Player A, what would you like to do?
-Player A where do you want to fire at?
-You hit a submarine!
+Player A where do you want to do a sonar scan?
+Submarines occupy 0 squares
+Destroyers occupy 7 squares
+Battleships occupy 0 squares
+Carriers occupy 7 squares
 Player B hit your submarine at A0!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |s| | | | | | |  A                A s| | | | | | | | |  A
+A *| |s| | | | | | |  A                A  | | | | | | | | |  A
 B s| |s| | | | | | |  B                B  | | | | | | | | |  B
 C d| |d| |d| | | | |  C                C  | | | | | | | | |  C
 D d| |d| |d| | | | |  D                D  | | | | | | | | |  D
@@ -334,17 +337,18 @@ Possible actions for Player A:
 
  F Fire at a square
  M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
-Player A where do you want to fire at?
-You hit a submarine!
+Player A choose one of your ship coordinates to move:
+Player A where do you want to move your Submarine?
+You moved your submarine.
 Player B missed at A1!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |s| | | | | | |  A                A s|s| | | | | | | |  A
-B s| |s| | | | | | |  B                B  | | | | | | | | |  B
+A *| | | | | | | | |  A                A  | | | | | | | | |  A
+B s| | | | | | | | |  B                B  | | | | | | | | |  B
 C d| |d| |d| | | | |  C                C  | | | | | | | | |  C
 D d| |d| |d| | | | |  D                D  | | | | | | | | |  D
 E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
@@ -360,25 +364,25 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
-You hit a destroyer!
-Player B hit your submarine at A2!
+You hit a submarine!
+Player B missed at A2!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d| | | | | | |  A
-B s| |s| | | | | | |  B                B  | | | | | | | | |  B
+A *| | | | | | | | |  A                A s| | | | | | | | |  A
+B s| | | | | | | | |  B                B  | | | | | | | | |  B
 C d| |d| |d| | | | |  C                C  | | | | | | | | |  C
 D d| |d| |d| | | | |  D                D  | | | | | | | | |  D
 E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
@@ -394,25 +398,25 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
-You hit a destroyer!
+You hit a submarine!
 Player B missed at A3!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d| | | | | |  A
-B s| |s| | | | | | |  B                B  | | | | | | | | |  B
+A *| | | | | | | | |  A                A s|s| | | | | | | |  A
+B s| | | | | | | | |  B                B  | | | | | | | | |  B
 C d| |d| |d| | | | |  C                C  | | | | | | | | |  C
 D d| |d| |d| | | | |  D                D  | | | | | | | | |  D
 E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
@@ -428,15 +432,15 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
@@ -445,8 +449,8 @@ Player B missed at A4!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d| | | | |  A
-B s| |s| | | | | | |  B                B  | | | | | | | | |  B
+A *| | | | | | | | |  A                A s|s|d| | | | | | |  A
+B s| | | | | | | | |  B                B  | | | | | | | | |  B
 C d| |d| |d| | | | |  C                C  | | | | | | | | |  C
 D d| |d| |d| | | | |  D                D  | | | | | | | | |  D
 E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
@@ -462,25 +466,25 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
-You missed!
+You hit a destroyer!
 Player B missed at A5!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X| | | |  A
-B s| |s| | | | | | |  B                B  | | | | | | | | |  B
+A *| | | | | | | | |  A                A s|s|d|d| | | | | |  A
+B s| | | | | | | | |  B                B  | | | | | | | | |  B
 C d| |d| |d| | | | |  C                C  | | | | | | | | |  C
 D d| |d| |d| | | | |  D                D  | | | | | | | | |  D
 E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
@@ -496,25 +500,25 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
-You hit a battleship!
+You hit a destroyer!
 Player B missed at A6!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b| | |  A
-B s| |s| | | | | | |  B                B  | | | | | | | | |  B
+A *| | | | | | | | |  A                A s|s|d|d|d| | | | |  A
+B s| | | | | | | | |  B                B  | | | | | | | | |  B
 C d| |d| |d| | | | |  C                C  | | | | | | | | |  C
 D d| |d| |d| | | | |  D                D  | | | | | | | | |  D
 E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
@@ -530,25 +534,25 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
-You hit a battleship!
+You missed!
 Player B missed at A7!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b| |  A
-B s| |s| | | | | | |  B                B  | | | | | | | | |  B
+A *| | | | | | | | |  A                A s|s|d|d|d|X| | | |  A
+B s| | | | | | | | |  B                B  | | | | | | | | |  B
 C d| |d| |d| | | | |  C                C  | | | | | | | | |  C
 D d| |d| |d| | | | |  D                D  | | | | | | | | |  D
 E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
@@ -564,15 +568,15 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
@@ -581,8 +585,8 @@ Player B missed at A8!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|  A
-B s| |s| | | | | | |  B                B  | | | | | | | | |  B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b| | |  A
+B s| | | | | | | | |  B                B  | | | | | | | | |  B
 C d| |d| |d| | | | |  C                C  | | | | | | | | |  C
 D d| |d| |d| | | | |  D                D  | | | | | | | | |  D
 E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
@@ -598,15 +602,15 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
@@ -615,8 +619,8 @@ Player B missed at A9!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B s| |s| | | | | | |  B                B  | | | | | | | | |  B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b| |  A
+B s| | | | | | | | |  B                B  | | | | | | | | |  B
 C d| |d| |d| | | | |  C                C  | | | | | | | | |  C
 D d| |d| |d| | | | |  D                D  | | | | | | | | |  D
 E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
@@ -632,25 +636,25 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
-You hit a submarine!
+You hit a battleship!
 Player B hit your submarine at B0!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |s| | | | | | |  B                B s| | | | | | | | |  B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|  A
+B *| | | | | | | | |  B                B  | | | | | | | | |  B
 C d| |d| |d| | | | |  C                C  | | | | | | | | |  C
 D d| |d| |d| | | | |  D                D  | | | | | | | | |  D
 E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
@@ -666,25 +670,25 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
-You hit a submarine!
+You hit a battleship!
 Player B missed at B1!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |s| | | | | | |  B                B s|s| | | | | | | |  B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B  | | | | | | | | |  B
 C d| |d| |d| | | | |  C                C  | | | | | | | | |  C
 D d| |d| |d| | | | |  D                D  | | | | | | | | |  D
 E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
@@ -700,25 +704,25 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
-You hit a destroyer!
-Player B hit your submarine at B2!
+You hit a submarine!
+Player B missed at B2!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d| | | | | | |  B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s| | | | | | | | |  B
 C d| |d| |d| | | | |  C                C  | | | | | | | | |  C
 D d| |d| |d| | | | |  D                D  | | | | | | | | |  D
 E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
@@ -734,25 +738,25 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
-You hit a destroyer!
+You hit a submarine!
 Player B missed at B3!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d| | | | | |  B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s| | | | | | | |  B
 C d| |d| |d| | | | |  C                C  | | | | | | | | |  C
 D d| |d| |d| | | | |  D                D  | | | | | | | | |  D
 E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
@@ -768,15 +772,15 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
@@ -785,8 +789,8 @@ Player B missed at B4!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d| | | | |  B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d| | | | | | |  B
 C d| |d| |d| | | | |  C                C  | | | | | | | | |  C
 D d| |d| |d| | | | |  D                D  | | | | | | | | |  D
 E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
@@ -802,25 +806,25 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
-You hit a battleship!
+You hit a destroyer!
 Player B missed at B5!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b| | | |  B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d| | | | | |  B
 C d| |d| |d| | | | |  C                C  | | | | | | | | |  C
 D d| |d| |d| | | | |  D                D  | | | | | | | | |  D
 E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
@@ -836,25 +840,25 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
-You hit a battleship!
+You hit a destroyer!
 Player B missed at B6!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b| | |  B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d| | | | |  B
 C d| |d| |d| | | | |  C                C  | | | | | | | | |  C
 D d| |d| |d| | | | |  D                D  | | | | | | | | |  D
 E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
@@ -870,15 +874,15 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
@@ -887,8 +891,8 @@ Player B missed at B7!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b| |  B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b| | | |  B
 C d| |d| |d| | | | |  C                C  | | | | | | | | |  C
 D d| |d| |d| | | | |  D                D  | | | | | | | | |  D
 E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
@@ -904,15 +908,15 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
@@ -921,8 +925,8 @@ Player B missed at B8!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|  B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b| | |  B
 C d| |d| |d| | | | |  C                C  | | | | | | | | |  C
 D d| |d| |d| | | | |  D                D  | | | | | | | | |  D
 E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
@@ -938,15 +942,15 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
@@ -955,8 +959,8 @@ Player B missed at B9!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b| |  B
 C d| |d| |d| | | | |  C                C  | | | | | | | | |  C
 D d| |d| |d| | | | |  D                D  | | | | | | | | |  D
 E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
@@ -972,26 +976,26 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
-You hit a carrier!
+You hit a battleship!
 Player B hit your destroyer at C0!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
-C *| |d| |d| | | | |  C                C c| | | | | | | | |  C
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|  B
+C *| |d| |d| | | | |  C                C  | | | | | | | | |  C
 D d| |d| |d| | | | |  D                D  | | | | | | | | |  D
 E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
 F  | | | | | | | | |  F                F  | | | | | | | | |  F
@@ -1006,26 +1010,26 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
-You missed!
+You hit a battleship!
 Player B missed at C1!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
-C *| |d| |d| | | | |  C                C c|X| | | | | | | |  C
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+C *| |d| |d| | | | |  C                C  | | | | | | | | |  C
 D d| |d| |d| | | | |  D                D  | | | | | | | | |  D
 E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
 F  | | | | | | | | |  F                F  | | | | | | | | |  F
@@ -1040,26 +1044,26 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
-You hit a destroyer!
+You hit a carrier!
 Player B hit your destroyer at C2!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
-C *| |*| |d| | | | |  C                C c|X|d| | | | | | |  C
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+C *| |*| |d| | | | |  C                C c| | | | | | | | |  C
 D d| |d| |d| | | | |  D                D  | | | | | | | | |  D
 E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
 F  | | | | | | | | |  F                F  | | | | | | | | |  F
@@ -1074,26 +1078,26 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
-You hit a destroyer!
+You missed!
 Player B missed at C3!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
-C *| |*| |d| | | | |  C                C c|X|d|d| | | | | |  C
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+C *| |*| |d| | | | |  C                C c|X| | | | | | | |  C
 D d| |d| |d| | | | |  D                D  | | | | | | | | |  D
 E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
 F  | | | | | | | | |  F                F  | | | | | | | | |  F
@@ -1108,15 +1112,15 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
@@ -1125,8 +1129,76 @@ Player B hit your destroyer at C4!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+C *| |*| |*| | | | |  C                C c|X|d| | | | | | |  C
+D d| |d| |d| | | | |  D                D  | | | | | | | | |  D
+E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
+F  | | | | | | | | |  F                F  | | | | | | | | |  F
+G  |b| | |b| | |b| |  G                G  | | | | | | | | |  G
+H b|b|b|b|b|b|b|b|b|  H                H  | | | | | | | | |  H
+I  | | | | | | | | |  I                I  | | | | | | | | |  I
+J  | | | | | | | | |  J                J  | | | | | | | | |  J
+K c| | |c| | | | | |  K                K  | | | | | | | | |  K
+L c| | |c| | | | | |  L                L  | | | | | | | | |  L
+M c|c| |c|c| | | | |  M                M  | | | | | | | | |  M
+N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
+O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
+P  | | | | | | | | |  P                P  | | | | | | | | |  P
+Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
+S  | | | | | | | | |  S                S  | | | | | | | | |  S
+T  | | | | | | | | |  T                T  | | | | | | | | |  T
+  0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
+Possible actions for Player A:
+
+ F Fire at a square
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
+
+Player A, what would you like to do?
+Player A where do you want to fire at?
+You hit a destroyer!
+Player B missed at C5!
+Player A's turn:
+     Your ocean                           Player B's ocean
+  0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+C *| |*| |*| | | | |  C                C c|X|d|d| | | | | |  C
+D d| |d| |d| | | | |  D                D  | | | | | | | | |  D
+E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
+F  | | | | | | | | |  F                F  | | | | | | | | |  F
+G  |b| | |b| | |b| |  G                G  | | | | | | | | |  G
+H b|b|b|b|b|b|b|b|b|  H                H  | | | | | | | | |  H
+I  | | | | | | | | |  I                I  | | | | | | | | |  I
+J  | | | | | | | | |  J                J  | | | | | | | | |  J
+K c| | |c| | | | | |  K                K  | | | | | | | | |  K
+L c| | |c| | | | | |  L                L  | | | | | | | | |  L
+M c|c| |c|c| | | | |  M                M  | | | | | | | | |  M
+N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
+O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
+P  | | | | | | | | |  P                P  | | | | | | | | |  P
+Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
+S  | | | | | | | | |  S                S  | | | | | | | | |  S
+T  | | | | | | | | |  T                T  | | | | | | | | |  T
+  0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
+Possible actions for Player A:
+
+ F Fire at a square
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
+
+Player A, what would you like to do?
+Player A where do you want to fire at?
+You hit a destroyer!
+Player B missed at C6!
+Player A's turn:
+     Your ocean                           Player B's ocean
+  0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
 C *| |*| |*| | | | |  C                C c|X|d|d|d| | | | |  C
 D d| |d| |d| | | | |  D                D  | | | | | | | | |  D
 E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
@@ -1142,25 +1214,25 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
 You hit a carrier!
-Player B missed at C5!
+Player B missed at C7!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
 C *| |*| |*| | | | |  C                C c|X|d|d|d|c| | | |  C
 D d| |d| |d| | | | |  D                D  | | | | | | | | |  D
 E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
@@ -1176,25 +1248,25 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
 You hit a carrier!
-Player B missed at C6!
+Player B missed at C8!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
 C *| |*| |*| | | | |  C                C c|X|d|d|d|c|c| | |  C
 D d| |d| |d| | | | |  D                D  | | | | | | | | |  D
 E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
@@ -1210,25 +1282,25 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
 You hit a carrier!
-Player B missed at C7!
+Player B missed at C9!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
 C *| |*| |*| | | | |  C                C c|X|d|d|d|c|c|c| |  C
 D d| |d| |d| | | | |  D                D  | | | | | | | | |  D
 E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
@@ -1244,95 +1316,27 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
 You hit a battleship!
-Player B missed at C8!
-Player A's turn:
-     Your ocean                           Player B's ocean
-  0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
-C *| |*| |*| | | | |  C                C c|X|d|d|d|c|c|c|b|  C
-D d| |d| |d| | | | |  D                D  | | | | | | | | |  D
-E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
-F  | | | | | | | | |  F                F  | | | | | | | | |  F
-G  |b| | |b| | |b| |  G                G  | | | | | | | | |  G
-H b|b|b|b|b|b|b|b|b|  H                H  | | | | | | | | |  H
-I  | | | | | | | | |  I                I  | | | | | | | | |  I
-J  | | | | | | | | |  J                J  | | | | | | | | |  J
-K c| | |c| | | | | |  K                K  | | | | | | | | |  K
-L c| | |c| | | | | |  L                L  | | | | | | | | |  L
-M c|c| |c|c| | | | |  M                M  | | | | | | | | |  M
-N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
-O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
-P  | | | | | | | | |  P                P  | | | | | | | | |  P
-Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
-S  | | | | | | | | |  S                S  | | | | | | | | |  S
-T  | | | | | | | | |  T                T  | | | | | | | | |  T
-  0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-Possible actions for Player A:
-
- F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
-
-Player A, what would you like to do?
-Player A where do you want to fire at?
-You hit a battleship!
-Player B missed at C9!
-Player A's turn:
-     Your ocean                           Player B's ocean
-  0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
-C *| |*| |*| | | | |  C                C c|X|d|d|d|c|c|c|b|b C
-D d| |d| |d| | | | |  D                D  | | | | | | | | |  D
-E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
-F  | | | | | | | | |  F                F  | | | | | | | | |  F
-G  |b| | |b| | |b| |  G                G  | | | | | | | | |  G
-H b|b|b|b|b|b|b|b|b|  H                H  | | | | | | | | |  H
-I  | | | | | | | | |  I                I  | | | | | | | | |  I
-J  | | | | | | | | |  J                J  | | | | | | | | |  J
-K c| | |c| | | | | |  K                K  | | | | | | | | |  K
-L c| | |c| | | | | |  L                L  | | | | | | | | |  L
-M c|c| |c|c| | | | |  M                M  | | | | | | | | |  M
-N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
-O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
-P  | | | | | | | | |  P                P  | | | | | | | | |  P
-Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
-S  | | | | | | | | |  S                S  | | | | | | | | |  S
-T  | | | | | | | | |  T                T  | | | | | | | | |  T
-  0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-Possible actions for Player A:
-
- F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
-
-Player A, what would you like to do?
-Player A where do you want to fire at?
-You hit a carrier!
 Player B hit your destroyer at D0!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
-C *| |*| |*| | | | |  C                C c|X|d|d|d|c|c|c|b|b C
-D *| |d| |d| | | | |  D                D c| | | | | | | | |  D
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+C *| |*| |*| | | | |  C                C c|X|d|d|d|c|c|c|b|  C
+D *| |d| |d| | | | |  D                D  | | | | | | | | |  D
 E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
 F  | | | | | | | | |  F                F  | | | | | | | | |  F
 G  |b| | |b| | |b| |  G                G  | | | | | | | | |  G
@@ -1346,27 +1350,27 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
-You missed!
+You hit a battleship!
 Player B missed at D1!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
 C *| |*| |*| | | | |  C                C c|X|d|d|d|c|c|c|b|b C
-D *| |d| |d| | | | |  D                D c|X| | | | | | | |  D
+D *| |d| |d| | | | |  D                D  | | | | | | | | |  D
 E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
 F  | | | | | | | | |  F                F  | | | | | | | | |  F
 G  |b| | |b| | |b| |  G                G  | | | | | | | | |  G
@@ -1380,27 +1384,27 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
-You missed!
+You hit a carrier!
 Player B hit your destroyer at D2!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
 C *| |*| |*| | | | |  C                C c|X|d|d|d|c|c|c|b|b C
-D *| |*| |d| | | | |  D                D c|X|X| | | | | | |  D
+D *| |*| |d| | | | |  D                D c| | | | | | | | |  D
 E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
 F  | | | | | | | | |  F                F  | | | | | | | | |  F
 G  |b| | |b| | |b| |  G                G  | | | | | | | | |  G
@@ -1414,27 +1418,27 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
-You hit a carrier!
+You missed!
 Player B missed at D3!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
 C *| |*| |*| | | | |  C                C c|X|d|d|d|c|c|c|b|b C
-D *| |*| |d| | | | |  D                D c|X|X|c| | | | | |  D
+D *| |*| |d| | | | |  D                D c|X| | | | | | | |  D
 E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
 F  | | | | | | | | |  F                F  | | | | | | | | |  F
 G  |b| | |b| | |b| |  G                G  | | | | | | | | |  G
@@ -1448,25 +1452,93 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
-You hit a carrier!
+You missed!
 Player B hit your destroyer at D4!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+C *| |*| |*| | | | |  C                C c|X|d|d|d|c|c|c|b|b C
+D *| |*| |*| | | | |  D                D c|X|X| | | | | | |  D
+E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
+F  | | | | | | | | |  F                F  | | | | | | | | |  F
+G  |b| | |b| | |b| |  G                G  | | | | | | | | |  G
+H b|b|b|b|b|b|b|b|b|  H                H  | | | | | | | | |  H
+I  | | | | | | | | |  I                I  | | | | | | | | |  I
+J  | | | | | | | | |  J                J  | | | | | | | | |  J
+K c| | |c| | | | | |  K                K  | | | | | | | | |  K
+L c| | |c| | | | | |  L                L  | | | | | | | | |  L
+M c|c| |c|c| | | | |  M                M  | | | | | | | | |  M
+N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
+O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
+P  | | | | | | | | |  P                P  | | | | | | | | |  P
+Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
+S  | | | | | | | | |  S                S  | | | | | | | | |  S
+T  | | | | | | | | |  T                T  | | | | | | | | |  T
+  0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
+Possible actions for Player A:
+
+ F Fire at a square
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
+
+Player A, what would you like to do?
+Player A where do you want to fire at?
+You hit a carrier!
+Player B missed at D5!
+Player A's turn:
+     Your ocean                           Player B's ocean
+  0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+C *| |*| |*| | | | |  C                C c|X|d|d|d|c|c|c|b|b C
+D *| |*| |*| | | | |  D                D c|X|X|c| | | | | |  D
+E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
+F  | | | | | | | | |  F                F  | | | | | | | | |  F
+G  |b| | |b| | |b| |  G                G  | | | | | | | | |  G
+H b|b|b|b|b|b|b|b|b|  H                H  | | | | | | | | |  H
+I  | | | | | | | | |  I                I  | | | | | | | | |  I
+J  | | | | | | | | |  J                J  | | | | | | | | |  J
+K c| | |c| | | | | |  K                K  | | | | | | | | |  K
+L c| | |c| | | | | |  L                L  | | | | | | | | |  L
+M c|c| |c|c| | | | |  M                M  | | | | | | | | |  M
+N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
+O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
+P  | | | | | | | | |  P                P  | | | | | | | | |  P
+Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
+S  | | | | | | | | |  S                S  | | | | | | | | |  S
+T  | | | | | | | | |  T                T  | | | | | | | | |  T
+  0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
+Possible actions for Player A:
+
+ F Fire at a square
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
+
+Player A, what would you like to do?
+Player A where do you want to fire at?
+You hit a carrier!
+Player B missed at D6!
+Player A's turn:
+     Your ocean                           Player B's ocean
+  0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
 C *| |*| |*| | | | |  C                C c|X|d|d|d|c|c|c|b|b C
 D *| |*| |*| | | | |  D                D c|X|X|c|c| | | | |  D
 E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
@@ -1482,25 +1554,25 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
 You hit a carrier!
-Player B missed at D5!
+Player B missed at D7!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
 C *| |*| |*| | | | |  C                C c|X|d|d|d|c|c|c|b|b C
 D *| |*| |*| | | | |  D                D c|X|X|c|c|c| | | |  D
 E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
@@ -1516,25 +1588,25 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
 You hit a carrier!
-Player B missed at D6!
+Player B missed at D8!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
 C *| |*| |*| | | | |  C                C c|X|d|d|d|c|c|c|b|b C
 D *| |*| |*| | | | |  D                D c|X|X|c|c|c|c| | |  D
 E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
@@ -1550,25 +1622,25 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
 You missed!
-Player B missed at D7!
+Player B missed at D9!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
 C *| |*| |*| | | | |  C                C c|X|d|d|d|c|c|c|b|b C
 D *| |*| |*| | | | |  D                D c|X|X|c|c|c|c|X| |  D
 E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
@@ -1584,96 +1656,28 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
 You missed!
-Player B missed at D8!
-Player A's turn:
-     Your ocean                           Player B's ocean
-  0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
-C *| |*| |*| | | | |  C                C c|X|d|d|d|c|c|c|b|b C
-D *| |*| |*| | | | |  D                D c|X|X|c|c|c|c|X|X|  D
-E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
-F  | | | | | | | | |  F                F  | | | | | | | | |  F
-G  |b| | |b| | |b| |  G                G  | | | | | | | | |  G
-H b|b|b|b|b|b|b|b|b|  H                H  | | | | | | | | |  H
-I  | | | | | | | | |  I                I  | | | | | | | | |  I
-J  | | | | | | | | |  J                J  | | | | | | | | |  J
-K c| | |c| | | | | |  K                K  | | | | | | | | |  K
-L c| | |c| | | | | |  L                L  | | | | | | | | |  L
-M c|c| |c|c| | | | |  M                M  | | | | | | | | |  M
-N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
-O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
-P  | | | | | | | | |  P                P  | | | | | | | | |  P
-Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
-S  | | | | | | | | |  S                S  | | | | | | | | |  S
-T  | | | | | | | | |  T                T  | | | | | | | | |  T
-  0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-Possible actions for Player A:
-
- F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
-
-Player A, what would you like to do?
-Player A where do you want to fire at?
-You hit a battleship!
-Player B missed at D9!
-Player A's turn:
-     Your ocean                           Player B's ocean
-  0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
-C *| |*| |*| | | | |  C                C c|X|d|d|d|c|c|c|b|b C
-D *| |*| |*| | | | |  D                D c|X|X|c|c|c|c|X|X|b D
-E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
-F  | | | | | | | | |  F                F  | | | | | | | | |  F
-G  |b| | |b| | |b| |  G                G  | | | | | | | | |  G
-H b|b|b|b|b|b|b|b|b|  H                H  | | | | | | | | |  H
-I  | | | | | | | | |  I                I  | | | | | | | | |  I
-J  | | | | | | | | |  J                J  | | | | | | | | |  J
-K c| | |c| | | | | |  K                K  | | | | | | | | |  K
-L c| | |c| | | | | |  L                L  | | | | | | | | |  L
-M c|c| |c|c| | | | |  M                M  | | | | | | | | |  M
-N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
-O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
-P  | | | | | | | | |  P                P  | | | | | | | | |  P
-Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
-S  | | | | | | | | |  S                S  | | | | | | | | |  S
-T  | | | | | | | | |  T                T  | | | | | | | | |  T
-  0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-Possible actions for Player A:
-
- F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
-
-Player A, what would you like to do?
-Player A where do you want to fire at?
-You hit a carrier!
 Player B hit your destroyer at E0!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
 C *| |*| |*| | | | |  C                C c|X|d|d|d|c|c|c|b|b C
-D *| |*| |*| | | | |  D                D c|X|X|c|c|c|c|X|X|b D
-E *| |d| |d| | | | |  E                E c| | | | | | | | |  E
+D *| |*| |*| | | | |  D                D c|X|X|c|c|c|c|X|X|  D
+E *| |d| |d| | | | |  E                E  | | | | | | | | |  E
 F  | | | | | | | | |  F                F  | | | | | | | | |  F
 G  |b| | |b| | |b| |  G                G  | | | | | | | | |  G
 H b|b|b|b|b|b|b|b|b|  H                H  | | | | | | | | |  H
@@ -1686,28 +1690,28 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
-You hit a carrier!
+You hit a battleship!
 Player B missed at E1!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
 C *| |*| |*| | | | |  C                C c|X|d|d|d|c|c|c|b|b C
 D *| |*| |*| | | | |  D                D c|X|X|c|c|c|c|X|X|b D
-E *| |d| |d| | | | |  E                E c|c| | | | | | | |  E
+E *| |d| |d| | | | |  E                E  | | | | | | | | |  E
 F  | | | | | | | | |  F                F  | | | | | | | | |  F
 G  |b| | |b| | |b| |  G                G  | | | | | | | | |  G
 H b|b|b|b|b|b|b|b|b|  H                H  | | | | | | | | |  H
@@ -1720,28 +1724,28 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
-You missed!
+You hit a carrier!
 Player B hit your destroyer at E2!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
 C *| |*| |*| | | | |  C                C c|X|d|d|d|c|c|c|b|b C
 D *| |*| |*| | | | |  D                D c|X|X|c|c|c|c|X|X|b D
-E *| |*| |d| | | | |  E                E c|c|X| | | | | | |  E
+E *| |*| |d| | | | |  E                E c| | | | | | | | |  E
 F  | | | | | | | | |  F                F  | | | | | | | | |  F
 G  |b| | |b| | |b| |  G                G  | | | | | | | | |  G
 H b|b|b|b|b|b|b|b|b|  H                H  | | | | | | | | |  H
@@ -1754,28 +1758,28 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
-You missed!
+You hit a carrier!
 Player B missed at E3!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
 C *| |*| |*| | | | |  C                C c|X|d|d|d|c|c|c|b|b C
 D *| |*| |*| | | | |  D                D c|X|X|c|c|c|c|X|X|b D
-E *| |*| |d| | | | |  E                E c|c|X|X| | | | | |  E
+E *| |*| |d| | | | |  E                E c|c| | | | | | | |  E
 F  | | | | | | | | |  F                F  | | | | | | | | |  F
 G  |b| | |b| | |b| |  G                G  | | | | | | | | |  G
 H b|b|b|b|b|b|b|b|b|  H                H  | | | | | | | | |  H
@@ -1788,15 +1792,15 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
@@ -1805,8 +1809,76 @@ Player B hit your destroyer at E4!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+C *| |*| |*| | | | |  C                C c|X|d|d|d|c|c|c|b|b C
+D *| |*| |*| | | | |  D                D c|X|X|c|c|c|c|X|X|b D
+E *| |*| |*| | | | |  E                E c|c|X| | | | | | |  E
+F  | | | | | | | | |  F                F  | | | | | | | | |  F
+G  |b| | |b| | |b| |  G                G  | | | | | | | | |  G
+H b|b|b|b|b|b|b|b|b|  H                H  | | | | | | | | |  H
+I  | | | | | | | | |  I                I  | | | | | | | | |  I
+J  | | | | | | | | |  J                J  | | | | | | | | |  J
+K c| | |c| | | | | |  K                K  | | | | | | | | |  K
+L c| | |c| | | | | |  L                L  | | | | | | | | |  L
+M c|c| |c|c| | | | |  M                M  | | | | | | | | |  M
+N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
+O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
+P  | | | | | | | | |  P                P  | | | | | | | | |  P
+Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
+S  | | | | | | | | |  S                S  | | | | | | | | |  S
+T  | | | | | | | | |  T                T  | | | | | | | | |  T
+  0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
+Possible actions for Player A:
+
+ F Fire at a square
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
+
+Player A, what would you like to do?
+Player A where do you want to fire at?
+You missed!
+Player B missed at E5!
+Player A's turn:
+     Your ocean                           Player B's ocean
+  0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+C *| |*| |*| | | | |  C                C c|X|d|d|d|c|c|c|b|b C
+D *| |*| |*| | | | |  D                D c|X|X|c|c|c|c|X|X|b D
+E *| |*| |*| | | | |  E                E c|c|X|X| | | | | |  E
+F  | | | | | | | | |  F                F  | | | | | | | | |  F
+G  |b| | |b| | |b| |  G                G  | | | | | | | | |  G
+H b|b|b|b|b|b|b|b|b|  H                H  | | | | | | | | |  H
+I  | | | | | | | | |  I                I  | | | | | | | | |  I
+J  | | | | | | | | |  J                J  | | | | | | | | |  J
+K c| | |c| | | | | |  K                K  | | | | | | | | |  K
+L c| | |c| | | | | |  L                L  | | | | | | | | |  L
+M c|c| |c|c| | | | |  M                M  | | | | | | | | |  M
+N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
+O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
+P  | | | | | | | | |  P                P  | | | | | | | | |  P
+Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
+S  | | | | | | | | |  S                S  | | | | | | | | |  S
+T  | | | | | | | | |  T                T  | | | | | | | | |  T
+  0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
+Possible actions for Player A:
+
+ F Fire at a square
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
+
+Player A, what would you like to do?
+Player A where do you want to fire at?
+You missed!
+Player B missed at E6!
+Player A's turn:
+     Your ocean                           Player B's ocean
+  0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
 C *| |*| |*| | | | |  C                C c|X|d|d|d|c|c|c|b|b C
 D *| |*| |*| | | | |  D                D c|X|X|c|c|c|c|X|X|b D
 E *| |*| |*| | | | |  E                E c|c|X|X|X| | | | |  E
@@ -1822,25 +1894,25 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
 You missed!
-Player B missed at E5!
+Player B missed at E7!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
 C *| |*| |*| | | | |  C                C c|X|d|d|d|c|c|c|b|b C
 D *| |*| |*| | | | |  D                D c|X|X|c|c|c|c|X|X|b D
 E *| |*| |*| | | | |  E                E c|c|X|X|X|X| | | |  E
@@ -1856,25 +1928,25 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
 You missed!
-Player B missed at E6!
+Player B missed at E8!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
 C *| |*| |*| | | | |  C                C c|X|d|d|d|c|c|c|b|b C
 D *| |*| |*| | | | |  D                D c|X|X|c|c|c|c|X|X|b D
 E *| |*| |*| | | | |  E                E c|c|X|X|X|X|X| | |  E
@@ -1890,25 +1962,25 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
 You missed!
-Player B missed at E7!
+Player B missed at E9!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
 C *| |*| |*| | | | |  C                C c|X|d|d|d|c|c|c|b|b C
 D *| |*| |*| | | | |  D                D c|X|X|c|c|c|c|X|X|b D
 E *| |*| |*| | | | |  E                E c|c|X|X|X|X|X|X| |  E
@@ -1924,25 +1996,25 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
 You missed!
-Player B missed at E8!
+Player B missed at F0!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
 C *| |*| |*| | | | |  C                C c|X|d|d|d|c|c|c|b|b C
 D *| |*| |*| | | | |  D                D c|X|X|c|c|c|c|X|X|b D
 E *| |*| |*| | | | |  E                E c|c|X|X|X|X|X|X|X|  E
@@ -1958,25 +2030,25 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
 You missed!
-Player B missed at E9!
+Player B missed at F1!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
 C *| |*| |*| | | | |  C                C c|X|d|d|d|c|c|c|b|b C
 D *| |*| |*| | | | |  D                D c|X|X|c|c|c|c|X|X|b D
 E *| |*| |*| | | | |  E                E c|c|X|X|X|X|X|X|X|X E
@@ -1992,25 +2064,25 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
 You hit a carrier!
-Player B missed at F0!
+Player B missed at F2!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
 C *| |*| |*| | | | |  C                C c|X|d|d|d|c|c|c|b|b C
 D *| |*| |*| | | | |  D                D c|X|X|c|c|c|c|X|X|b D
 E *| |*| |*| | | | |  E                E c|c|X|X|X|X|X|X|X|X E
@@ -2026,25 +2098,25 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
 You hit a carrier!
-Player B missed at F1!
+Player B missed at F3!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
 C *| |*| |*| | | | |  C                C c|X|d|d|d|c|c|c|b|b C
 D *| |*| |*| | | | |  D                D c|X|X|c|c|c|c|X|X|b D
 E *| |*| |*| | | | |  E                E c|c|X|X|X|X|X|X|X|X E
@@ -2060,25 +2132,25 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
 You missed!
-Player B missed at F2!
+Player B missed at F4!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
 C *| |*| |*| | | | |  C                C c|X|d|d|d|c|c|c|b|b C
 D *| |*| |*| | | | |  D                D c|X|X|c|c|c|c|X|X|b D
 E *| |*| |*| | | | |  E                E c|c|X|X|X|X|X|X|X|X E
@@ -2094,25 +2166,25 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
 You missed!
-Player B missed at F3!
+Player B missed at F5!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
 C *| |*| |*| | | | |  C                C c|X|d|d|d|c|c|c|b|b C
 D *| |*| |*| | | | |  D                D c|X|X|c|c|c|c|X|X|b D
 E *| |*| |*| | | | |  E                E c|c|X|X|X|X|X|X|X|X E
@@ -2128,25 +2200,25 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
 You missed!
-Player B missed at F4!
+Player B missed at F6!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
 C *| |*| |*| | | | |  C                C c|X|d|d|d|c|c|c|b|b C
 D *| |*| |*| | | | |  D                D c|X|X|c|c|c|c|X|X|b D
 E *| |*| |*| | | | |  E                E c|c|X|X|X|X|X|X|X|X E
@@ -2162,25 +2234,25 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
 You missed!
-Player B missed at F5!
+Player B missed at F7!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
 C *| |*| |*| | | | |  C                C c|X|d|d|d|c|c|c|b|b C
 D *| |*| |*| | | | |  D                D c|X|X|c|c|c|c|X|X|b D
 E *| |*| |*| | | | |  E                E c|c|X|X|X|X|X|X|X|X E
@@ -2196,25 +2268,25 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
 You missed!
-Player B missed at F6!
+Player B missed at F8!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
 C *| |*| |*| | | | |  C                C c|X|d|d|d|c|c|c|b|b C
 D *| |*| |*| | | | |  D                D c|X|X|c|c|c|c|X|X|b D
 E *| |*| |*| | | | |  E                E c|c|X|X|X|X|X|X|X|X E
@@ -2230,25 +2302,25 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
 You missed!
-Player B missed at F7!
+Player B missed at F9!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
 C *| |*| |*| | | | |  C                C c|X|d|d|d|c|c|c|b|b C
 D *| |*| |*| | | | |  D                D c|X|X|c|c|c|c|X|X|b D
 E *| |*| |*| | | | |  E                E c|c|X|X|X|X|X|X|X|X E
@@ -2264,25 +2336,25 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
 You missed!
-Player B missed at F8!
+Player B missed at G0!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
 C *| |*| |*| | | | |  C                C c|X|d|d|d|c|c|c|b|b C
 D *| |*| |*| | | | |  D                D c|X|X|c|c|c|c|X|X|b D
 E *| |*| |*| | | | |  E                E c|c|X|X|X|X|X|X|X|X E
@@ -2298,30 +2370,30 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
 You missed!
-Player B missed at F9!
+Player B hit your battleship at G1!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
 C *| |*| |*| | | | |  C                C c|X|d|d|d|c|c|c|b|b C
 D *| |*| |*| | | | |  D                D c|X|X|c|c|c|c|X|X|b D
 E *| |*| |*| | | | |  E                E c|c|X|X|X|X|X|X|X|X E
 F  | | | | | | | | |  F                F c|c|X|X|X|X|X|X|X|X F
-G  |b| | |b| | |b| |  G                G  | | | | | | | | |  G
+G  |*| | |b| | |b| |  G                G  | | | | | | | | |  G
 H b|b|b|b|b|b|b|b|b|  H                H  | | | | | | | | |  H
 I  | | | | | | | | |  I                I  | | | | | | | | |  I
 J  | | | | | | | | |  J                J  | | | | | | | | |  J
@@ -2332,30 +2404,30 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
 You missed!
-Player B missed at G0!
+Player B missed at G2!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A *| |*| | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
-B *| |*| | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s|s|d|d|d|b|b|b|b|b B
 C *| |*| |*| | | | |  C                C c|X|d|d|d|c|c|c|b|b C
 D *| |*| |*| | | | |  D                D c|X|X|c|c|c|c|X|X|b D
 E *| |*| |*| | | | |  E                E c|c|X|X|X|X|X|X|X|X E
 F  | | | | | | | | |  F                F c|c|X|X|X|X|X|X|X|X F
-G  |b| | |b| | |b| |  G                G X| | | | | | | | |  G
+G  |*| | |b| | |b| |  G                G X| | | | | | | | |  G
 H b|b|b|b|b|b|b|b|b|  H                H  | | | | | | | | |  H
 I  | | | | | | | | |  I                I  | | | | | | | | |  I
 J  | | | | | | | | |  J                J  | | | | | | | | |  J
@@ -2366,15 +2438,15 @@ N c|c| |c|c| | | | |  N                N  | | | | | | | | |  N
 O  |c| | |c| | | | |  O                O  | | | | | | | | |  O
 P  | | | | | | | | |  P                P  | | | | | | | | |  P
 Q  | | | | | | | | |  Q                Q  | | | | | | | | |  Q
-R  | | | | | | | | |  R                R  | | | | | | | | |  R
+R  | | | | | | |s|s|  R                R  | | | | | | | | |  R
 S  | | | | | | | | |  S                S  | | | | | | | | |  S
 T  | | | | | | | | |  T                T  | | | | | | | | |  T
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 Possible actions for Player A:
 
  F Fire at a square
- M Move a ship to another square (3 remaining)
- S Sonar scan (3 remaining)
+ M Move a ship to another square (2 remaining)
+ S Sonar scan (2 remaining)
 
 Player A, what would you like to do?
 Player A where do you want to fire at?
