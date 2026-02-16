@@ -20,8 +20,7 @@ public class Placement {
     }
 
     /**
-     * Construct a placement from A0V
-     *
+     * Construct a placement from A0V format string
      * @param descr placement text in coordinate + orientation format
      * @throws IllegalArgumentException when description length is not 3
      */
@@ -35,21 +34,21 @@ public class Placement {
     }
 
     /**
-     * Return the starting coordinate
+     * Get the where coordinate
      */
     public Coordinate getWhere() {
         return where;
     }
 
     /**
-     * Return the orientation character
+     * Get the orientation character
      */
     public char getOrientation() {
         return orientation;
     }
 
     /**
-     * Return a printable representation of this placement
+     * Return string representation format
      * @return string in "(coordinate, orientation)" format
      */
     @Override

@@ -14,7 +14,7 @@ public enum ShipOrientation {
     /** Ship points left, three clockwise turns  */
     LEFT('L', 3);
 
-    /** Character symbol (U/R/D/L). */
+    /** Character symbol (U/R/D/L) */
     private final char symbol;
     /** Number of clockwise */
     private final int turnsFromUp;
@@ -28,11 +28,14 @@ public enum ShipOrientation {
         this.turnsFromUp = turnsFromUp;
     }
 
+    /** Get the number of clockwise turns from the UP orientation
+     * @return number of turns
+     */
     public int getTurn() {
         return turnsFromUp;
     }
 
-    /** Character to a ShipOrientation enum value.
+    /** Character to a ShipOrientation enum value
      * @param orientation  (U/R/D/L)
      * @return enum value
      * @throws IllegalArgumentException if the input character is not valid

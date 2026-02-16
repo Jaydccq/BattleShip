@@ -10,9 +10,7 @@ import java.util.LinkedHashSet;
  * @version 1.0 2/4/26
  */
 
-/**
- * Abstract ship implementation that stores its occupied coordinates and hit status
- */
+
 public abstract class BasicShip<T> implements Ship<T> {
 
     /**
@@ -86,7 +84,7 @@ public abstract class BasicShip<T> implements Ship<T> {
 
     /**
      * Check if this Ship occupies the given Coordinate
-     * @param where is the Coordinate to check if this Ship occupies
+     * @param the Coordinate to check
      */
     @Override
     public boolean occupiesCoordinates(Coordinate where) {
@@ -96,17 +94,17 @@ public abstract class BasicShip<T> implements Ship<T> {
 
     /**
      * Check if the given Coordinate is part of this Ship
-     * @param c is the Coordinate
+     * @param the Coordinate to check
      * @throws IllegalArgumentException if the given Coordinate is not part of this Ship
      */
-    protected void checkCoordinateInThisShip(Coordinate c) {
-        if (!myPieces.containsKey(c)) {
-            throw new IllegalArgumentException("This Coordinate not part of ship: " + c);
+    protected void checkCoordinateInThisShip(Coordinate where) {
+        if (!myPieces.containsKey(where)) {
+            throw new IllegalArgumentException("This Coordinate not part of ship: " + where);
         }
     }
 
     /**
-     * Check if this Ship has been sunk
+     * Check if this Ship sunk
      * @return true if all parts of this Ship have been hit
      */
     @Override
@@ -121,7 +119,7 @@ public abstract class BasicShip<T> implements Ship<T> {
 
     /**
      * Record a hit at the given Coordinate
-     * @param where is the Coordinate where the hit occurred
+     * @param Coordinate hit occurred
      */
     @Override
     public void recordHitAt(Coordinate where) {
@@ -131,7 +129,7 @@ public abstract class BasicShip<T> implements Ship<T> {
 
     /**
      * Check if the part of this Ship at the given Coordinate has been hit
-     * @return true if the part at the given Coordinate has been hit
+     * @return true if the given Coordinate has been hit
      */
     @Override
     public boolean wasHitAt(Coordinate where) {
@@ -140,7 +138,7 @@ public abstract class BasicShip<T> implements Ship<T> {
     }
 
     /**
-     * Return information at the given coordinate
+     * Return information 
      * @param where is the coordinate
      * @param myShip is true if the ship is on the player's own board
      * @return the information at the given coordinate
@@ -155,7 +153,7 @@ public abstract class BasicShip<T> implements Ship<T> {
     }
 
     /**
-     * Get the name of this Ship, such as "submarine"
+     * Get the name of this Ship
      * @return the name of this ship
      */
     @Override

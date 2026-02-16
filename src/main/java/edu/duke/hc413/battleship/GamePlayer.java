@@ -16,15 +16,15 @@ public interface GamePlayer {
 
     /**
      * Handle one turn of this player firing at the enemy board
-     * @param enemyBoard the enemy board to fire at
+     * @param enemyBoard the enemy board 
      * @param enemyView the view of the enemy board to display
-     * @param enemyName the name of the enemy player (for display purposes)
+     * @param enemyName the name of the enemy player
      * @throws IOException if there is an error reading input
      */
     void playOneTurn(Board<Character> enemyBoard, BoardTextView enemyView, String enemyName) throws IOException;
 
     /**
-     * Print this player's win message to this player's output stream.
+     * Print this player's win message 
      */
     void announceWin();
 

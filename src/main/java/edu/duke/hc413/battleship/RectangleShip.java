@@ -10,7 +10,6 @@ import java.util.LinkedHashSet;
 
 /**
  * rectangle starting at upper-left coordinate and occupying coordinates form a width-by-height
- *
  * @param <T> the view-specific data type used to display this ship
  */
 public class RectangleShip<T> extends BasicShip<T> {
@@ -18,11 +17,10 @@ public class RectangleShip<T> extends BasicShip<T> {
     private final String name;
     /**
      * Build the set of coordinates for a rectangle
-     *
      * @param upperLeft the upper-left coordinate of the rectangle
-     * @param width  the rectangle width
+     * @param width the rectangle width
      * @param height the rectangle height
-     * @return a set containing all coordinates in the rectangle
+     * @return all coordinates set in the rectangle
      */
     public static HashSet<Coordinate> makeCoords(Coordinate upperLeft, int width, int height) {
         HashSet<Coordinate> coords_set = new LinkedHashSet<>();

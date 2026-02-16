@@ -1,15 +1,17 @@
 package edu.duke.hc413.battleship;
 
-import org.jspecify.annotations.NonNull;
-
 import java.io.BufferedReader;
 import java.io.EOFException;
 import java.io.IOException;
 import java.io.PrintStream;
-import java.util.*;
+import static java.lang.Math.abs;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
 import java.util.function.Function;
 
-import static java.lang.Math.abs;
+import org.jspecify.annotations.NonNull;
 
 /**
  *
@@ -77,6 +79,8 @@ public class TextPlayer implements GamePlayer{
 
 
     /**
+     * read a placement from the user with the given prompt,
+     * convert it to a Placement object
      * @param prompt the prompt to display to the user
      * @return the Placement read from input
      * @throws IOException if there is an error reading input
@@ -94,7 +98,6 @@ public class TextPlayer implements GamePlayer{
 
     /**
      * Handle the placement of one ship, until a valid placement
-     *
      * @param shipName the name of the ship
      * @param createFn  function to create the ship
      * @throws IOException if there is an error reading input
@@ -122,7 +125,6 @@ public class TextPlayer implements GamePlayer{
 
     /**
      * Handle the placement phase for the player
-     *
      * @throws IOException if there is an error reading input
      */
     @Override
@@ -226,8 +228,8 @@ public class TextPlayer implements GamePlayer{
 
     /**
      * Get the coordinates of a ship in a consistent order
-     * @param ship
-     * @return
+     * @param ship the ship
+     * @return the list of coordinates in order
      */
     private ArrayList<Coordinate> indexedCoordinates(Ship<Character> ship) {
         ArrayList<Coordinate> coords = new ArrayList<>();
@@ -254,7 +256,7 @@ public class TextPlayer implements GamePlayer{
     /**
      * Apply a hit pattern to a ship
      * @param ship the ship
-     * @param hitPattern the list of booleans indicating which coordinates of the ship have been hit
+     * @param hitPattern the list of booleans indicating which ship coordinates have been hit
      */
     private void applyHit(Ship<Character> ship, ArrayList<Boolean> hitPattern) {
         List<Coordinate> coords = indexedCoordinates(ship);
@@ -268,7 +270,7 @@ public class TextPlayer implements GamePlayer{
 
     /**
      * Handle one move action for this player, until a valid move
-     * @return  true if the move was successful, false if the move was invalid and should be retried
+     * @return  true if the move was successful, false if invalid
      * @throws IOException if there is an error reading input
      */
     public boolean doMoveAction() throws IOException {
@@ -356,7 +358,6 @@ public class TextPlayer implements GamePlayer{
 
     /**
      * Handle one sonar action for this player, until a valid action
-     *
      * @param enemyBoard the enemy board to scan
      * @throws IOException if there is an error reading input
      */
