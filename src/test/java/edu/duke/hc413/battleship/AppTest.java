@@ -7,13 +7,13 @@ package edu.duke.hc413.battleship;
  */
 
 import edu.duke.hc413.battleship.App;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.ResourceAccessMode;
 import org.junit.jupiter.api.parallel.ResourceLock;
 import org.junit.jupiter.api.parallel.Resources;
 
 import java.io.*;
+import java.util.HashSet;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -137,6 +137,7 @@ public class AppTest {
         assertEquals("", sysBytes.toString());
     }
 
+
     @Test
     @ResourceLock(value = Resources.SYSTEM_OUT, mode = ResourceAccessMode.READ_WRITE)
     void test_do_attacking_phase_B_win() throws IOException {
@@ -168,6 +169,27 @@ public class AppTest {
 
 
     @Test
+    void test_do_placement_phase_not_both_human_no_notices() throws IOException {
+        String placements = "A0V\nA2V\nC0V\nC2V\nC4V\nG0U\nG3U\nG6U\nK0U\nK3U\n";
+        BufferedReader input = new BufferedReader(new StringReader(placements));
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        PrintStream out = new PrintStream(bytes, true);
+        Board<Character> b1 = new BattleShipBoard<>(10, 20, 'X');
+        Board<Character> b2 = new BattleShipBoard<>(10, 20, 'X');
+        TextPlayer p1 = new TextPlayer("A", b1, input, out, new V2ShipFactory());
+        ComputerPlayer p2 = new ComputerPlayer("B", b2, out, new V2ShipFactory());
+        App app = new App(p1, p2);
+
+        app.doPlacementPhase();
+
+        String output = bytes.toString();
+        assertFalse(output.contains("Player B: close your eyes while Player A places ships.\n"));
+        assertFalse(output.contains("Player A: close your eyes while Player B places ships.\n"));
+
+    }
+
+
+    @Test
     @ResourceLock(value = Resources.SYSTEM_OUT, mode = ResourceAccessMode.READ_WRITE)
     void test_main_human_vs_human() throws IOException {
         String output = runMainFortestN("input1.txt", "output1.txt");
@@ -175,17 +197,14 @@ public class AppTest {
         assertTrue(output.contains("Player A: close your eyes while Player B places ships.\n"));
     }
 
-    @Disabled
-    @Test
-    @ResourceLock(value = Resources.SYSTEM_OUT, mode = ResourceAccessMode.READ_WRITE)
-    void test_main_human_vs_computer() throws IOException {
-        runMainFortestN("input2.txt", "output2.txt");
-    }
-
-    @Disabled
-    @Test
-    @ResourceLock(value = Resources.SYSTEM_OUT, mode = ResourceAccessMode.READ_WRITE)
-    void test_main_computer_vs_computer() throws IOException {
-        runMainFortestN("input3.txt", "output3.txt");
-    }
+//    @Test
+//    @ResourceLock(value = Resources.SYSTEM_OUT, mode = ResourceAccessMode.READ_WRITE)
+//    void test_main_human_vs_computer() throws IOException {
+//        runMainFortestN("input2.txt", "output2.txt");
+//    }
+//    @Test
+//    @ResourceLock(value = Resources.SYSTEM_OUT, mode = ResourceAccessMode.READ_WRITE)
+//    void test_main_computer_vs_computer() throws IOException {
+//        runMainFortestN("input3.txt", "output3.txt");
+//    }
 }

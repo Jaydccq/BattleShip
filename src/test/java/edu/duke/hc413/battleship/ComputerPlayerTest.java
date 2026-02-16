@@ -110,7 +110,7 @@ public class ComputerPlayerTest {
         int sonarBefore = player.getSonarRemainingForTest();
         player.playOneTurn(enemyBoard, enemyView, "A");
 
-        assertTrue(bytes.toString().contains("Player B used sonar at "));
+        assertTrue(bytes.toString().contains("Player B used a special action"));
         assertEquals(sonarBefore - 1, player.getSonarRemainingForTest());
         assertTrue(player.getFiredShots().isEmpty());
     }
@@ -765,7 +765,9 @@ public class ComputerPlayerTest {
 
         player.debugProcessSonar(new Coordinate(1, 1), enemyBoard);
 
-        assertTrue(bytes.toString().contains("Submarines occupy 1 squares"));
+        String out = bytes.toString();
+        assertTrue(out.contains("Player C used a special action"));
+        assertFalse(out.contains("Submarines occupy 1 squares"));
         assertTrue(player.getSonarZeroZones().isEmpty());
     }
 
@@ -783,9 +785,7 @@ public class ComputerPlayerTest {
         player.debugProcessSonar(new Coordinate(1, 1), enemyBoard);
 
         String out = bytes.toString();
-        assertTrue(out.contains("Destroyers occupy 1 squares"));
-        assertTrue(out.contains("Battleships occupy 1 squares"));
-        assertTrue(out.contains("Carriers occupy 1 squares"));
+        assertTrue(out.contains("Player C used a special action"));
     }
 
 }

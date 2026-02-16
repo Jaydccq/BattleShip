@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.PrintStream;
 import java.util.*;
 import java.util.function.Function;
+import java.util.logging.Logger;
 import static java.lang.Math.abs;
 
 /**
@@ -12,6 +13,7 @@ import static java.lang.Math.abs;
  * @version 1.0 2/11/26
  */
 public class ComputerPlayer implements GamePlayer {
+    private static final Logger LOGGER = Logger.getLogger(ComputerPlayer.class.getName());
     private final String name;
     private final Board<Character> theBoard;
     private final BoardTextView view;
@@ -562,11 +564,12 @@ public class ComputerPlayer implements GamePlayer {
         }
 
         sonarRemaining--;
-        out.println("Player " + name + " used sonar at " + toStringCord(center) + ":");
-        out.println("Submarines occupy " + submarines + " squares");
-        out.println("Destroyers occupy " + destroyers + " squares");
-        out.println("Battleships occupy " + battleships + " squares");
-        out.println("Carriers occupy " + carriers + " squares");
+        out.println("Player " + name + " used a special action");
+        LOGGER.fine("Player " + name + " used sonar at " + toStringCord(center) + ".");
+        LOGGER.fine("Submarines occupy " + submarines + " squares");
+        LOGGER.fine("Destroyers occupy " + destroyers + " squares");
+        LOGGER.fine("Battleships occupy " + battleships + " squares");
+        LOGGER.fine("Carriers occupy " + carriers + " squares");
 
         // if no ships detected, add all squares in the area to sonar zero zones to avoid firing there in the future
         int total = submarines + destroyers + battleships + carriers;
