@@ -53,7 +53,7 @@ public interface GamePlayer {
      * @param ship is the ship to inspect
      * @return ordered coordinates for this ship
      */
-    default ArrayList<Coordinate> indexedCoordinates(Ship<Character> ship) {
+    default ArrayList<Coordinate> indexCoordinates(Ship<Character> ship) {
         ArrayList<Coordinate> coords = new ArrayList<>();
         for (Coordinate c : ship.getCoordinatesInOrder()) {
             coords.add(c);
@@ -64,11 +64,11 @@ public interface GamePlayer {
     /**
      * Capture which pieces of a ship were hit in index order
      * @param ship is the ship to inspect
-     * @return hit pattern where each index matches indexedCoordinates(ship)
+     * @return hit pattern
      */
     default ArrayList<Boolean> captureHit(Ship<Character> ship) {
         ArrayList<Boolean> ans = new ArrayList<>();
-        for (Coordinate c : indexedCoordinates(ship)) {
+        for (Coordinate c : indexCoordinates(ship)) {
             ans.add(ship.wasHitAt(c));
         }
         return ans;
@@ -80,7 +80,7 @@ public interface GamePlayer {
      * @param hitPattern marks whether each coordinate has been hit
      */
     default void applyHit(Ship<Character> ship, List<Boolean> hitPattern) {
-        List<Coordinate> coords = indexedCoordinates(ship);
+        List<Coordinate> coords = indexCoordinates(ship);
         int n = Math.min(coords.size(), hitPattern.size());
         for (int i = 0; i < n; i++) {
             if (hitPattern.get(i)) {

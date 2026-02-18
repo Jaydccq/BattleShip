@@ -162,6 +162,27 @@ public class ComputerPlayerTest {
         assertTrue(bytes.toString().contains("Player B missed at A1!"));
     }
 
+    @Test
+    void test_play_one_turn_returns_after_move_action() throws IOException {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        Board<Character> b = new BattleShipBoard<>(5, 5, 'X');
+        Board<Character> enemyBoard = new BattleShipBoard<>(5, 5, 'X');
+        ComputerPlayer player = new ComputerPlayer("B", b, new PrintStream(bytes, true), new V1ShipFactory());
+        BoardTextView enemyView = new BoardTextView(enemyBoard);
+
+        Ship<Character> submarine = new RectangleShip<>("Submarine", new Coordinate(0, 0), 2, 1, 's', '*');
+        assertNull(b.tryAddShip(submarine));
+        submarine.recordHitAt(new Coordinate(0, 0));
+
+        int before = player.getSonarRemainingForTest();
+        player.playOneTurn(enemyBoard, enemyView, "A");
+
+        assertTrue(bytes.toString().contains("Player B used a special action.\n"));
+        assertTrue(player.getFiredShots().isEmpty());
+        assertEquals(before, player.getSonarRemainingForTest());
+        assertNull(enemyBoard.whatIsAtForEnemy(new Coordinate(0, 0)));
+    }
+
 
     @Test
     void test_do_placement_phase_count_ships() throws IOException {
@@ -266,11 +287,11 @@ public class ComputerPlayerTest {
 
     @Test
     void test_get_ships_on_board() {
-        Board<Character> b = new BattleShipBoard<>(3, 3, 'X');
+        Board<Character> b = new BattleShipBoard<>(5, 5, 'X');
         ComputerPlayer player = new ComputerPlayer("B", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
 
-        Ship<Character> destroyer = new V1ShipFactory().makeDestroyer(new Placement("A0H"));
-        Ship<Character> submarine = new V1ShipFactory().makeSubmarine(new Placement("B1V"));
+        Ship<Character> destroyer = new RectangleShip<>("Destroyer", new Coordinate(0, 0), 3, 1, 'd', '*');
+        Ship<Character> submarine = new RectangleShip<>("Submarine", new Coordinate(1, 1), 1, 2, 's', '*');
         assertNull(b.tryAddShip(destroyer));
         assertNull(b.tryAddShip(submarine));
 
@@ -279,6 +300,162 @@ public class ComputerPlayerTest {
         assertEquals(true, ships.contains(destroyer));
         assertEquals(true, ships.contains(submarine));
     }
+
+    @Test
+    void test_get_enemy_hit_coords() {
+        Board<Character> b = new BattleShipBoard<>(5, 5, 'X');
+        ComputerPlayer player = new ComputerPlayer("B", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+
+        Ship<Character> destroyer = new RectangleShip<>("Destroyer", new Coordinate(0, 0), 3, 1, 'd', '*');
+        Ship<Character> submarine = new RectangleShip<>("Submarine", new Coordinate(3, 3), 1, 2, 's', '*');
+        assertNull(b.tryAddShip(destroyer));
+        assertNull(b.tryAddShip(submarine));
+
+        destroyer.recordHitAt(new Coordinate(0, 1));
+        submarine.recordHitAt(new Coordinate(3, 3));
+
+        HashSet<Coordinate> hits = player.debugGetEnemyHitCoords();
+        assertEquals(2, hits.size());
+        assertEquals(true, hits.contains(new Coordinate(0, 1)));
+        assertEquals(true, hits.contains(new Coordinate(3, 3)));
+        assertEquals(false, hits.contains(new Coordinate(0, 0)));
+    }
+
+    @Test
+    void test_pick_move_ship() {
+        Board<Character> b = new BattleShipBoard<>(5, 5, 'X');
+        ComputerPlayer player = new ComputerPlayer("B", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+
+        Ship<Character> destroyer = new RectangleShip<>("Destroyer", new Coordinate(0, 0), 3, 1, 'd', '*');
+        Ship<Character> submarine = new RectangleShip<>("Submarine", new Coordinate(3, 3), 1, 2, 's', '*');
+        Ship<Character> healthySubmarine = new RectangleShip<>("Submarine", new Coordinate(4, 0), 2, 1, 's', '*');
+        assertNull(b.tryAddShip(submarine));
+        assertNull(b.tryAddShip(destroyer));
+        assertNull(b.tryAddShip(healthySubmarine));
+
+        submarine.recordHitAt(new Coordinate(3, 3));
+        destroyer.recordHitAt(new Coordinate(0, 0));
+        destroyer.recordHitAt(new Coordinate(0, 1));
+        assertEquals(submarine, player.debugPickMoveShip());
+    }
+
+    @Test
+    void test_pick_move_ship_skips_sunk_ship() {
+        Board<Character> b = new BattleShipBoard<>(5, 5, 'X');
+        ComputerPlayer player = new ComputerPlayer("B", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+
+        Ship<Character> sunkSubmarine = new RectangleShip<>("Submarine", new Coordinate(0, 0), 2, 1, 's', '*');
+        Ship<Character> destroyer = new RectangleShip<>("Destroyer", new Coordinate(2, 0), 3, 1, 'd', '*');
+        assertNull(b.tryAddShip(sunkSubmarine));
+        assertNull(b.tryAddShip(destroyer));
+
+        sunkSubmarine.recordHitAt(new Coordinate(0, 0));
+        sunkSubmarine.recordHitAt(new Coordinate(0, 1));
+        destroyer.recordHitAt(new Coordinate(2, 0));
+        destroyer.recordHitAt(new Coordinate(2, 1));
+
+        assertEquals(destroyer, player.debugPickMoveShip());
+    }
+
+    @Test
+    void test_pick_move_ship_keeps_same_hp_smaller_ship() {
+        Board<Character> b = new BattleShipBoard<>(5, 5, 'X');
+        ComputerPlayer player = new ComputerPlayer("B", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+
+        Ship<Character> submarine = new RectangleShip<>("Submarine", new Coordinate(0, 0), 2, 1, 's', '*');
+        Ship<Character> destroyer = new RectangleShip<>("Destroyer", new Coordinate(2, 0), 3, 1, 'd', '*');
+        assertNull(b.tryAddShip(submarine));
+        assertNull(b.tryAddShip(destroyer));
+
+        submarine.recordHitAt(new Coordinate(0, 0));
+        destroyer.recordHitAt(new Coordinate(2, 0));
+        destroyer.recordHitAt(new Coordinate(2, 1));
+
+        assertEquals(submarine, player.debugPickMoveShip());
+    }
+
+    @Test
+    void test_move_score() {
+        Board<Character> b = new BattleShipBoard<>(5, 5, 'X');
+        ComputerPlayer player = new ComputerPlayer("B", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+
+        Ship<Character> candidate = new RectangleShip<>("Destroyer", new Coordinate(3, 3), 3, 1, 'd', '*');
+        HashSet<Coordinate> enemyHits = new HashSet<>();
+        enemyHits.add(new Coordinate(3, 2));
+        enemyHits.add(new Coordinate(0, 0));
+
+        assertEquals(2, player.debugMoveScore(candidate, enemyHits));
+    }
+
+    @Test
+    void test_try_move_action_success() {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        Board<Character> b = new BattleShipBoard<>(5, 5, 'X');
+        ComputerPlayer player = new ComputerPlayer("B", b, new PrintStream(bytes, true), new V1ShipFactory());
+
+        Ship<Character> submarine = new RectangleShip<>("Submarine", new Coordinate(0, 0), 2, 1, 's', '*');
+        assertNull(b.tryAddShip(submarine));
+        submarine.recordHitAt(new Coordinate(0, 0));
+
+        assertEquals(true, player.debugTryMoveAction());
+        assertEquals(2, player.getMovesRemainingForTest());
+        assertTrue(bytes.toString().contains("Player B used a special action.\n"));
+
+        ArrayList<Ship<Character>> ships = player.debugGetShipsOnBoard();
+        assertEquals(1, ships.size());
+        assertEquals("Submarine", ships.get(0).getName());
+        assertEquals(1, player.debugCountHits(ships.get(0)));
+        assertEquals(2, player.debugCountSize(ships.get(0)));
+    }
+
+    @Test
+    void test_try_move_action_no_candidate() {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        Board<Character> b = new BattleShipBoard<>(5, 5, 'X');
+        ComputerPlayer player = new ComputerPlayer("B", b, new PrintStream(bytes, true), new V1ShipFactory());
+
+        Ship<Character> submarine = new RectangleShip<>("Submarine", new Coordinate(0, 0), 2, 1, 's', '*');
+        assertNull(b.tryAddShip(submarine));
+
+        assertEquals(false, player.debugTryMoveAction());
+        assertEquals(3, player.getMovesRemainingForTest());
+        assertEquals(1, player.debugGetShipsOnBoard().size());
+        assertEquals("", bytes.toString());
+    }
+
+    @Test
+    void test_try_move_action_create_fn_null() {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        Board<Character> b = new BattleShipBoard<>(5, 5, 'X');
+        ComputerPlayer player = new ComputerPlayer("B", b, new PrintStream(bytes, true), new V1ShipFactory());
+
+        Ship<Character> UnknownShip = new RectangleShip<>("UnknownShip", new Coordinate(0, 0), 2, 1, 's', '*');
+        assertNull(b.tryAddShip(UnknownShip));
+        UnknownShip.recordHitAt(new Coordinate(0, 0));
+
+        assertEquals(false, player.debugTryMoveAction());
+        assertEquals(3, player.getMovesRemainingForTest());
+        assertEquals(1, player.debugGetShipsOnBoard().size());
+        assertEquals("", bytes.toString());
+    }
+
+    @Test
+    void test_try_move_action_no_valid() {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        Board<Character> b = new BattleShipBoard<>(5, 5, 'X');
+        ComputerPlayer player = new ComputerPlayer("B", b, new PrintStream(bytes, true), new V1ShipFactory());
+
+        Ship<Character> battleship = new RectangleShip<>("Battleship", new Coordinate(0, 0), 2, 1, 'b', '*');
+        assertNull(b.tryAddShip(battleship));
+        battleship.recordHitAt(new Coordinate(0, 0));
+
+        assertFalse(player.debugTryMoveAction());
+        assertEquals(3, player.getMovesRemainingForTest());
+        assertEquals(1, player.debugGetShipsOnBoard().size());
+        assertSame(battleship, b.getShipAt(new Coordinate(0, 0)));
+        assertEquals("", bytes.toString());
+    }
+
 
 
     @Test

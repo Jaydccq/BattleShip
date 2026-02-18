@@ -34,6 +34,7 @@ public class ComputerPlayer implements GamePlayer {
     private int sonarRemaining;
     private int consecutiveMisses;
     private final HashMap<String, Integer> sunkCounts;
+    private int movesRemaining;
     /**
      * Construct a ComputerPlayer with name, board, output stream, and ship factory
      * @param name  player name
@@ -59,6 +60,7 @@ public class ComputerPlayer implements GamePlayer {
         this.targetQueue = new ArrayDeque<>();
         this.activeHits = new HashMap<>();
         this.sunkCounts = new HashMap<>();
+        this.movesRemaining = 3;
         this.sonarRemaining = 3;
         this.consecutiveMisses = 0;
 
@@ -90,9 +92,9 @@ public class ComputerPlayer implements GamePlayer {
     /**
      * Check if a line of the given size can be placed
      * without going out of bounds or overlapping with known sunk ships or sonar cleared zones
-     * @param startR starting row
+     * @param startR starting r
      * @param startC starting column
-     * @param dr row direction
+     * @param dr r direction
      * @param dc column direction
      * @param size size of the ship to place
      * @param enemyBoard the enemy board to check against
@@ -125,21 +127,21 @@ public class ComputerPlayer implements GamePlayer {
         int[][] probMap = new int[height][width];
 
         for (int size : remainingShipSizes) {
-            for (int row = 0; row < height; row++) {
-                for (int col = 0; col < width; col++) {
+            for (int r = 0; r < height; r++) {
+                for (int c = 0; c < width; c++) {
                     // Check horizontal placement
-                    if (canPlaceLine(row, col, 0, 1, size, enemyBoard)) {
+                    if (canPlaceLine(r, c, 0, 1, size, enemyBoard)) {
                         for (int i = 0; i < size; i++) {
-                            if (!firedShots.contains(new Coordinate(row, col + i))) {
-                                probMap[row][col + i]++;
+                            if (!firedShots.contains(new Coordinate(r, c + i))) {
+                                probMap[r][c + i]++;
                             }
                         }
                     }
                     // Check vertical placement
-                    if (canPlaceLine(row, col, 1, 0, size, enemyBoard)) {
+                    if (canPlaceLine(r, c, 1, 0, size, enemyBoard)) {
                         for (int i = 0; i < size; i++) {
-                            if (!firedShots.contains(new Coordinate(row + i, col))) {
-                                probMap[row + i][col]++;
+                            if (!firedShots.contains(new Coordinate(r + i, c))) {
+                                probMap[r + i][c]++;
                             }
                         }
                     }
@@ -163,18 +165,18 @@ public class ComputerPlayer implements GamePlayer {
         Coordinate best = null;
         int bestProb = Integer.MIN_VALUE;
 
-        for (int row = 0; row < enemyBoard.getHeight(); row++) {
-            for (int col = 0; col < enemyBoard.getWidth(); col++) {
-                Coordinate cord = new Coordinate(row, col);
+        for (int r = 0; r < enemyBoard.getHeight(); r++) {
+            for (int c = 0; c < enemyBoard.getWidth(); c++) {
+                Coordinate cord = new Coordinate(r, c);
                 if (firedShots.contains(cord)) {
                     continue;
                 }
                 // Parity optimization: only consider cells that could fit the smallest remaining ship
-                if ((row + col) % minShipSize != 0) {
+                if ((r + c) % minShipSize != 0) {
                     continue;
                 }
-                if (prob[row][col] > bestProb) {
-                    bestProb = prob[row][col];
+                if (prob[r][c] > bestProb) {
+                    bestProb = prob[r][c];
                     best = cord;
                 }
             }
@@ -185,14 +187,14 @@ public class ComputerPlayer implements GamePlayer {
         }
 
         bestProb = Integer.MIN_VALUE;
-        for (int row = 0; row < enemyBoard.getHeight(); row++) {
-            for (int col = 0; col < enemyBoard.getWidth(); col++) {
-                Coordinate coord = new Coordinate(row, col);
+        for (int r = 0; r < enemyBoard.getHeight(); r++) {
+            for (int c = 0; c < enemyBoard.getWidth(); c++) {
+                Coordinate coord = new Coordinate(r, c);
                 if (firedShots.contains(coord)) {
                     continue;
                 }
-                if (prob[row][col] > bestProb) {
-                    bestProb = prob[row][col];
+                if (prob[r][c] > bestProb) {
+                    bestProb = prob[r][c];
                     best = coord;
                 }
             }
@@ -260,6 +262,140 @@ public class ComputerPlayer implements GamePlayer {
     }
 
     /**
+     * Get the coordinates of all hits on the enemy board
+     * @return set of coordinates
+     */
+    private HashSet<Coordinate> getEnemyHitCoords() {
+        HashSet<Coordinate> hitCoords = new HashSet<>();
+        for (Ship<Character> ship : getShipsOnBoard()) {
+            for (Coordinate c : ship.getCoordinates()) {
+                if (ship.wasHitAt(c)) {
+                    hitCoords.add(c);
+                }
+            }
+        }
+        return hitCoords;
+    }
+
+
+    /**
+     * Pick a ship to move for the special action
+     * @return ship to move, or null if no suitable ship found
+     */
+    private Ship<Character> pickMoveShip() {
+        Ship<Character> best = null;
+        int bestHp = Integer.MAX_VALUE;
+        int bestSize = Integer.MAX_VALUE;
+
+        for (Ship<Character> ship : getShipsOnBoard()) {
+            if (ship.isSunk()) {
+                continue;
+            }
+            int hp = countSize(ship) - countHits(ship);
+            if (hp != 1) {
+                continue;
+            }
+            int size = countSize(ship);
+            if (hp < bestHp || size < bestSize) {
+                best = ship;
+                bestHp = hp;
+                bestSize = size;
+            }
+        }
+        return best;
+    }
+
+
+    /**
+     * Score based on how many coordinates are not adjacent to known enemy hits
+     * @param candidate the ship
+     * @param enemyHitCoords the coordinates of known enemy hits
+     * @return the move score
+     */
+    private int moveScore(Ship<Character> candidate, HashSet<Coordinate> enemyHitCoords) {
+        int score = 0;
+        for (Coordinate c : candidate.getCoordinates()) {
+            boolean adjacent = false;
+            for (Coordinate hit : enemyHitCoords) {
+                int dist = Math.abs(c.getRow() - hit.getRow()) + Math.abs(c.getColumn() - hit.getColumn());
+                if (dist <= 1) {
+                    adjacent = true;
+                    break;
+                }
+            }
+            if (!adjacent) {
+                score++;
+            }
+        }
+        return score;
+    }
+
+    /**
+     * Only consider ships with 1 hp left, and smaller ships
+     * @return true if a move was made, false otherwise
+     */
+    private boolean tryMoveAction() {
+        if (movesRemaining <= 0 || currentMode != AIMode.SEARCH) {
+            return false;
+        }
+
+        Ship<Character> oldShip = pickMoveShip();
+        if (oldShip == null) {
+            return false;
+        }
+
+        Function<Placement, Ship<Character>> createFn = shipCreationFns.get(oldShip.getName());
+        if (createFn == null) {
+            return false;
+        }
+
+        HashSet<Coordinate> enemyHitCoords = getEnemyHitCoords();
+        ArrayList<Boolean> hitPattern = captureHit(oldShip);
+
+        theBoard.removeShip(oldShip);
+
+        Placement bestPlacement = null;
+        int bestScore = Integer.MIN_VALUE;
+        char[] orientations = getOrientations(oldShip.getName());
+
+        for (int r = 0; r < theBoard.getHeight(); r++) {
+            for (int c = 0; c < theBoard.getWidth(); c++) {
+                for (char orientation : orientations) {
+                    try {
+                        Placement p = new Placement(new Coordinate(r, c), orientation);
+                        Ship<Character> candidate = createFn.apply(p);
+                        String err = theBoard.tryAddShip(candidate);
+                        if (err == null) {
+                            int score = moveScore(candidate, enemyHitCoords);
+                            if (score > bestScore) {
+                                bestScore = score;
+                                bestPlacement = p;
+                            }
+                            theBoard.removeShip(candidate);
+                        }
+                    }
+                    catch (IllegalArgumentException e) {
+                        // out
+                    }
+                }
+            }
+        }
+
+        if (bestPlacement == null) {
+            theBoard.tryAddShip(oldShip);
+            return false;
+        }
+
+        Ship<Character> movedShip = createFn.apply(bestPlacement);
+        theBoard.tryAddShip(movedShip);
+
+        applyHit(movedShip, hitPattern);
+        movesRemaining--;
+        out.println("Player " + name + " used a special action.");
+        return true;
+    }
+
+    /**
      * Try to place one ship with the given name on the board
      * Collect all valid placements first, then pick one at random
      * @param shipName name of the ship
@@ -269,9 +405,9 @@ public class ComputerPlayer implements GamePlayer {
         Function<Placement, Ship<Character>> createFn = shipCreationFns.get(shipName);
         char[] orientations = getOrientations(shipName);
         ArrayList<Placement> validPlacements = new ArrayList<>();
-        for (int row = 0; row < theBoard.getHeight(); row++) {
-            for (int col = 0; col < theBoard.getWidth(); col++) {
-                Coordinate where = new Coordinate(row, col);
+        for (int r = 0; r < theBoard.getHeight(); r++) {
+            for (int c = 0; c < theBoard.getWidth(); c++) {
+                Coordinate where = new Coordinate(r, c);
                 for (char orientation : orientations) {
                     try {
                         Placement p = new Placement(where, orientation);
@@ -356,19 +492,19 @@ public class ComputerPlayer implements GamePlayer {
         boolean sameRow = true;
         boolean sameCol = true;
         Coordinate first = hits.get(0);
-        int row = first.getRow();
-        int col = first.getColumn();
+        int r = first.getRow();
+        int c = first.getColumn();
 
-        int minRow = row;
-        int maxRow = row;
-        int minCol = col;
-        int maxCol = col;
+        int minRow = r;
+        int maxRow = r;
+        int minCol = c;
+        int maxCol = c;
 
         for (Coordinate h : hits) {
-            if (h.getRow() != row) {
+            if (h.getRow() != r) {
                 sameRow = false;
             }
-            if (h.getColumn() != col) {
+            if (h.getColumn() != c) {
                 sameCol = false;
             }
             minRow = Math.min(minRow, h.getRow());
@@ -378,13 +514,13 @@ public class ComputerPlayer implements GamePlayer {
         }
 
         if (sameRow) {
-            enqueueValid(new Coordinate(row, minCol - 1), enemyBoard, true);
-            enqueueValid(new Coordinate(row, maxCol + 1), enemyBoard, true);
+            enqueueValid(new Coordinate(r, minCol - 1), enemyBoard, true);
+            enqueueValid(new Coordinate(r, maxCol + 1), enemyBoard, true);
             return;
         }
         if (sameCol) {
-            enqueueValid(new Coordinate(minRow - 1, col), enemyBoard, true);
-            enqueueValid(new Coordinate(maxRow + 1, col), enemyBoard, true);
+            enqueueValid(new Coordinate(minRow - 1, c), enemyBoard, true);
+            enqueueValid(new Coordinate(maxRow + 1, c), enemyBoard, true);
             return;
         }
 
@@ -656,8 +792,8 @@ public class ComputerPlayer implements GamePlayer {
      * @return string of the coordinate
      */
     private String toStringCord(Coordinate c) {
-        char row = (char) ('A' + c.getRow());
-        return row + String.valueOf(c.getColumn());
+        char r = (char) ('A' + c.getRow());
+        return r + String.valueOf(c.getColumn());
     }
 
     /**
@@ -669,6 +805,9 @@ public class ComputerPlayer implements GamePlayer {
      */
     @Override
     public void playOneTurn(Board<Character> enemyBoard, BoardTextView enemyView, String enemyName) throws IOException {
+        if (tryMoveAction()) {
+            return;
+        }
         if (shouldUseSonar(enemyBoard)) {
             Coordinate sonarCenter = chooseSonarCenter(enemyBoard);
             if (sonarCenter != null) {
@@ -825,6 +964,23 @@ public class ComputerPlayer implements GamePlayer {
         return getShipsOnBoard();
     }
 
+    HashSet<Coordinate> debugGetEnemyHitCoords() {
+        return getEnemyHitCoords();
+    }
+
+    Ship<Character> debugPickMoveShip() {
+        return pickMoveShip();
+    }
+
+    int debugMoveScore(Ship<Character> candidate, HashSet<Coordinate> enemyHitCoords) {
+        return moveScore(candidate, enemyHitCoords);
+    }
+
+    boolean debugTryMoveAction() {
+        return tryMoveAction();
+    }
+
+
     HashSet<Coordinate> getSunkCoords() {
         return sunkCoords;
     }
@@ -835,6 +991,10 @@ public class ComputerPlayer implements GamePlayer {
 
     int getSonarRemainingForTest() {
         return sonarRemaining;
+    }
+
+    int getMovesRemainingForTest() {
+        return movesRemaining;
     }
 
     HashSet<Coordinate> getFiredShots() {
