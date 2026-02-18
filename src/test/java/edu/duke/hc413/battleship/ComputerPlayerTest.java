@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.io.PrintStream;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 
@@ -241,6 +242,44 @@ public class ComputerPlayerTest {
         assertEquals(false, player.isInBounds(new Coordinate(-1, 0), enemyBoard));
         assertEquals(false, player.isInBounds(new Coordinate(3, 0), enemyBoard));
     }
+
+    @Test
+    void test_count_hits() {
+        Board<Character> b = new BattleShipBoard<>(3, 3, 'X');
+        ComputerPlayer player = new ComputerPlayer("B", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+
+        Ship<Character> ship = new RectangleShip<>("Submarine", new Coordinate(0, 0), 3, 1, 'd', '*');
+        ship.recordHitAt(new Coordinate(0, 0));
+        ship.recordHitAt(new Coordinate(0, 2));
+
+        assertEquals(2, player.debugCountHits(ship));
+    }
+
+    @Test
+    void test_count_size() {
+        Board<Character> b = new BattleShipBoard<>(3, 3, 'X');
+        ComputerPlayer player = new ComputerPlayer("B", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+
+        Ship<Character> ship = new RectangleShip<>("Submarine", new Coordinate(0, 0), 3, 1, 'd', '*');
+        assertEquals(3, player.debugCountSize(ship));
+    }
+
+    @Test
+    void test_get_ships_on_board() {
+        Board<Character> b = new BattleShipBoard<>(3, 3, 'X');
+        ComputerPlayer player = new ComputerPlayer("B", b, new PrintStream(new ByteArrayOutputStream(), true), new V1ShipFactory());
+
+        Ship<Character> destroyer = new V1ShipFactory().makeDestroyer(new Placement("A0H"));
+        Ship<Character> submarine = new V1ShipFactory().makeSubmarine(new Placement("B1V"));
+        assertNull(b.tryAddShip(destroyer));
+        assertNull(b.tryAddShip(submarine));
+
+        ArrayList<Ship<Character>> ships = player.debugGetShipsOnBoard();
+        assertEquals(2, ships.size());
+        assertEquals(true, ships.contains(destroyer));
+        assertEquals(true, ships.contains(submarine));
+    }
+
 
     @Test
     void test_can_place_line_respects_known_blocks() {

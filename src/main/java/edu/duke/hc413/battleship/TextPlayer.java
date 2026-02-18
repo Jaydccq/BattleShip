@@ -225,48 +225,6 @@ public class TextPlayer implements GamePlayer{
     }
 
     /**
-     * Get the coordinates of a ship in a consistent order
-     * @param ship
-     * @return
-     */
-    private ArrayList<Coordinate> indexedCoordinates(Ship<Character> ship) {
-        ArrayList<Coordinate> coords = new ArrayList<>();
-        for (Coordinate c : ship.getCoordinatesInOrder()) {
-            coords.add(c);
-        }
-        return coords;
-    }
-
-    /**
-     * Capture the hit pattern of a ship of the ship's coordinates
-     * @param ship the ship
-     * @return a list of booleans indicating which coordinates of the ship have been hit
-     */
-    private ArrayList<Boolean> captureHit(Ship<Character> ship) {
-        ArrayList<Boolean> ans = new ArrayList<>();
-        List<Coordinate> coords = indexedCoordinates(ship);
-        for (Coordinate c : coords) {
-            ans.add(ship.wasHitAt(c));
-        }
-        return ans;
-    }
-
-    /**
-     * Apply a hit pattern to a ship
-     * @param ship the ship
-     * @param hitPattern the list of booleans indicating which coordinates of the ship have been hit
-     */
-    private void applyHit(Ship<Character> ship, ArrayList<Boolean> hitPattern) {
-        List<Coordinate> coords = indexedCoordinates(ship);
-        int n = Math.min(coords.size(), hitPattern.size());
-        for (int i = 0; i < n; i++) {
-            if (hitPattern.get(i)) {
-                ship.recordHitAt(coords.get(i));
-            }
-        }
-    }
-
-    /**
      * Handle one move action for this player, until a valid move
      * @return  true if the move was successful, false if the move was invalid and should be retried
      * @throws IOException if there is an error reading input

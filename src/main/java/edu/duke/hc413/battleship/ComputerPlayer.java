@@ -213,6 +213,53 @@ public class ComputerPlayer implements GamePlayer {
     }
 
     /**
+     * count how many coordinates of a ship have been hit
+     * @param ship the ship to check
+     * @return number of hit coordinates
+     */
+    private int countHits(Ship<Character> ship) {
+        int hits = 0;
+        for (Coordinate c : ship.getCoordinates()) {
+            if (ship.wasHitAt(c)) {
+                hits++;
+            }
+        }
+        return hits;
+    }
+
+    /**
+     * count total coordinates of a ship
+     * @param ship the ship to check
+     * @return number of coordinates
+     */
+    private int countSize(Ship<Character> ship) {
+        int size = 0;
+        for (Coordinate c : ship.getCoordinates()) {
+            size++;
+        }
+        return size;
+    }
+
+    /**
+     * Get all ships currently on this player's board
+     * @return list of ships
+     */
+    private ArrayList<Ship<Character>> getShipsOnBoard() {
+        ArrayList<Ship<Character>> ships = new ArrayList<>();
+        HashSet<Ship<Character>> seen = new HashSet<>();
+        for (int r = 0; r < theBoard.getHeight(); r++) {
+            for (int c = 0; c < theBoard.getWidth(); c++) {
+                Ship<Character> ship = theBoard.getShipAt(new Coordinate(r, c));
+                if (ship != null && !seen.contains(ship)) {
+                    seen.add(ship);
+                    ships.add(ship);
+                }
+            }
+        }
+        return ships;
+    }
+
+    /**
      * Try to place one ship with the given name on the board
      * Collect all valid placements first, then pick one at random
      * @param shipName name of the ship
@@ -763,6 +810,19 @@ public class ComputerPlayer implements GamePlayer {
 
     Coordinate debugPickSearchModeShot(Board<Character> enemyBoard){
         return pickSearchModeShot(enemyBoard);
+    }
+
+
+    int debugCountHits(Ship<Character> ship) {
+        return countHits(ship);
+    }
+
+    int debugCountSize(Ship<Character> ship) {
+        return countSize(ship);
+    }
+
+    ArrayList<Ship<Character>> debugGetShipsOnBoard() {
+        return getShipsOnBoard();
     }
 
     HashSet<Coordinate> getSunkCoords() {

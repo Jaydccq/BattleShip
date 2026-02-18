@@ -1,6 +1,8 @@
 package edu.duke.hc413.battleship;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  *
@@ -45,4 +47,45 @@ public interface GamePlayer {
      * @return this player's view of own board
      */
     BoardTextView getView();
+
+    /**
+     * Get the coordinates of a ship in a consistent order
+     * @param ship is the ship to inspect
+     * @return ordered coordinates for this ship
+     */
+    default ArrayList<Coordinate> indexedCoordinates(Ship<Character> ship) {
+        ArrayList<Coordinate> coords = new ArrayList<>();
+        for (Coordinate c : ship.getCoordinatesInOrder()) {
+            coords.add(c);
+        }
+        return coords;
+    }
+
+    /**
+     * Capture which pieces of a ship were hit in index order
+     * @param ship is the ship to inspect
+     * @return hit pattern where each index matches indexedCoordinates(ship)
+     */
+    default ArrayList<Boolean> captureHit(Ship<Character> ship) {
+        ArrayList<Boolean> ans = new ArrayList<>();
+        for (Coordinate c : indexedCoordinates(ship)) {
+            ans.add(ship.wasHitAt(c));
+        }
+        return ans;
+    }
+
+    /**
+     * Apply a captured hit pattern to a ship in index order
+     * @param ship is the ship to modify
+     * @param hitPattern marks whether each coordinate has been hit
+     */
+    default void applyHit(Ship<Character> ship, List<Boolean> hitPattern) {
+        List<Coordinate> coords = indexedCoordinates(ship);
+        int n = Math.min(coords.size(), hitPattern.size());
+        for (int i = 0; i < n; i++) {
+            if (hitPattern.get(i)) {
+                ship.recordHitAt(coords.get(i));
+            }
+        }
+    }
 }
