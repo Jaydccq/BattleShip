@@ -4,7 +4,8 @@
       "Bash(./gradlew:*)",
       "Bash(npx create-next-app@latest:*)",
       "Bash(npm install:*)",
-      "Bash(bun run build:*)"
+      "Bash(bun run build:*)",
+      "Bash(ls:*)"
     ]
   }
 }
