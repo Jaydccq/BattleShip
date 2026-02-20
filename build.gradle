@@ -10,7 +10,8 @@ plugins {
     id 'java'
     id 'application'
     id 'com.bmuschko.clover' version '3.0.7'
-
+    id 'org.springframework.boot' version '3.4.2'
+    id 'io.spring.dependency-management' version '1.1.7'
 }
 
 repositories {
@@ -27,6 +28,10 @@ dependencies {
 
     // This dependency is used by the application.
     implementation libs.guava
+
+    // Spring Boot
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
 }
 
 
@@ -67,6 +72,6 @@ run{
 }
 
 application {
-    mainClassName = 'edu.duke.hc413.battleship.App'
+    mainClassName = 'edu.duke.hc413.battleship.BattleshipApplication'
     applicationName = 'battleship'
 }
