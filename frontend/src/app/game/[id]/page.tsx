@@ -19,6 +19,21 @@ import {
 } from "@/lib/types";
 import * as api from "@/lib/api";
 
+/** Compute all cells in sonar diamond (Manhattan distance <= 3) around center */
+function getSonarCells(centerRow: number, centerCol: number, rows: number, cols: number): Set<string> {
+  const cells = new Set<string>();
+  for (let r = centerRow - 3; r <= centerRow + 3; r++) {
+    for (let c = centerCol - 3; c <= centerCol + 3; c++) {
+      if (r >= 0 && r < rows && c >= 0 && c < cols) {
+        if (Math.abs(r - centerRow) + Math.abs(c - centerCol) <= 3) {
+          cells.add(`${r},${c}`);
+        }
+      }
+    }
+  }
+  return cells;
+}
+
 export default function GamePage() {
   const params = useParams();
   const router = useRouter();
@@ -35,6 +50,14 @@ export default function GamePage() {
   );
   const [moveFrom, setMoveFrom] = useState("");
   const [moveOrientation, setMoveOrientation] = useState("V");
+  const [sonarHighlight, setSonarHighlight] = useState<Set<string>>(new Set());
+  const [sonarResultData, setSonarResultData] = useState<{
+    coord: string;
+    submarines: number;
+    destroyers: number;
+    battleships: number;
+    carriers: number;
+  } | null>(null);
 
   // Placement state
   const [nextShip, setNextShip] = useState<ShipName | null>(null);
@@ -173,12 +196,38 @@ export default function GamePage() {
       setMessage(result.error);
       return;
     }
-    const sonarMsg = `Sonar at ${coord}: Sub=${result.submarines} Des=${result.destroyers} Bat=${result.battleships} Car=${result.carriers}`;
-    setMessage(sonarMsg);
-    addLog(
-      `SONAR ${coord}: S${result.submarines} D${result.destroyers} B${result.battleships} C${result.carriers}`
-    );
+
+    // Highlight sonar area on enemy board
+    const boardRows = enemyBoard?.grid.length || 20;
+    const boardCols = enemyBoard?.grid[0]?.length || 10;
+    setSonarHighlight(getSonarCells(row, col, boardRows, boardCols));
+
+    // Store result for prominent display panel
+    setSonarResultData({
+      coord,
+      submarines: result.submarines ?? 0,
+      destroyers: result.destroyers ?? 0,
+      battleships: result.battleships ?? 0,
+      carriers: result.carriers ?? 0,
+    });
+
+    // Full-name messages
+    const lines = [
+      `Submarines occupy ${result.submarines} square${result.submarines !== 1 ? "s" : ""}`,
+      `Destroyers occupy ${result.destroyers} square${result.destroyers !== 1 ? "s" : ""}`,
+      `Battleships occupy ${result.battleships} square${result.battleships !== 1 ? "s" : ""}`,
+      `Carriers occupy ${result.carriers} square${result.carriers !== 1 ? "s" : ""}`,
+    ];
+    setMessage(`Sonar scan at ${coord} complete`);
+    addLog(`SONAR ${coord}:`);
+    lines.forEach((l) => addLog(`  ${l}`));
     setAction("fire");
+
+    // Auto-clear highlight after 5 seconds
+    setTimeout(() => {
+      setSonarHighlight(new Set());
+      setSonarResultData(null);
+    }, 8000);
 
     if (result.computerTurn) {
       const ct = result.computerTurn;
@@ -434,7 +483,7 @@ export default function GamePage() {
             </div>
           )}
 
-          {/* Boards */}
+          {/* Boards + Sonar Panel */}
           <div className="flex gap-4 justify-center items-start flex-wrap">
             <Board
               grid={myBoard.grid}
@@ -464,8 +513,90 @@ export default function GamePage() {
                   ? handleSonar
                   : undefined
               }
+              highlightCells={sonarHighlight.size > 0 ? sonarHighlight : undefined}
               disabled={!isMyTurn}
             />
+
+            {/* Sonar Result Panel */}
+            <AnimatePresence>
+              {sonarResultData && (
+                <motion.div
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: 20 }}
+                  className="terminal-panel p-4 w-56 border-glow-green"
+                >
+                  <div className="flex items-center gap-2 mb-3 pb-2" style={{ borderBottom: "1px solid var(--crt-border)" }}>
+                    <div className="w-1.5 h-1.5 rounded-full bg-[var(--phosphor)] animate-pulse-glow" />
+                    <span
+                      className="text-[9px] uppercase tracking-[0.25em] font-bold"
+                      style={{ color: "var(--phosphor)" }}
+                    >
+                      Sonar Report
+                    </span>
+                  </div>
+
+                  <p className="text-[10px] mb-3" style={{ color: "var(--text-dim)" }}>
+                    Scan center: <span style={{ color: "var(--phosphor)" }}>{sonarResultData.coord}</span>
+                  </p>
+
+                  <div className="space-y-2 text-[11px]">
+                    <div className="flex justify-between items-center">
+                      <span style={{ color: "var(--sub-cyan)" }}>Submarines</span>
+                      <span
+                        className="font-bold text-sm"
+                        style={{
+                          fontFamily: "'Orbitron', sans-serif",
+                          color: sonarResultData.submarines > 0 ? "var(--sub-cyan)" : "var(--text-ghost)",
+                        }}
+                      >
+                        {sonarResultData.submarines}
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span style={{ color: "var(--des-green)" }}>Destroyers</span>
+                      <span
+                        className="font-bold text-sm"
+                        style={{
+                          fontFamily: "'Orbitron', sans-serif",
+                          color: sonarResultData.destroyers > 0 ? "var(--des-green)" : "var(--text-ghost)",
+                        }}
+                      >
+                        {sonarResultData.destroyers}
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span style={{ color: "var(--bat-magenta)" }}>Battleships</span>
+                      <span
+                        className="font-bold text-sm"
+                        style={{
+                          fontFamily: "'Orbitron', sans-serif",
+                          color: sonarResultData.battleships > 0 ? "var(--bat-magenta)" : "var(--text-ghost)",
+                        }}
+                      >
+                        {sonarResultData.battleships}
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span style={{ color: "var(--car-amber)" }}>Carriers</span>
+                      <span
+                        className="font-bold text-sm"
+                        style={{
+                          fontFamily: "'Orbitron', sans-serif",
+                          color: sonarResultData.carriers > 0 ? "var(--car-amber)" : "var(--text-ghost)",
+                        }}
+                      >
+                        {sonarResultData.carriers}
+                      </span>
+                    </div>
+                  </div>
+
+                  <p className="text-[8px] mt-3 pt-2" style={{ borderTop: "1px solid var(--crt-border)", color: "var(--text-ghost)" }}>
+                    Squares occupied in scan area
+                  </p>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
           {/* Battle log */}
