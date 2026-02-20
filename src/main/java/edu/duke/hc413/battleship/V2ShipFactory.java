@@ -25,6 +25,12 @@ public class V2ShipFactory implements AbstractShipFactory<Character> {
 
     /**
      * Helper method to create rectangle ships (Submarine and Destroyer)
+     * @param where the placement of the ship
+     * @param w the width of the ship
+     * @param h the height of the ship
+     * @param letter the character to represent the ship on the board
+     * @param name the name of the ship
+     * @return a new rectangle ship 
      */
     private Ship<Character> createRectangle(Placement where, int w, int h, char letter, String name) {
         char orientation = where.getOrientation();

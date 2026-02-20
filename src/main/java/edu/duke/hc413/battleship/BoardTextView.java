@@ -17,7 +17,7 @@ public class BoardTextView {
 
     /**
      * Create a text view for the given board
-     * @param toDisplay is the board to render
+     * @param toDisplay is the board 
      * @throws IllegalArgumentException when board dimensions exceed 10x26
      */
     public BoardTextView(Board<Character> toDisplay) {
@@ -46,6 +46,7 @@ public class BoardTextView {
     }
 
     /**
+     * Build the text for a board using the given function to get the display character 
      * A  | | | | | | | | |  A
      * @param getSquareFn function to get the display info for each coordinate
      * @return board text including top and bottom headers
@@ -71,14 +72,16 @@ public class BoardTextView {
     }
 
     /**
-     * @return textual display for this player's own board
+     * Display the player's own board
+     * @return display for this player's own board
      */
     public String displayMyOwnBoard() {
         return displayAnyBoard((c) -> toDisplay.whatIsAtForSelf(c));
     }
 
     /**
-     * @return textual display for the enemy board
+     * Display the enemy's board
+     * @return display for the enemy board
      */
     public String displayEnemyBoard() {
         return displayAnyBoard((c) -> toDisplay.whatIsAtForEnemy(c));

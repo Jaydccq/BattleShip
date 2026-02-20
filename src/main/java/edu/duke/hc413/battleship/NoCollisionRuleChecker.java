@@ -6,13 +6,16 @@ package edu.duke.hc413.battleship;
  * @version 1.0 2/7/26
  */
 public class NoCollisionRuleChecker<T> extends PlacementRuleChecker<T> {
+    /**
+     * Constructor for NoCollisionRuleChecker
+     * @param next the next rule checker in the chain
+     */
     public NoCollisionRuleChecker(PlacementRuleChecker<T> next) {
         super(next);
     }
 
     /**
-     * Check if the ship placement overlaps with another ship on the board.
-     *
+     * Check if the ship placement overlaps with another ship on the board
      * @param theShip  the ship
      * @param theBoard the board
      * @return null if the placement is valid, otherwise an error message

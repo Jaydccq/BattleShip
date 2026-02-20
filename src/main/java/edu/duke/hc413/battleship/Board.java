@@ -8,26 +8,26 @@ package edu.duke.hc413.battleship;
 public interface Board<T> {
     /**
      * Get the board width
-     * @return the number of columns in the board
+     * @return the number of columns 
      */
     public int getWidth();
 
     /**
      * Get the board height
-     * @return the number of rows in the board
+     * @return the number of rows 
      */
     public int getHeight();
 
 
     /**
      * Add the given ship to the board
-     * @param toAdd is the ship to add
-     * @return null if the ship was added successfully, otherwise a string describing
+     * @param toAdd the ship to add
+     * @return null if successfully, otherwise a string describing
      */
     String tryAddShip(Ship<T> toAdd);
 
     /**
-     * Return information at the given coordinate on the player's own board
+     * Return information at the given coordinate
      * @param where is the coordinate
      * @return the information at the given coordinate on the player's own board
      */

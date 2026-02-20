@@ -11,8 +11,7 @@ public class InBoundsRuleChecker<T> extends PlacementRuleChecker<T> {
     }
 
     /**
-     * check if the ship is placed in bounds of the board.
-     *
+     * check if the ship is placed in bounds of the board
      * @param theShip the ship to check
      * @param theBoard the board to check
      * @return null if the placement is valid, otherwise an error message

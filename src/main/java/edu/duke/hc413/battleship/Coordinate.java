@@ -40,14 +40,14 @@ public class Coordinate {
     }
 
     /**
-     * Returns the row index.
+     * get row index
      */
     public int getRow() {
         return row;
     }
 
     /**
-     * Returns the column index.
+     * get column index
      */
     public int getColumn() {
         return column;
@@ -68,6 +68,7 @@ public class Coordinate {
     }
 
     /**
+     * Generate hash code based on string representation
      * @return hash code value
      */
     @Override
@@ -76,6 +77,7 @@ public class Coordinate {
     }
 
     /**
+     * Generate string representation 
      * @return string in (row, column) format
      */
     @Override

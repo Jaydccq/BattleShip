@@ -20,8 +20,8 @@ public interface Ship<T> {
     public boolean isSunk();
 
     /**
-     * Make this ship record that it has been hit at the given coordinate
-     * @param where specifies the coordinates that were hit.
+     * Make this ship hit record
+     * @param where the coordinates were hit
      * @throws IllegalArgumentException if where is not part of the Ship
      */
     public void recordHitAt(Coordinate where);
@@ -29,12 +29,9 @@ public interface Ship<T> {
 
     /**
      * Check if this ship was hit at the specified coordinates
-     *
-     * @param where is the coordinates to check.
-     * @return true if this ship as hit at the indicated coordinates, and false
-     *         otherwise.
+     * @param where is the coordinates to check
+     * @return true if this ship was hit, and false otherwise    
      * @throws IllegalArgumentException if the coordinates are not part of ship
-     *
      */
     public boolean wasHitAt(Coordinate where);
 
@@ -42,20 +39,20 @@ public interface Ship<T> {
 
     /**
      * Return information at the given coordinate
-     * @param where is the coordinate to return information for
+     * @param where is the coordinate 
      * @param myShip is true if the ship is on the player's own board
      * @throws IllegalArgumentException if where is not part of the Ship
      */
     public T getDisplayInfoAt(Coordinate where, boolean myShip);
 
     /**
-     * Get the name of this Ship, such as "submarine".
+     * Get the name of this Ship, such as "submarine"
      * @return the name of this ship
      */
     public String getName();
 
     /**
-     * Get all of the Coordinates that this Ship occupies.
+     * Get all of the Coordinates that this Ship occupies
      * @return An Iterable with the coordinates that this Ship occupies
      */
     public Iterable<Coordinate> getCoordinates();

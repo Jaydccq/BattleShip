@@ -11,32 +11,32 @@ package edu.duke.hc413.battleship;
  */
 public interface AbstractShipFactory<T> {
     /**
-     * Make a submarine.
-     *
+     * Make a submarine
      * @param where specifies the location and orientation of the ship to make
-     * @return the Ship created for the submarine.
+     * @return the Ship 
      */
 
     public Ship<T> makeSubmarine(Placement where);
 
 
     /**
+     * Make a battleship
      * @param where specifies the location and orientation of the ship to make
-     * @return the Ship created for the battleship.
+     * @return the Ship 
      */
     public Ship<T> makeBattleship(Placement where);
 
     /**
-     *
+     * Make a carrier
      * @param where specifies the location and orientation of the ship to make
-     * @return the Ship created for the carrier.
+     * @return the Ship
      */
     public Ship<T> makeCarrier(Placement where);
 
     /**
-     *
+     * Make a destroyer
      * @param where specifies the location and orientation of the ship to make
-     * @return the Ship created for the destroyer.
+     * @return the Ship 
      */
 
     public Ship<T> makeDestroyer(Placement where);

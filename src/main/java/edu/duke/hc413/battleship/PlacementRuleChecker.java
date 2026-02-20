@@ -8,6 +8,10 @@ package edu.duke.hc413.battleship;
 public abstract class PlacementRuleChecker<T> {
     private final PlacementRuleChecker<T> next;
 
+    /**
+     * Constructor
+     * @param next the next rule checker in the chain
+     */
     public PlacementRuleChecker(PlacementRuleChecker<T> next) {
         this.next = next;
     }
@@ -15,13 +19,18 @@ public abstract class PlacementRuleChecker<T> {
 
     /**
      * Check if the placement of the ship is legal
-     * @param theShip
-     * @param theBoard
-     * @return
+     * @param theShip the ship to be placed
+     * @param theBoard the board to placed
+     * @return null if the placement is legal, otherwise an error message
      */
     protected abstract String checkMyRule(Ship<T> theShip, Board<T> theBoard);
+
+
     /**
-     * if we fail our own rule: stop the placement is not legal
+     * check if the placement of the ship is legal by checking all the rules in the chain
+     * @param theShip the ship to be placed
+     * @param theBoard the board to placed
+     * @return null if the placement is legal, otherwise an error message
      */
     public String checkPlacement(Ship<T> theShip, Board<T> theBoard) {
         String problem = checkMyRule(theShip, theBoard);

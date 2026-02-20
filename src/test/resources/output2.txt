@@ -450,6 +450,7 @@ Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 A s| | | | | | | | |  A                A X|X|X| | | | | | |  A
+A *| | | | | | | | |  A                A s|s|d| | | | | | |  A
 B s| | | | | | | | |  B                B  | | | | | | | | |  B
 C d| |d| |d| | | | |  C                C  | | | | | | | | |  C
 D d| |d| |d| | | | |  D                D  | | | | | | | | |  D
@@ -585,7 +586,7 @@ Player B hit your battleship at H5!
 Player A's turn:
      Your ocean                           Player B's ocean
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
-A s| | | | | | | | |  A                A X|X|X|X|X|X|X| | |  A
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b| | |  A
 B s| | | | | | | | |  B                B  | | | | | | | | |  B
 C d| |d| |d| | | | |  C                C  | | | | | | | | |  C
 D d| |d| |d| | | | |  D                D  | | | | | | | | |  D
@@ -655,6 +656,13 @@ Player A's turn:
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 A s| | | | | | | | |  A                A X|X|X|X|X|X|X|X|X|  A
 B s| | | | | | | | |  B                B  | | | | | | | | |  B
+You hit a battleship!
+Player B hit your submarine at B0!
+Player A's turn:
+     Your ocean                           Player B's ocean
+  0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|  A
+B *| | | | | | | | |  B                B  | | | | | | | | |  B
 C d| |d| |d| | | | |  C                C  | | | | | | | | |  C
 D d| |d| |d| | | | |  D                D  | | | | | | | | |  D
 E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
@@ -723,6 +731,13 @@ Player A's turn:
   0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
 A s| | | | | | | | |  A                A X|X|X|X|X|X|X|X|X|X A
 B s| | | | | | | | |  B                B X| | | | | | | | |  B
+You hit a submarine!
+Player B missed at B2!
+Player A's turn:
+     Your ocean                           Player B's ocean
+  0|1|2|3|4|5|6|7|8|9                    0|1|2|3|4|5|6|7|8|9
+A *| | | | | | | | |  A                A s|s|d|d|d|X|b|b|b|b A
+B *| | | | | | | | |  B                B s| | | | | | | | |  B
 C d| |d| |d| | | | |  C                C  | | | | | | | | |  C
 D d| |d| |d| | | | |  D                D  | | | | | | | | |  D
 E d| |d| |d| | | | |  E                E  | | | | | | | | |  E
