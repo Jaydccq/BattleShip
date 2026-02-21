@@ -1,7 +1,7 @@
 import pytest
 import numpy as np
 
-from ship_shapes import (
+from battleship_env.ship_shapes import (
     FLEET_ORDER,
     INITIAL_REMAINING_SIZES,
     ORIENTATION_TURNS,
