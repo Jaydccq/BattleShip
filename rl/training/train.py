@@ -43,6 +43,7 @@ def train(
     model_dir: str = "models",
     log_dir: str = "logs",
     policy: str = "MlpPolicy",
+    progress_bar: bool = False,
 ) -> MaskablePPO:
     os.makedirs(model_dir, exist_ok=True)
     os.makedirs(log_dir, exist_ok=True)
@@ -104,7 +105,11 @@ def train(
     print(f"Device: {model.device} ")
     print("-" * 50)
 
-    model.learn(total_timesteps=total_timesteps, callback=callback,progress_bar=True)
+    model.learn(
+        total_timesteps=total_timesteps,
+        callback=callback,
+        progress_bar=progress_bar,
+    )
 
     final_model_path = os.path.join(model_dir, "final_model")
     model.save(final_model_path)
@@ -137,13 +142,13 @@ def parse_args():
     p.add_argument("--log_dir", type=str, default="logs")
     p.add_argument("--policy", type=str, default="MlpPolicy",
                     choices=["MlpPolicy", "CnnPolicy"])
+    p.add_argument("--progress_bar", action="store_true")
     return p.parse_args()
 
 
 if __name__ == "__main__":
     args = parse_args()
     train(**vars(args))
-
 
 
 

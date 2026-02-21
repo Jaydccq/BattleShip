@@ -9,7 +9,20 @@ class BattleshipMetricsCallback(BaseCallback):
         self.episode_shots = []
 
     def _on_step(self) -> bool:
-        for idx,done in enumerate(self.locals.get("done",[])):
+        done_values = self.locals.get("dones", self.locals.get("done", []))
+        if done_values is None:
+            done_iterable = []
+        elif isinstance(done_values, (bool, np.bool_)):
+            done_iterable = [bool(done_values)]
+        else:
+            done_array = np.asarray(done_values)
+            done_iterable = (
+                [bool(done_array.item())]
+                if done_array.ndim == 0
+                else done_array.flatten().tolist()
+            )
+
+        for idx,done in enumerate(done_iterable):
             if done:
                 infos = self.locals.get("infos",[])
                 if idx< len(infos) and "total_shots" in infos[idx]:
