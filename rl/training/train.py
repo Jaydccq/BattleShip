@@ -3,17 +3,59 @@ import os
 import sys
 
 import numpy as np
+import torch
+import torch.nn as nn
 import gymnasium as gym
 
 from stable_baselines3.common.vec_env import DummyVecEnv, SubprocVecEnv, VecMonitor
 from stable_baselines3.common.callbacks import EvalCallback, CheckpointCallback
+from stable_baselines3.common.torch_layers import BaseFeaturesExtractor
 
 from sb3_contrib import MaskablePPO
 from sb3_contrib.common.wrappers import ActionMasker
-import battleship_env  
+import battleship_env
 
 from training.callbacks import BattleshipMetricsCallback
 from training.reward import REWARD_PRESETS
+
+
+class BattleshipCNN(BaseFeaturesExtractor):
+    """
+    Custom CNN for Battleship's small (5, 20, 10) observation.
+
+    SB3's default NatureCNN requires 36x36+ images.
+    This uses smaller kernels (3x3) suited for a 20x10 board.
+
+    Architecture:
+      Conv2d(5, 32, 3, padding=1) -> ReLU
+      Conv2d(32, 64, 3, padding=1) -> ReLU
+      Conv2d(64, 64, 3, padding=1) -> ReLU
+      Flatten -> Linear -> ReLU -> features_dim
+    """
+
+    def __init__(self, observation_space, features_dim=256):
+        super().__init__(observation_space, features_dim)
+        n_channels = observation_space.shape[0]  # 5
+        self.cnn = nn.Sequential(
+            nn.Conv2d(n_channels, 32, kernel_size=3, padding=1),
+            nn.ReLU(),
+            nn.Conv2d(32, 64, kernel_size=3, padding=1),
+            nn.ReLU(),
+            nn.Conv2d(64, 64, kernel_size=3, padding=1),
+            nn.ReLU(),
+            nn.Flatten(),
+        )
+        # Compute flattened size: 64 channels * 20 rows * 10 cols = 12800
+        with torch.no_grad():
+            sample = torch.zeros(1, *observation_space.shape)
+            n_flat = self.cnn(sample).shape[1]
+        self.linear = nn.Sequential(
+            nn.Linear(n_flat, features_dim),
+            nn.ReLU(),
+        )
+
+    def forward(self, observations):
+        return self.linear(self.cnn(observations))
 def _mask_fn(env: gym.Env) -> np.ndarray:
     return env.unwrapped.action_masks()
 
@@ -72,21 +114,29 @@ def train(
     eval_env = VecEnvCls(eval_env_fns)
     eval_env = VecMonitor(eval_env)
 
-    print(f" Creat MaskablePPO with policy: {policy}")
+    # Build policy_kwargs: use custom CNN for CnnPolicy
+    policy_kwargs = {}
+    if policy == "CnnPolicy":
+        policy_kwargs["features_extractor_class"] = BattleshipCNN
+        policy_kwargs["features_extractor_kwargs"] = {"features_dim": 256}
+        policy_kwargs["normalize_images"] = False  # already 0-1 floats
+
+    print(f"Creating MaskablePPO with policy: {policy}")
     model = MaskablePPO(
-    policy,
-    vec_env,
-    learning_rate=lr,
-    n_steps=n_steps,
-    batch_size=batch_size,
-    n_epochs=n_epochs,
-    gamma=gamma,
-    ent_coef=ent_coef,
-    clip_range=clip_range,
-    verbose=1,
-    tensorboard_log=log_dir,
-    device="auto", 
-    seed=seed,
+        policy,
+        vec_env,
+        learning_rate=lr,
+        n_steps=n_steps,
+        batch_size=batch_size,
+        n_epochs=n_epochs,
+        gamma=gamma,
+        ent_coef=ent_coef,
+        clip_range=clip_range,
+        verbose=1,
+        tensorboard_log=log_dir,
+        device="auto",
+        seed=seed,
+        policy_kwargs=policy_kwargs,
     )
 
     callback = [
