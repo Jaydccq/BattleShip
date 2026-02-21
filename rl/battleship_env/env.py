@@ -1,12 +1,10 @@
 from __future__ import annotations
 
-from typing import Any, Optional
-
 import numpy as np
 import gymnasium as gym
 from gymnasium import spaces
 
-from battleship_env.board import Board, Ship
+from battleship_env.board import Board
 from battleship_env.ship_shapes import INITIAL_REMAINING_SIZES
 
 
@@ -28,23 +26,22 @@ _SYM_SONAR_ZERO = "~"
 
 
 class BattleshipEnv(gym.Env):
-
     metadata = {"render_modes": ["ansi"]}
 
     def __init__(
         self,
-        render_mode: Optional[str] = None,
-        board_width: int = _BOARD_WIDTH,
-        board_height: int = _BOARD_HEIGHT,
-        reward_hit: float = 1.0,
-        reward_sink: float = 10.0,
-        reward_win: float = 100.0,
-        reward_miss: float = -0.1,
-        reward_repeat: float = -1.0,
-        reward_step: float = -0.01,
-        sonar_enabled: bool = True,
-        move_enabled: bool = False,
-    ) -> None:
+        render_mode=None,
+        board_width=_BOARD_WIDTH,
+        board_height=_BOARD_HEIGHT,
+        reward_hit=1.0,
+        reward_sink=10.0,
+        reward_win=100.0,
+        reward_miss=-0.1,
+        reward_repeat=-1.0,
+        reward_step=-0.01,
+        sonar_enabled=True,
+        move_enabled=False,
+    ):
         super().__init__()
 
         if render_mode is not None and render_mode not in self.metadata["render_modes"]:
@@ -76,19 +73,19 @@ class BattleshipEnv(gym.Env):
 
         self.action_space = spaces.Discrete(board_height * board_width)
 
-        self._enemy_board: Optional[Board] = None
+        self._enemy_board = None
         self._hits = np.zeros((board_height, board_width), dtype=np.float32)
         self._misses = np.zeros((board_height, board_width), dtype=np.float32)
         self._unfired = np.ones((board_height, board_width), dtype=np.float32)
         self._sunk_cells = np.zeros((board_height, board_width), dtype=np.float32)
         self._sonar_zero = np.zeros((board_height, board_width), dtype=np.float32)
 
-        self.remaining_sizes: list[int] = []
-        self.sonar_remaining: int = 3
-        self.consecutive_misses: int = 0
-        self.total_shots: int = 0
+        self.remaining_sizes = []
+        self.sonar_remaining = 3
+        self.consecutive_misses = 0
+        self.total_shots = 0
 
-    def reset(self,*,seed: Optional[int] = None,options: Optional[dict[str, Any]] = None,) -> tuple[np.ndarray, dict[str, Any]]:
+    def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
 
         self._enemy_board = Board(
@@ -110,8 +107,7 @@ class BattleshipEnv(gym.Env):
 
         return self._get_obs(), self._get_info()
 
-    def step(self, action: int) -> tuple[np.ndarray, float, bool, bool, dict[str, Any]]:
-
+    def step(self, action):
         assert self._enemy_board is not None, "Call reset() before step()."
 
         row = int(action) // self.board_width
@@ -141,7 +137,7 @@ class BattleshipEnv(gym.Env):
 
             if is_sunk:
                 reward += self.reward_sink
-                for (sr, sc) in hit_ship.coords:
+                for sr, sc in hit_ship.coords:
                     self._sunk_cells[sr, sc] = 1.0
                 ship_size = hit_ship.size  # property, not method
                 if ship_size in self.remaining_sizes:
@@ -159,7 +155,7 @@ class BattleshipEnv(gym.Env):
         info = self._get_info()
         return obs, reward, terminated, False, info
 
-    def render(self) -> Optional[str]:
+    def render(self):
         if self.render_mode != "ansi":
             return None
 
@@ -184,17 +180,17 @@ class BattleshipEnv(gym.Env):
 
         return "\n".join(rows)
 
-    def close(self) -> None:
+    def close(self):
         pass
 
     # ------------------------------------------------------------------
     # Action masking
     # ------------------------------------------------------------------
 
-    def action_masks(self) -> np.ndarray:
+    def action_masks(self):
         return self._unfired.flatten().astype(bool)
 
-    def _get_obs(self) -> np.ndarray:
+    def _get_obs(self):
         obs = np.stack(
             [
                 self._hits,
@@ -207,7 +203,7 @@ class BattleshipEnv(gym.Env):
         ).astype(np.float32)
         return obs
 
-    def _get_info(self) -> dict[str, Any]:
+    def _get_info(self):
         return {
             "total_shots": self.total_shots,
             "ships_remaining": len(self.remaining_sizes),
@@ -215,7 +211,7 @@ class BattleshipEnv(gym.Env):
             "sonar_remaining": self.sonar_remaining,
         }
 
-    def _try_sonar(self) -> None:
+    def _try_sonar(self):
         if not (
             self.sonar_remaining > 0
             and self.consecutive_misses >= 8
@@ -225,8 +221,8 @@ class BattleshipEnv(gym.Env):
 
         assert self._enemy_board is not None
 
-        best_center: Optional[tuple[int, int]] = None
-        best_unfired: int = 0
+        best_center = None
+        best_unfired = 0
 
         for r in range(self.board_height):
             for c in range(self.board_width):
@@ -249,11 +245,9 @@ class BattleshipEnv(gym.Env):
                     if abs(r - cr) + abs(c - cc) <= 3:
                         self._sonar_zero[r, c] = 1.0
 
-    def _count_diamond_unfired(self, cr: int, cc: int, radius: int) -> int:
+    def _count_diamond_unfired(self, cr, cc, radius):
         count = 0
-        for r in range(
-            max(0, cr - radius), min(self.board_height, cr + radius + 1)
-        ):
+        for r in range(max(0, cr - radius), min(self.board_height, cr + radius + 1)):
             for c in range(
                 max(0, cc - radius), min(self.board_width, cc + radius + 1)
             ):

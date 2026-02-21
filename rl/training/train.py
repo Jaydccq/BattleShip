@@ -1,0 +1,151 @@
+import argparse
+import os
+import sys
+
+import numpy as np
+import gymnasium as gym
+
+from stable_baselines3.common.vec_env import SubprocVecEnv, VecMonitor
+from stable_baselines3.common.callbacks import EvalCallback, CheckpointCallback
+
+from sb3_contrib import MaskablePPO
+from sb3_contrib.common.wrappers import ActionMasker
+import battleship_env  
+
+from training.callbacks import BattleshipMetricsCallback
+from training.reward import REWARD_PRESETS
+def _mask_fn(env: gym.Env) -> np.ndarray:
+    return env.unwrapped.action_masks()
+
+def make_env(seed, reward_kwargs):
+    def _init():
+        env = gym.make("BattleshipV2-v0", **reward_kwargs)
+        env = ActionMasker(env, _mask_fn)  # SB3-contrib marker
+        env.reset(seed=seed)
+        return env
+    return _init
+
+def train(
+    total_timesteps: int = 1_000_000,
+    n_envs: int = 8,
+    lr: float = 3e-4,
+    n_steps: int = 2048,
+    batch_size: int = 64,
+    n_epochs: int = 10,
+    gamma: float = 0.995,
+    ent_coef: float = 0.02,
+    clip_range: float = 0.2,
+    eval_freq: int = 50000,
+    n_eval_episodes: int = 50,
+    save_freq: int = 100000,
+    reward_preset: str = "default",
+    seed: int = 42,
+    model_dir: str = "models",
+    log_dir: str = "logs",
+    policy: str = "MlpPolicy",
+) -> MaskablePPO:
+    os.makedirs(model_dir, exist_ok=True)
+    os.makedirs(log_dir, exist_ok=True)
+
+    reward_kwargs = REWARD_PRESETS.get(reward_preset, REWARD_PRESETS["default"])
+    print(f"Reward preset: {reward_preset}")
+    print(f"Reward parameters: {reward_kwargs}")
+
+
+    print(f"Creat {n_envs} environements...")
+    train_env_fns = [
+        make_env(seed=seed + i, reward_kwargs=reward_kwargs)
+        for i in range(n_envs)
+    ]
+    vec_env = SubprocVecEnv(train_env_fns)
+    vec_env = VecMonitor(vec_env)  
+
+    n_eval_envs = min(4, n_envs)
+    eval_env_fns = [make_env(seed=10000 + i, reward_kwargs=reward_kwargs)for i in range(n_eval_envs)]
+    eval_env = SubprocVecEnv(eval_env_fns)
+    eval_env = VecMonitor(eval_env)
+
+    print(f" Creat MaskablePPO with policy: {policy}")
+    model = MaskablePPO(
+    policy,
+    vec_env,
+    learning_rate=lr,
+    n_steps=n_steps,
+    batch_size=batch_size,
+    n_epochs=n_epochs,
+    gamma=gamma,
+    ent_coef=ent_coef,
+    clip_range=clip_range,
+    verbose=1,
+    tensorboard_log=log_dir,
+    device="auto", 
+    seed=seed,
+    )
+
+    callback = [
+        EvalCallback(
+            eval_env,
+            best_model_save_path = os.path.join(model_dir, "best_model"),
+            log_path=log_dir,
+            eval_freq=max(1, eval_freq // n_envs),
+            n_eval_episodes=n_eval_episodes,
+            deterministic=True,
+        ),
+
+        CheckpointCallback(
+            save_freq=max(save_freq // n_envs, 1),
+            save_path=os.path.join(model_dir, "checkpoints"),
+            name_prefix="ppo_battleship",
+        ),
+        BattleshipMetricsCallback(eval_freq=10000, verbose=1),
+    ]
+
+    print("Start training...")
+    print(f"Device: {model.device} ")
+    print("-" * 50)
+
+    model.learn(total_timesteps=total_timesteps, callback=callback,progress_bar=True)
+
+    final_model_path = os.path.join(model_dir, "final_model")
+    model.save(final_model_path)
+    print(f"Training completed. Final model saved to: {final_model_path}")
+
+
+    vec_env.close()
+    eval_env.close()
+    return model
+
+
+def parse_args():
+    p = argparse.ArgumentParser(description="Train PPO on Battleship V2")
+    p.add_argument("--total_timesteps", type=int, default=1_000_000)
+    p.add_argument("--n_envs", type=int, default=8)
+    p.add_argument("--lr", type=float, default=3e-4)
+    p.add_argument("--n_steps", type=int, default=2048)
+    p.add_argument("--batch_size", type=int, default=64)
+    p.add_argument("--n_epochs", type=int, default=10)
+    p.add_argument("--gamma", type=float, default=0.995)
+    p.add_argument("--ent_coef", type=float, default=0.02)
+    p.add_argument("--clip_range", type=float, default=0.2)
+    p.add_argument("--eval_freq", type=int, default=50000)
+    p.add_argument("--n_eval_episodes", type=int, default=50)
+    p.add_argument("--save_freq", type=int, default=100000)
+    p.add_argument("--reward_preset", type=str, default="default",
+                    choices=["default", "dense", "sparse"])
+    p.add_argument("--seed", type=int, default=42)
+    p.add_argument("--model_dir", type=str, default="models")
+    p.add_argument("--log_dir", type=str, default="logs")
+    p.add_argument("--policy", type=str, default="MlpPolicy",
+                    choices=["MlpPolicy", "CnnPolicy"])
+    return p.parse_args()
+
+
+if __name__ == "__main__":
+    args = parse_args()
+    train(**vars(args))
+
+
+
+
+
+

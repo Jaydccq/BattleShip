@@ -1,11 +1,9 @@
 from __future__ import annotations
 
-from typing import Dict, List, Tuple
-
 import numpy as np
 
 
-ORIENTATION_TURNS: Dict[str, int] = {
+ORIENTATION_TURNS = {
     "U": 0,
     "R": 1,
     "D": 2,
@@ -15,7 +13,7 @@ ORIENTATION_TURNS: Dict[str, int] = {
 
 #   .b        (row 0, col 1)
 #   bbb       (row 1, cols 0-2)
-T_UP_SHAPE: np.ndarray = np.array(
+T_UP_SHAPE = np.array(
     [
         [0, 1],
         [1, 0],
@@ -30,7 +28,7 @@ T_UP_SHAPE: np.ndarray = np.array(
 #   cc        (row 2, cols 0-1)
 #   cc        (row 3, cols 0-1)
 #   .c        (row 4, col 1)
-Z_UP_SHAPE: np.ndarray = np.array(
+Z_UP_SHAPE = np.array(
     [
         [0, 0],
         [1, 0],
@@ -43,7 +41,7 @@ Z_UP_SHAPE: np.ndarray = np.array(
     dtype=np.int32,
 )
 
-SHIP_TYPES: Dict[str, Dict] = {
+SHIP_TYPES = {
     "Submarine": {
         "size": 2,
         "count": 2,
@@ -74,17 +72,17 @@ SHIP_TYPES: Dict[str, Dict] = {
     },
 }
 
-FLEET_ORDER: List[str] = (
+FLEET_ORDER = (
     ["Submarine"] * 2
     + ["Destroyer"] * 3
     + ["Battleship"] * 3
     + ["Carrier"] * 2
 )
 
-INITIAL_REMAINING_SIZES: List[int] = [2, 2, 3, 3, 3, 4, 4, 4, 7, 7]
+INITIAL_REMAINING_SIZES = [2, 2, 3, 3, 3, 4, 4, 4, 7, 7]
 
 
-def _rotate_shape(up_shape: np.ndarray, orientation: str) -> np.ndarray:
+def _rotate_shape(up_shape, orientation):
     turns = ORIENTATION_TURNS[orientation.upper()]
     rotated = up_shape.copy().astype(np.int32)
 
@@ -100,11 +98,11 @@ def _rotate_shape(up_shape: np.ndarray, orientation: str) -> np.ndarray:
     return rotated
 
 
-def _rect_coords(row: int, col: int, width: int, height: int) -> List[Tuple[int, int]]:
+def _rect_coords(row, col, width, height):
     return [(row + r, col + c) for r in range(height) for c in range(width)]
 
 
-def get_ship_coords(ship_type: str,row: int,col: int,orientation: str,) -> List[Tuple[int, int]]:
+def get_ship_coords(ship_type, row, col, orientation):
     info = SHIP_TYPES[ship_type]
     shape = info["shape"]
     o = orientation.upper()
@@ -123,19 +121,18 @@ def get_ship_coords(ship_type: str,row: int,col: int,orientation: str,) -> List[
             width, height = w, h
         return _rect_coords(row, col, width, height)
 
-    else:
-        valid = {"U", "R", "D", "L"}
-        if o not in valid:
-            raise ValueError(
-                f"Invalid orientation '{orientation}' for {ship_type}. "
-                f"Expected one of {valid}."
-            )
-        up_shape: np.ndarray = info["_up_shape"]
-        rotated = _rotate_shape(up_shape, o)
-        return [(row + int(r), col + int(c)) for r, c in rotated]
+    valid = {"U", "R", "D", "L"}
+    if o not in valid:
+        raise ValueError(
+            f"Invalid orientation '{orientation}' for {ship_type}. "
+            f"Expected one of {valid}."
+        )
+    up_shape = info["_up_shape"]
+    rotated = _rotate_shape(up_shape, o)
+    return [(row + int(r), col + int(c)) for r, c in rotated]
 
 
-def get_ship_bounding_box(ship_type: str,orientation: str,) -> Tuple[int, int]:
+def get_ship_bounding_box(ship_type, orientation):
     coords = get_ship_coords(ship_type, 0, 0, orientation)
     max_row = max(r for r, c in coords)
     max_col = max(c for r, c in coords)

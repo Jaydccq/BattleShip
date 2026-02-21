@@ -5,13 +5,14 @@ import numpy as np
 
 class RandomAgent:
 
-    def __init__(self, board_height: int = 20, board_width: int = 10) -> None:
+    def __init__(self, board_height=20, board_width=10):
         self.board_height = board_height
         self.board_width = board_width
 
-    def reset(self) -> None:
+    def reset(self):
         pass
-    def act(self, obs: np.ndarray, rng: np.random.Generator) -> int:
+
+    def act(self, obs, rng):
         unfired = obs[2].flatten()
         valid = np.where(unfired > 0.5)[0]
         if len(valid) == 0:

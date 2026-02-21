@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from typing import Dict, List, Optional, Set, Tuple
-
 import numpy as np
 
 from battleship_env.ship_shapes import (
@@ -13,51 +11,44 @@ from battleship_env.ship_shapes import (
 
 
 class Ship:
-
-    def __init__(
-        self,
-        ship_type: str,
-        coords: List[Tuple[int, int]],
-        ship_id: int,
-    ) -> None:
-        self.ship_type: str = ship_type
-        self.coords: List[Tuple[int, int]] = list(coords)
-        self.hits: Set[Tuple[int, int]] = set()
-        self.ship_id: int = ship_id
+    def __init__(self, ship_type, coords, ship_id):
+        self.ship_type = ship_type
+        self.coords = list(coords)
+        self.hits = set()
+        self.ship_id = ship_id
 
     @property
-    def size(self) -> int:
+    def size(self):
         return len(self.coords)
 
-    def occupies(self, row: int, col: int) -> bool:
+    def occupies(self, row, col):
         return (row, col) in self._coord_set
 
     @property
-    def _coord_set(self) -> Set[Tuple[int, int]]:
-
+    def _coord_set(self):
         try:
             return self.__coord_set
         except AttributeError:
-            self.__coord_set: Set[Tuple[int, int]] = set(self.coords)
+            self.__coord_set = set(self.coords)
             return self.__coord_set
 
-    def is_hit_at(self, row: int, col: int) -> bool:
+    def is_hit_at(self, row, col):
         return (row, col) in self.hits
 
-    def record_hit(self, row: int, col: int) -> None:
+    def record_hit(self, row, col):
         if not self.occupies(row, col):
             raise ValueError(
                 f"Coordinate ({row}, {col}) is not part of ship {self.ship_id!r}."
             )
         self.hits.add((row, col))
 
-    def is_sunk(self) -> bool:
+    def is_sunk(self):
         return len(self.hits) == self.size
 
-    def hp(self) -> int:
+    def hp(self):
         return self.size - len(self.hits)
 
-    def __repr__(self) -> str:
+    def __repr__(self):
         return (
             f"Ship(id={self.ship_id}, type={self.ship_type!r}, "
             f"size={self.size}, hp={self.hp()})"
@@ -65,37 +56,29 @@ class Ship:
 
 
 class Board:
-    def __init__(self, width: int = 10, height: int = 20) -> None:
+    def __init__(self, width=10, height=20):
         if width <= 0:
             raise ValueError(f"Board width must be positive, got {width}.")
         if height <= 0:
             raise ValueError(f"Board height must be positive, got {height}.")
 
-        self.width: int = width
-        self.height: int = height
-        self.ships: List[Ship] = []
-        self.next_ship_id: int = 0
-        self.enemy_hits: Dict[Tuple[int, int], str] = {}
-        self.enemy_misses: Set[Tuple[int, int]] = set()
+        self.width = width
+        self.height = height
+        self.ships = []
+        self.next_ship_id = 0
+        self.enemy_hits = {}
+        self.enemy_misses = set()
 
-    def in_bounds(self, row: int, col: int) -> bool:
+    def in_bounds(self, row, col):
         return 0 <= row < self.height and 0 <= col < self.width
 
-    def get_ship_at(self, row: int, col: int) -> Optional[Ship]:
+    def get_ship_at(self, row, col):
         for ship in self.ships:
             if ship.occupies(row, col):
                 return ship
         return None
 
-
-    def try_place_ship(
-        self,
-        ship_type: str,
-        row: int,
-        col: int,
-        orientation: str,
-    ) -> Optional[Ship]:
-
+    def try_place_ship(self, ship_type, row, col, orientation):
         try:
             coords = get_ship_coords(ship_type, row, col, orientation)
         except (ValueError, KeyError):
@@ -114,15 +97,14 @@ class Board:
         self.ships.append(ship)
         return ship
 
-    def remove_ship(self, ship: Ship) -> bool:
+    def remove_ship(self, ship):
         try:
             self.ships.remove(ship)
             return True
         except ValueError:
             return False
 
-    def fire_at(self, row: int, col: int) -> Tuple[Optional[Ship], bool]:
-
+    def fire_at(self, row, col):
         ship = self.get_ship_at(row, col)
         if ship is not None:
             if not ship.is_hit_at(row, col):
@@ -135,13 +117,11 @@ class Board:
             self.enemy_misses.add((row, col))
         return None, False
 
-    def all_sunk(self) -> bool:
+    def all_sunk(self):
         return all(ship.is_sunk() for ship in self.ships)
 
-    def sonar_scan(
-        self, center_row: int, center_col: int
-    ) -> Dict[str, int]:
-        counts: Dict[str, int] = {t: 0 for t in SHIP_TYPES}
+    def sonar_scan(self, center_row, center_col):
+        counts = {t: 0 for t in SHIP_TYPES}
 
         for dr in range(-3, 4):
             for dc in range(-3, 4):
@@ -156,8 +136,8 @@ class Board:
 
         return counts
 
-    def place_fleet_random(self, rng: np.random.Generator) -> bool:
-        orientations_for: Dict[str, List[str]] = {
+    def place_fleet_random(self, rng):
+        orientations_for = {
             "Submarine": ["V", "H"],
             "Destroyer": ["V", "H"],
             "Battleship": ["U", "R", "D", "L"],
@@ -165,27 +145,22 @@ class Board:
         }
 
         for ship_type in FLEET_ORDER:
-            valid_placements: List[Tuple[int, int, str]] = []
+            valid_placements = []
 
             orientations = orientations_for.get(ship_type, ["V", "H"])
             for orientation in orientations:
                 try:
-                    bbox_rows, bbox_cols = get_ship_bounding_box(
-                        ship_type, orientation
-                    )
+                    bbox_rows, bbox_cols = get_ship_bounding_box(ship_type, orientation)
                 except (ValueError, KeyError):
                     continue
 
                 for r in range(self.height - bbox_rows + 1):
                     for c in range(self.width - bbox_cols + 1):
                         coords = get_ship_coords(ship_type, r, c, orientation)
-                        if any(
-                            not self.in_bounds(cr, cc) for cr, cc in coords
-                        ):
+                        if any(not self.in_bounds(cr, cc) for cr, cc in coords):
                             continue
                         if any(
-                            self.get_ship_at(cr, cc) is not None
-                            for cr, cc in coords
+                            self.get_ship_at(cr, cc) is not None for cr, cc in coords
                         ):
                             continue
                         valid_placements.append((r, c, orientation))
@@ -201,23 +176,15 @@ class Board:
 
         return True
 
-    def get_ship_grid(self) -> np.ndarray:
+    def get_ship_grid(self):
         grid = np.zeros((self.height, self.width), dtype=np.int32)
         for ship in self.ships:
             for r, c in ship.coords:
                 grid[r, c] = ship.ship_id + 1
         return grid
 
-    def move_ship(
-        self,
-        ship: Ship,
-        new_row: int,
-        new_col: int,
-        new_orientation: str,
-    ) -> Optional[Ship]:
-        hit_indices: List[bool] = [
-            ship.is_hit_at(r, c) for r, c in ship.coords
-        ]
+    def move_ship(self, ship, new_row, new_col, new_orientation):
+        hit_indices = [ship.is_hit_at(r, c) for r, c in ship.coords]
 
         ship_type = ship.ship_type
         self.remove_ship(ship)
@@ -235,7 +202,7 @@ class Board:
 
         return new_ship
 
-    def __repr__(self) -> str:
+    def __repr__(self):
         return (
             f"Board(width={self.width}, height={self.height}, "
             f"ships={len(self.ships)})"
