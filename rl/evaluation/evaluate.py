@@ -1,0 +1,196 @@
+import os
+import sys
+import argparse
+from typing import Optional
+
+import numpy as np
+import gymnasium as gym
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import battleship_env 
+
+from sb3_contrib import MaskablePPO
+from sb3_contrib.common.wrappers import ActionMasker
+import matplotlib.pyplot as plt
+from agents.heuristic_agent import HeuristicAgent
+from agents.random_agent import RandomAgent
+
+
+def _mask_fn(env: gym.Env) -> np.ndarray:
+    return env.unwrapped.action_masks()
+
+
+def evaluate_agent(
+    agent_type: str,
+    model_path: Optional[str] = None,
+    n_games: int = 500,
+    seed: int = 0,
+    reward_kwargs: Optional[dict] = None,
+) -> dict:
+    
+    env_kwargs = reward_kwargs or {}
+    env = gym.make("BattleshipV2-v0", **env_kwargs)
+    rng = np.random.default_rng(seed)
+
+    model = None
+    agent = None
+    if agent_type == "ppo":
+        if model_path is None:
+            raise ValueError("Model path must be provided for PPO agent.")
+        model = MaskablePPO.load(model_path)
+        env = ActionMasker(env, _mask_fn)
+    elif agent_type == "heuristic":
+        agent = HeuristicAgent()
+    elif agent_type == "random":
+        agent = RandomAgent()
+    else:
+        raise ValueError(f"Unknown agent type: {agent_type}")
+    
+    shots_list = []
+    wins = 0
+
+    for game in range(n_games):
+        # use a different seed for each game to ensure variability
+        obs, info = env.reset(seed=seed + game)
+        if agent_type == "heuristic":
+            agent.reset()
+
+        done = False
+        while not done:
+            if agent_type == "ppo":
+                action_mask = env.unwrapped.action_masks()
+                action, _ = model.predict(obs, deterministic=True,action_masks=action_mask)
+            elif agent_type == "heuristic":
+                action = agent.act(obs, rng)
+            else:  # random
+                action = agent.act(obs, rng)
+
+            obs, reward, terminated, truncated, info = env.step(action)
+            if agent_type == "heuristic":
+                agent.update(action,obs, reward, info)
+            done = terminated or truncated
+    
+        shots_list.append(info["total_shots"])
+        if info["ships_remaining"] == 0:
+            wins += 1
+
+
+        if (game + 1) % 100 == 0:
+            print(f"  {agent_type}: {game + 1}/{n_games} complete,"
+                  f" wins: {wins}, avg shots: {np.mean(shots_list) if shots_list else 0}" )
+    env.close()
+
+    return {
+        "agent": agent_type,
+        "n_games": n_games,
+        "wins": wins,
+        "win_rate": wins / n_games,
+        "avg_shots": float(np.mean(shots_list)),
+        "median_shots": float(np.median(shots_list)),
+        "min_shots": int(np.min(shots_list)),
+        "max_shots": int(np.max(shots_list)),
+        "std_shots": float(np.std(shots_list)),
+        "p25_shots": float(np.percentile(shots_list, 25)),
+        "p75_shots": float(np.percentile(shots_list, 75)),
+        "shots_list": shots_list,
+    }
+
+
+def print_results(results):
+    print()
+    print("=" * 75)
+    print(f"{'Agent':<12} {'Games':<8} {'Win Rate':<8} {'Avg':<8} {'Median':<8} {'Min':<6} {'Max':<6} {'p25':<8} {'P75':<8} ")
+    print("=" * 75)
+    for r in results:
+        print(f"{r['agent']:<12} {r['n_games']:<8} "
+              f"{r['win_rate']*100:<7.1f}% "
+              f"{r['avg_shots']:<8.1f} {r['median_shots']:<8.1f} "
+              f"{r['min_shots']:<6} {r['max_shots']:<6} "
+              f"{r['p25_shots']:<8.1f} {r['p75_shots']:<8.1f}")
+    print("=" * 75)
+
+def plot_comparison(results: list[dict]):
+    fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+
+    ax = axes[0]
+    agents = [r["agent"] for r in results]
+    avgs = [r["avg_shots"] for r in results]
+    stds = [r["std_shots"] for r in results]
+    colors = ["#ff9999", "#99ccff", "#99ff99", "#ffcc99"]
+
+    bars = ax.bar(agents, avgs, yerr=stds, capsize=5,
+                  color=colors[:len(agents)], edgecolor="black", linewidth=0.5)
+
+    for bar, avg in zip(bars, avgs):
+        ax.text(
+            bar.get_x() + bar.get_width() / 2.0,
+            bar.get_height() + 2,
+            f"{avg:.1f}",
+            ha="center", va="bottom", fontweight="bold", fontsize=11,
+        )
+
+    ax.set_title("Average Shots to Win", fontsize=14)
+    ax.set_ylabel("Average Shots", fontsize=12)
+    ax.set_ylim(0, max(avgs) * 1.2)
+
+    ax2 = axes[1]
+    for r, color in zip(results, colors):
+        ax2.hist(
+            r["shots_list"], bins=30, alpha=0.5,
+            label=f'{r["agent"]} (avg={r["avg_shots"]:.1f})',
+            color=color, edgecolor="black", linewidth=0.3,
+        )
+
+    ax2.set_title("Distribution of Shots to Win", fontsize=14)
+    ax2.set_xlabel("Shots to Win", fontsize=12)
+    ax2.set_ylabel("Frequency", fontsize=12)
+    ax2.legend()
+    plt.tight_layout()
+    return fig
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Evulate Battleship agents")
+    parser.add_argument("--model_path", type=str, default="models/final_model")
+    parser.add_argument("--n_games", type=int, default=500)
+    parser.add_argument("--seed", type=int, default=0)
+    args = parser.parse_args()
+
+    results = []
+
+    print("Evulate Random agent...")
+    results.append(evaluate_agent("random", n_games=args.n_games, seed=args.seed))
+
+    print("Evulate Heuristic agent...")
+    results.append(evaluate_agent("heuristic", n_games=args.n_games, seed=args.seed))
+
+    model_file = args.model_path
+    if not model_file.endswith(".zip"):
+        model_file_check = model_file + ".zip"
+    else:
+        model_file_check = model_file
+
+    if os.path.exists(model_file_check) or os.path.exists(model_file):
+        print("Evulate PPO agent...")
+        results.append(evaluate_agent(
+            "ppo", model_path=args.model_path,
+            n_games=args.n_games, seed=args.seed
+        ))
+    else:
+        print(f" Can not find model file {model_file}")
+
+    print_results(results)
+    fig = plot_comparison(results)
+    fig.savefig("evaluation_results.png",dpi=150,bbox_inches="tight")
+    
+
+
+if __name__ == "__main__":
+    main()
+
+
+
+
+
+
+

@@ -5,7 +5,7 @@ import sys
 import numpy as np
 import gymnasium as gym
 
-from stable_baselines3.common.vec_env import SubprocVecEnv, VecMonitor
+from stable_baselines3.common.vec_env import DummyVecEnv, SubprocVecEnv, VecMonitor
 from stable_baselines3.common.callbacks import EvalCallback, CheckpointCallback
 
 from sb3_contrib import MaskablePPO
@@ -27,10 +27,10 @@ def make_env(seed, reward_kwargs):
 
 def train(
     total_timesteps: int = 1_000_000,
-    n_envs: int = 8,
+    n_envs: int = 16,
     lr: float = 3e-4,
     n_steps: int = 2048,
-    batch_size: int = 64,
+    batch_size: int = 256,
     n_epochs: int = 10,
     gamma: float = 0.995,
     ent_coef: float = 0.02,
@@ -42,8 +42,9 @@ def train(
     seed: int = 42,
     model_dir: str = "models",
     log_dir: str = "logs",
-    policy: str = "MlpPolicy",
-    progress_bar: bool = False,
+    policy: str = "CnnPolicy",
+    progress_bar: bool = True,
+    use_subproc: bool = False,
 ) -> MaskablePPO:
     os.makedirs(model_dir, exist_ok=True)
     os.makedirs(log_dir, exist_ok=True)
@@ -53,17 +54,22 @@ def train(
     print(f"Reward parameters: {reward_kwargs}")
 
 
-    print(f"Creat {n_envs} environements...")
+    VecEnvCls = SubprocVecEnv if use_subproc else DummyVecEnv
+
+    print(f"Creating {n_envs} environments ({'SubprocVecEnv' if use_subproc else 'DummyVecEnv'})...")
     train_env_fns = [
         make_env(seed=seed + i, reward_kwargs=reward_kwargs)
         for i in range(n_envs)
     ]
-    vec_env = SubprocVecEnv(train_env_fns)
-    vec_env = VecMonitor(vec_env)  
+    vec_env = VecEnvCls(train_env_fns)
+    vec_env = VecMonitor(vec_env)
 
     n_eval_envs = min(4, n_envs)
-    eval_env_fns = [make_env(seed=10000 + i, reward_kwargs=reward_kwargs)for i in range(n_eval_envs)]
-    eval_env = SubprocVecEnv(eval_env_fns)
+    eval_env_fns = [
+        make_env(seed=10000 + i, reward_kwargs=reward_kwargs)
+        for i in range(n_eval_envs)
+    ]
+    eval_env = VecEnvCls(eval_env_fns)
     eval_env = VecMonitor(eval_env)
 
     print(f" Creat MaskablePPO with policy: {policy}")
@@ -124,10 +130,10 @@ def train(
 def parse_args():
     p = argparse.ArgumentParser(description="Train PPO on Battleship V2")
     p.add_argument("--total_timesteps", type=int, default=1_000_000)
-    p.add_argument("--n_envs", type=int, default=8)
+    p.add_argument("--n_envs", type=int, default=16)
     p.add_argument("--lr", type=float, default=3e-4)
     p.add_argument("--n_steps", type=int, default=2048)
-    p.add_argument("--batch_size", type=int, default=64)
+    p.add_argument("--batch_size", type=int, default=256)
     p.add_argument("--n_epochs", type=int, default=10)
     p.add_argument("--gamma", type=float, default=0.995)
     p.add_argument("--ent_coef", type=float, default=0.02)
@@ -140,9 +146,11 @@ def parse_args():
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--model_dir", type=str, default="models")
     p.add_argument("--log_dir", type=str, default="logs")
-    p.add_argument("--policy", type=str, default="MlpPolicy",
+    p.add_argument("--policy", type=str, default="CnnPolicy",
                     choices=["MlpPolicy", "CnnPolicy"])
-    p.add_argument("--progress_bar", action="store_true")
+    p.add_argument("--progress_bar", action="store_true", default=True)
+    p.add_argument("--use_subproc", action="store_true", default=False,
+                    help="Use SubprocVecEnv instead of DummyVecEnv")
     return p.parse_args()
 
 
