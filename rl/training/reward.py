@@ -1,7 +1,7 @@
 REWARD_PRESETS = {
     "default": {
         "reward_hit": 1.0,
-        "reward_sunk": 10.0,
+        "reward_sink": 10.0,
         "reward_win": 100.0,
         "reward_miss": -0.1,
         "reward_repeat": -1.0,
