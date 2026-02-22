@@ -85,7 +85,7 @@ class BattleshipEnv(gym.Env):
         self.consecutive_misses = 0
         self.total_shots = 0
         self._step_count = 0
-        self._max_steps = board_height * board_width * 2  # 400 steps max (generous)
+        self._max_steps = board_height * board_width + 40  # 200 max = board size
 
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
@@ -156,6 +156,9 @@ class BattleshipEnv(gym.Env):
             self._misses[row, col] = 1.0
             self.consecutive_misses += 1
 
+        if not terminated and self._unfired.sum() == 0:
+            terminated = True
+
         obs = self._get_obs()
         info = self._get_info()
         truncated = (not terminated) and (self._step_count >= self._max_steps)
@@ -188,10 +191,6 @@ class BattleshipEnv(gym.Env):
 
     def close(self):
         pass
-
-    # ------------------------------------------------------------------
-    # Action masking
-    # ------------------------------------------------------------------
 
     def action_masks(self):
         return self._unfired.flatten().astype(bool)

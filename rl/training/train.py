@@ -8,7 +8,7 @@ import torch.nn as nn
 import gymnasium as gym
 
 from stable_baselines3.common.vec_env import DummyVecEnv, SubprocVecEnv, VecMonitor
-from stable_baselines3.common.callbacks import EvalCallback, CheckpointCallback
+from stable_baselines3.common.callbacks import BaseCallback, CheckpointCallback
 from stable_baselines3.common.torch_layers import BaseFeaturesExtractor
 
 from sb3_contrib import MaskablePPO
@@ -20,18 +20,6 @@ from training.reward import REWARD_PRESETS
 
 
 class BattleshipCNN(BaseFeaturesExtractor):
-    """
-    Custom CNN for Battleship's small (5, 20, 10) observation.
-
-    SB3's default NatureCNN requires 36x36+ images.
-    This uses smaller kernels (3x3) suited for a 20x10 board.
-
-    Architecture:
-      Conv2d(5, 32, 3, padding=1) -> ReLU
-      Conv2d(32, 64, 3, padding=1) -> ReLU
-      Conv2d(64, 64, 3, padding=1) -> ReLU
-      Flatten -> Linear -> ReLU -> features_dim
-    """
 
     def __init__(self, observation_space, features_dim=256):
         super().__init__(observation_space, features_dim)
@@ -56,6 +44,63 @@ class BattleshipCNN(BaseFeaturesExtractor):
 
     def forward(self, observations):
         return self.linear(self.cnn(observations))
+class MaskedEvalCallback(BaseCallback):
+
+    def __init__(self, eval_env_fn, n_eval_episodes=50, eval_freq=5000,
+                 best_model_save_path=None, verbose=0):
+        super().__init__(verbose)
+        self.eval_env_fn = eval_env_fn
+        self.n_eval_episodes = n_eval_episodes
+        self.eval_freq = eval_freq
+        self.best_model_save_path = best_model_save_path
+        self.best_mean_shots = float("inf")
+
+    def _on_step(self) -> bool:
+        if self.num_timesteps % self.eval_freq != 0:
+            return True
+
+        env = self.eval_env_fn()
+        episode_rewards = []
+        episode_shots = []
+
+        for ep in range(self.n_eval_episodes):
+            obs, info = env.reset(seed=10000 + ep)
+            done = False
+            ep_reward = 0.0
+            while not done:
+                masks = env.unwrapped.action_masks()
+                action, _ = self.model.predict(
+                    obs, deterministic=True, action_masks=masks
+                )
+                obs, reward, terminated, truncated, info = env.step(action)
+                ep_reward += reward
+                done = terminated or truncated
+
+            episode_rewards.append(ep_reward)
+            episode_shots.append(info["total_shots"])
+
+        env.close()
+
+        mean_reward = np.mean(episode_rewards)
+        mean_shots = np.mean(episode_shots)
+
+        self.logger.record("eval/mean_reward", mean_reward)
+        self.logger.record("eval/mean_shots", mean_shots)
+
+        if self.verbose:
+            print(f"  Eval ({self.n_eval_episodes} eps): "
+                  f"reward={mean_reward:.1f}, shots={mean_shots:.1f}")
+
+        if mean_shots < self.best_mean_shots and self.best_model_save_path:
+            self.best_mean_shots = mean_shots
+            os.makedirs(self.best_model_save_path, exist_ok=True)
+            self.model.save(os.path.join(self.best_model_save_path, "best_model"))
+            if self.verbose:
+                print(f"  New best model! shots={mean_shots:.1f}")
+
+        return True
+
+
 def _mask_fn(env: gym.Env) -> np.ndarray:
     return env.unwrapped.action_masks()
 
@@ -70,12 +115,12 @@ def make_env(seed, reward_kwargs):
 def train(
     total_timesteps: int = 1_000_000,
     n_envs: int = 16,
-    lr: float = 3e-4,
-    n_steps: int = 2048,
-    batch_size: int = 256,
+    lr: float = 2.5e-4,
+    n_steps: int = 512,
+    batch_size: int = 128,
     n_epochs: int = 10,
-    gamma: float = 0.995,
-    ent_coef: float = 0.02,
+    gamma: float = 0.99,
+    ent_coef: float = 0.01,
     clip_range: float = 0.2,
     eval_freq: int = 50000,
     n_eval_episodes: int = 50,
@@ -106,20 +151,16 @@ def train(
     vec_env = VecEnvCls(train_env_fns)
     vec_env = VecMonitor(vec_env)
 
-    n_eval_envs = min(4, n_envs)
-    eval_env_fns = [
-        make_env(seed=10000 + i, reward_kwargs=reward_kwargs)
-        for i in range(n_eval_envs)
-    ]
-    eval_env = VecEnvCls(eval_env_fns)
-    eval_env = VecMonitor(eval_env)
+    def _make_eval_env():
+        e = gym.make("BattleshipV2-v0", **reward_kwargs)
+        e = ActionMasker(e, _mask_fn)
+        return e
 
-    # Build policy_kwargs: use custom CNN for CnnPolicy
     policy_kwargs = {}
     if policy == "CnnPolicy":
         policy_kwargs["features_extractor_class"] = BattleshipCNN
         policy_kwargs["features_extractor_kwargs"] = {"features_dim": 256}
-        policy_kwargs["normalize_images"] = False  # already 0-1 floats
+        policy_kwargs["normalize_images"] = False
 
     print(f"Creating MaskablePPO with policy: {policy}")
     model = MaskablePPO(
@@ -140,15 +181,13 @@ def train(
     )
 
     callback = [
-        EvalCallback(
-            eval_env,
-            best_model_save_path = os.path.join(model_dir, "best_model"),
-            log_path=log_dir,
-            eval_freq=max(1, eval_freq // n_envs),
+        MaskedEvalCallback(
+            eval_env_fn=_make_eval_env,
             n_eval_episodes=n_eval_episodes,
-            deterministic=True,
+            eval_freq=max(1, eval_freq // n_envs),
+            best_model_save_path=os.path.join(model_dir, "best_model"),
+            verbose=1,
         ),
-
         CheckpointCallback(
             save_freq=max(save_freq // n_envs, 1),
             save_path=os.path.join(model_dir, "checkpoints"),
@@ -173,7 +212,6 @@ def train(
 
 
     vec_env.close()
-    eval_env.close()
     return model
 
 
@@ -181,12 +219,12 @@ def parse_args():
     p = argparse.ArgumentParser(description="Train PPO on Battleship V2")
     p.add_argument("--total_timesteps", type=int, default=1_000_000)
     p.add_argument("--n_envs", type=int, default=16)
-    p.add_argument("--lr", type=float, default=3e-4)
-    p.add_argument("--n_steps", type=int, default=2048)
-    p.add_argument("--batch_size", type=int, default=256)
+    p.add_argument("--lr", type=float, default=2.5e-4)
+    p.add_argument("--n_steps", type=int, default=512)
+    p.add_argument("--batch_size", type=int, default=128)
     p.add_argument("--n_epochs", type=int, default=10)
-    p.add_argument("--gamma", type=float, default=0.995)
-    p.add_argument("--ent_coef", type=float, default=0.02)
+    p.add_argument("--gamma", type=float, default=0.99)
+    p.add_argument("--ent_coef", type=float, default=0.01)
     p.add_argument("--clip_range", type=float, default=0.2)
     p.add_argument("--eval_freq", type=int, default=50000)
     p.add_argument("--n_eval_episodes", type=int, default=50)
