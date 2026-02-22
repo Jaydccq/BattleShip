@@ -85,7 +85,7 @@ def train(
     model_dir: str = "models",
     log_dir: str = "logs",
     policy: str = "CnnPolicy",
-    progress_bar: bool = True,
+    progress_bar: bool = False,
     use_subproc: bool = False,
 ) -> MaskablePPO:
     os.makedirs(model_dir, exist_ok=True)
@@ -198,7 +198,7 @@ def parse_args():
     p.add_argument("--log_dir", type=str, default="logs")
     p.add_argument("--policy", type=str, default="CnnPolicy",
                     choices=["MlpPolicy", "CnnPolicy"])
-    p.add_argument("--progress_bar", action="store_true", default=True)
+    p.add_argument("--progress_bar", action="store_true", default=False)
     p.add_argument("--use_subproc", action="store_true", default=False,
                     help="Use SubprocVecEnv instead of DummyVecEnv")
     return p.parse_args()

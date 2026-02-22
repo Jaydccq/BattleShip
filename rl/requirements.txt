@@ -10,3 +10,6 @@ tqdm>=4.66,<5.0
 # Test dependencies
 pytest>=8.0,<9.0
 gymnasium>=1.0,<1.3
+tqdm
+rich
+stable-baselines3[extra]

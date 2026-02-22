@@ -84,6 +84,8 @@ class BattleshipEnv(gym.Env):
         self.sonar_remaining = 3
         self.consecutive_misses = 0
         self.total_shots = 0
+        self._step_count = 0
+        self._max_steps = board_height * board_width * 2  # 400 steps max (generous)
 
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
@@ -104,6 +106,7 @@ class BattleshipEnv(gym.Env):
         self.sonar_remaining = 3
         self.consecutive_misses = 0
         self.total_shots = 0
+        self._step_count = 0
 
         return self._get_obs(), self._get_info()
 
@@ -112,6 +115,7 @@ class BattleshipEnv(gym.Env):
 
         row = int(action) // self.board_width
         col = int(action) % self.board_width
+        self._step_count += 1
 
         if self.sonar_enabled:
             self._try_sonar()
@@ -120,7 +124,8 @@ class BattleshipEnv(gym.Env):
             reward = self.reward_repeat + self.reward_step
             obs = self._get_obs()
             info = self._get_info()
-            return obs, reward, False, False, info
+            truncated = self._step_count >= self._max_steps
+            return obs, reward, False, truncated, info
 
         self._unfired[row, col] = 0.0
         self.total_shots += 1
@@ -153,7 +158,8 @@ class BattleshipEnv(gym.Env):
 
         obs = self._get_obs()
         info = self._get_info()
-        return obs, reward, terminated, False, info
+        truncated = (not terminated) and (self._step_count >= self._max_steps)
+        return obs, reward, terminated, truncated, info
 
     def render(self):
         if self.render_mode != "ansi":
