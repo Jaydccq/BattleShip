@@ -149,39 +149,62 @@ def plot_comparison(results: list[dict]):
     return fig
 
 
+def _resolve_model_path(args) -> Optional[str]:
+    if args.from_hub:
+        try:
+            from training.hub import load_model_from_hub
+            model = load_model_from_hub(
+                repo_id=args.hub_repo_id,
+                filename=args.hub_filename,
+            )
+            # Save locally for evaluate_agent to load
+            local_path = "models/_hub_model"
+            os.makedirs("models", exist_ok=True)
+            model.save(local_path)
+            return local_path
+        except Exception as e:
+            print(f"Failed to load model from Hub: {e}")
+            return None
+
+    model_file = args.model_path
+    model_file_check = model_file if model_file.endswith(".zip") else model_file + ".zip"
+    if os.path.exists(model_file_check) or os.path.exists(model_file):
+        return args.model_path
+    print(f"Can not find model file {model_file}")
+    return None
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Evulate Battleship agents")
+    parser = argparse.ArgumentParser(description="Evaluate Battleship agents")
     parser.add_argument("--model_path", type=str, default="models/final_model")
     parser.add_argument("--n_games", type=int, default=500)
     parser.add_argument("--seed", type=int, default=0)
+    # HuggingFace Hub
+    parser.add_argument("--from_hub", action="store_true", default=False,
+                        help="Load PPO model from HuggingFace Hub")
+    parser.add_argument("--hub_repo_id", type=str, default="Hanks1234/battleship-ppo")
+    parser.add_argument("--hub_filename", type=str, default="final_model.zip")
     args = parser.parse_args()
 
     results = []
 
-    print("Evulate Random agent...")
+    print("Evaluate Random agent...")
     results.append(evaluate_agent("random", n_games=args.n_games, seed=args.seed))
 
-    print("Evulate Heuristic agent...")
+    print("Evaluate Heuristic agent...")
     results.append(evaluate_agent("heuristic", n_games=args.n_games, seed=args.seed))
 
-    model_file = args.model_path
-    if not model_file.endswith(".zip"):
-        model_file_check = model_file + ".zip"
-    else:
-        model_file_check = model_file
-
-    if os.path.exists(model_file_check) or os.path.exists(model_file):
-        print("Evulate PPO agent...")
+    model_path = _resolve_model_path(args)
+    if model_path is not None:
+        print("Evaluate PPO agent...")
         results.append(evaluate_agent(
-            "ppo", model_path=args.model_path,
+            "ppo", model_path=model_path,
             n_games=args.n_games, seed=args.seed
         ))
-    else:
-        print(f" Can not find model file {model_file}")
 
     print_results(results)
     fig = plot_comparison(results)
-    fig.savefig("evaluation_results.png",dpi=150,bbox_inches="tight")
+    fig.savefig("evaluation_results.png", dpi=150, bbox_inches="tight")
     
 
 

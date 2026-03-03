@@ -1,13 +1,14 @@
 import argparse
 import os
-import sys
 
 import numpy as np
 import torch
 import torch.nn as nn
 import gymnasium as gym
 
-from stable_baselines3.common.vec_env import DummyVecEnv, SubprocVecEnv, VecMonitor
+from stable_baselines3.common.vec_env import (
+    DummyVecEnv, SubprocVecEnv, VecMonitor, VecNormalize,
+)
 from stable_baselines3.common.callbacks import BaseCallback, CheckpointCallback
 from stable_baselines3.common.torch_layers import BaseFeaturesExtractor
 
@@ -15,35 +16,53 @@ from sb3_contrib import MaskablePPO
 from sb3_contrib.common.wrappers import ActionMasker
 import battleship_env
 
-from training.callbacks import BattleshipMetricsCallback
+from training.callbacks import BattleshipMetricsCallback, EntropyCoefficientCallback
 from training.reward import REWARD_PRESETS
 
 
-class BattleshipCNN(BaseFeaturesExtractor):
+def linear_schedule(initial_value):
+    def func(progress_remaining):
+        return progress_remaining * initial_value
+    return func
 
-    def __init__(self, observation_space, features_dim=256):
+
+class ResBlock(nn.Module):
+    def __init__(self, channels):
+        super().__init__()
+        self.block = nn.Sequential(
+            nn.Conv2d(channels, channels, kernel_size=3, padding=1, bias=False),
+            nn.BatchNorm2d(channels),
+            nn.ReLU(inplace=True),
+            nn.Conv2d(channels, channels, kernel_size=3, padding=1, bias=False),
+            nn.BatchNorm2d(channels),
+        )
+
+    def forward(self, x):
+        return nn.functional.relu(self.block(x) + x, inplace=True)
+
+
+class BattleshipCNN(BaseFeaturesExtractor):
+    def __init__(self, observation_space, features_dim=128):
         super().__init__(observation_space, features_dim)
         n_channels = observation_space.shape[0]  # 5
         self.cnn = nn.Sequential(
-            nn.Conv2d(n_channels, 32, kernel_size=3, padding=1),
-            nn.ReLU(),
-            nn.Conv2d(32, 64, kernel_size=3, padding=1),
-            nn.ReLU(),
-            nn.Conv2d(64, 64, kernel_size=3, padding=1),
-            nn.ReLU(),
+            nn.Conv2d(n_channels, 64, kernel_size=3, padding=1, bias=False),
+            nn.BatchNorm2d(64),
+            nn.ReLU(inplace=True),
+            ResBlock(64),
+            ResBlock(64),
+            nn.AdaptiveAvgPool2d((1, 1)),
             nn.Flatten(),
         )
-        # Compute flattened size: 64 channels * 20 rows * 10 cols = 12800
-        with torch.no_grad():
-            sample = torch.zeros(1, *observation_space.shape)
-            n_flat = self.cnn(sample).shape[1]
         self.linear = nn.Sequential(
-            nn.Linear(n_flat, features_dim),
-            nn.ReLU(),
+            nn.Linear(64, features_dim),
+            nn.ReLU(inplace=True),
         )
 
     def forward(self, observations):
         return self.linear(self.cnn(observations))
+
+
 class MaskedEvalCallback(BaseCallback):
 
     def __init__(self, eval_env_fn, n_eval_episodes=50, eval_freq=5000,
@@ -132,6 +151,16 @@ def train(
     policy: str = "CnnPolicy",
     progress_bar: bool = False,
     use_subproc: bool = False,
+
+    lr_schedule: str = "linear",
+    use_reward_norm: bool = False,
+    ent_coef_final: float = 0.001,
+    use_trackio: bool = False,
+    trackio_project: str = "battleship-rl",
+    trackio_space_id: str = "",
+    trackio_log_freq: int = 1000,
+    push_to_hub: bool = False,
+    hub_repo_id: str = "Hanks1234/battleship-ppo",
 ) -> MaskablePPO:
     os.makedirs(model_dir, exist_ok=True)
     os.makedirs(log_dir, exist_ok=True)
@@ -140,9 +169,14 @@ def train(
     print(f"Reward preset: {reward_preset}")
     print(f"Reward parameters: {reward_kwargs}")
 
+    if lr_schedule == "linear":
+        learning_rate = linear_schedule(lr)
+        print(f"LR schedule: linear decay from {lr} to 0")
+    else:
+        learning_rate = lr
+        print(f"LR schedule: constant {lr}")
 
     VecEnvCls = SubprocVecEnv if use_subproc else DummyVecEnv
-
     print(f"Creating {n_envs} environments ({'SubprocVecEnv' if use_subproc else 'DummyVecEnv'})...")
     train_env_fns = [
         make_env(seed=seed + i, reward_kwargs=reward_kwargs)
@@ -150,6 +184,14 @@ def train(
     ]
     vec_env = VecEnvCls(train_env_fns)
     vec_env = VecMonitor(vec_env)
+
+    vec_normalize = None
+    if use_reward_norm:
+        vec_env = VecNormalize(
+            vec_env, norm_obs=False, norm_reward=True, clip_reward=10.0,
+        )
+        vec_normalize = vec_env
+        print("Reward normalization: ON (clip=10.0)")
 
     def _make_eval_env():
         e = gym.make("BattleshipV2-v0", **reward_kwargs)
@@ -159,14 +201,14 @@ def train(
     policy_kwargs = {}
     if policy == "CnnPolicy":
         policy_kwargs["features_extractor_class"] = BattleshipCNN
-        policy_kwargs["features_extractor_kwargs"] = {"features_dim": 256}
+        policy_kwargs["features_extractor_kwargs"] = {"features_dim": 128}
         policy_kwargs["normalize_images"] = False
 
     print(f"Creating MaskablePPO with policy: {policy}")
     model = MaskablePPO(
         policy,
         vec_env,
-        learning_rate=lr,
+        learning_rate=learning_rate,
         n_steps=n_steps,
         batch_size=batch_size,
         n_epochs=n_epochs,
@@ -180,7 +222,8 @@ def train(
         policy_kwargs=policy_kwargs,
     )
 
-    callback = [
+    # --- Callbacks ---
+    callbacks = [
         MaskedEvalCallback(
             eval_env_fn=_make_eval_env,
             n_eval_episodes=n_eval_episodes,
@@ -194,22 +237,82 @@ def train(
             name_prefix="ppo_battleship",
         ),
         BattleshipMetricsCallback(eval_freq=10000, verbose=1),
+        EntropyCoefficientCallback(
+            ent_coef_initial=ent_coef,
+            ent_coef_final=ent_coef_final,
+            verbose=1,
+        ),
     ]
 
+    # --- Trackio ---
+    if use_trackio:
+        try:
+            from training.trackio_callback import TrackioCallback
+            trackio_cb = TrackioCallback(
+                project=trackio_project,
+                space_id=trackio_space_id or None,
+                log_freq=trackio_log_freq,
+                config={
+                    "total_timesteps": total_timesteps,
+                    "n_envs": n_envs, "lr": lr,
+                    "lr_schedule": lr_schedule,
+                    "reward_preset": reward_preset,
+                    "ent_coef": ent_coef,
+                    "ent_coef_final": ent_coef_final,
+                    "gamma": gamma, "n_steps": n_steps,
+                    "batch_size": batch_size,
+                    "use_reward_norm": use_reward_norm,
+                },
+                verbose=1,
+            )
+            callbacks.append(trackio_cb)
+            print("Trackio logging: ON")
+        except ImportError:
+            print("Warning: trackio not installed, skipping Trackio logging")
+
     print("Start training...")
-    print(f"Device: {model.device} ")
+    print(f"Device: {model.device}")
     print("-" * 50)
 
     model.learn(
         total_timesteps=total_timesteps,
-        callback=callback,
+        callback=callbacks,
         progress_bar=progress_bar,
     )
 
+    # Save model normalization stats 
     final_model_path = os.path.join(model_dir, "final_model")
     model.save(final_model_path)
     print(f"Training completed. Final model saved to: {final_model_path}")
 
+    if vec_normalize is not None:
+        norm_path = os.path.join(model_dir, "vec_normalize.pkl")
+        vec_normalize.save(norm_path)
+        print(f"VecNormalize stats saved to: {norm_path}")
+
+    if push_to_hub:
+        try:
+            from training.hub import push_model_to_hub
+            training_config = {
+                "total_timesteps": total_timesteps, "n_envs": n_envs,
+                "lr": lr, "lr_schedule": lr_schedule,
+                "reward_preset": reward_preset,
+                "ent_coef": ent_coef, "gamma": gamma,
+                "use_reward_norm": use_reward_norm,
+            }
+            push_model_to_hub(
+                model_path=final_model_path,
+                repo_id=hub_repo_id,
+                training_config=training_config,
+                vec_normalize_path=(
+                    os.path.join(model_dir, "vec_normalize.pkl")
+                    if vec_normalize is not None else None
+                ),
+            )
+        except ImportError:
+            print("Warning: huggingface-sb3 not installed, skipping Hub push")
+        except Exception as e:
+            print(f"Warning: Hub push failed: {e}")
 
     vec_env.close()
     return model
@@ -230,7 +333,7 @@ def parse_args():
     p.add_argument("--n_eval_episodes", type=int, default=50)
     p.add_argument("--save_freq", type=int, default=100000)
     p.add_argument("--reward_preset", type=str, default="default",
-                    choices=["default", "dense", "sparse"])
+                    choices=["default", "dense", "sparse", "curriculum"])
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--model_dir", type=str, default="models")
     p.add_argument("--log_dir", type=str, default="logs")
@@ -239,6 +342,20 @@ def parse_args():
     p.add_argument("--progress_bar", action="store_true", default=False)
     p.add_argument("--use_subproc", action="store_true", default=False,
                     help="Use SubprocVecEnv instead of DummyVecEnv")
+    
+    p.add_argument("--lr_schedule", type=str, default="linear",
+                    choices=["constant", "linear"],
+                    help="Learning rate schedule")
+    p.add_argument("--use_reward_norm", action="store_true", default=False,
+                    help="Wrap env with VecNormalize (reward only)")
+    p.add_argument("--ent_coef_final", type=float, default=0.001,
+                    help="Final entropy coefficient for annealing")
+    p.add_argument("--use_trackio", action="store_true", default=False)
+    p.add_argument("--trackio_project", type=str, default="battleship-rl")
+    p.add_argument("--trackio_space_id", type=str, default="")
+    p.add_argument("--trackio_log_freq", type=int, default=1000)
+    p.add_argument("--push_to_hub", action="store_true", default=False)
+    p.add_argument("--hub_repo_id", type=str, default="Hanks1234/battleship-ppo")
     return p.parse_args()
 
 

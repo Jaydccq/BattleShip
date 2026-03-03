@@ -1,6 +1,29 @@
 import numpy as np
 from stable_baselines3.common.callbacks import BaseCallback
 
+
+class EntropyCoefficientCallback(BaseCallback):
+    """Linearly anneals ent_coef from initial value to ent_coef_final over training."""
+
+    def __init__(self, ent_coef_initial: float = 0.01,
+                 ent_coef_final: float = 0.001, verbose: int = 0):
+        super().__init__(verbose)
+        self.ent_coef_initial = ent_coef_initial
+        self.ent_coef_final = ent_coef_final
+
+    def _on_step(self) -> bool:
+        total = self.model._total_timesteps
+        progress = self.num_timesteps / total if total > 0 else 1.0
+        progress = min(progress, 1.0)
+        new_ent_coef = self.ent_coef_initial + (
+            self.ent_coef_final - self.ent_coef_initial
+        ) * progress
+        self.model.ent_coef = new_ent_coef
+        if self.num_timesteps % 10000 == 0:
+            self.logger.record("train/ent_coef", new_ent_coef)
+        return True
+
+
 class BattleshipMetricsCallback(BaseCallback):
     def __init__(self,eval_freq=1000, n_eval_games =100, verbose=0):
         super(BattleshipMetricsCallback, self).__init__(verbose)

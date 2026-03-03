@@ -23,4 +23,12 @@ REWARD_PRESETS = {
         "reward_repeat": -1.0,
         "reward_step": 0.0,
     },
+    "curriculum": {
+        "reward_hit": 0.5,
+        "reward_sink": 2.0,
+        "reward_win": 20.0,
+        "reward_miss": -0.05,
+        "reward_repeat": -1.0,
+        "reward_step": -0.005,
+    },
 }
