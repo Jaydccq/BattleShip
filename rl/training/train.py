@@ -130,6 +130,7 @@ def _mask_fn(env: gym.Env) -> np.ndarray:
 def make_env(seed, reward_kwargs, env_kwargs=None):
     env_kwargs = env_kwargs or {}
     def _init():
+        import battleship_env as _be  # noqa: F811 — register env in subprocess
         env = gym.make("BattleshipV2-v0", **reward_kwargs, **env_kwargs)
         env = ActionMasker(env, _mask_fn)  # SB3-contrib marker
         env.reset(seed=seed)
