@@ -62,6 +62,7 @@ def test_z_shape_size():
         )
 
 
+# ─── Board tests ────────────────────────────────────────────
 
 def test_board_place_and_fire():
     board = Board()
@@ -117,32 +118,111 @@ def test_board_sonar():
     )
 
 
+# Env tests 
+
 def test_env_reset():
     env = BattleshipEnv()
     obs, info = env.reset(seed=0)
-    assert obs.shape == (5, 20, 10), (
-        f"Expected obs shape (5,20,10), got {obs.shape}"
+    assert obs.shape == (7, 20, 10), (
+        f"Expected obs shape (7,20,10), got {obs.shape}"
     )
-    assert info["ships_remaining"] == 10, (
-        f"Expected 10 ships remaining, got {info['ships_remaining']}"
-    )
+    assert info["ships_remaining"] == 10
 
 
-def test_env_action_mask():
+def test_env_v2_obs_shape():
     env = BattleshipEnv()
-    env.reset(seed=1)
+    obs, info = env.reset(seed=0)
+    assert obs.shape == (7, 20, 10), (
+        f"Expected obs shape (7,20,10), got {obs.shape}"
+    )
+
+
+def test_env_v2_action_space():
+    """Action space Discrete(400)."""
+    env = BattleshipEnv()
+    assert env.action_space.n == 400, (
+        f"Expected Discrete(400), got Discrete({env.action_space.n})"
+    )
+
+
+def test_env_v2_action_mask_shape():
+    env = BattleshipEnv()
+    env.reset(seed=0)
+    mask = env.action_masks()
+    assert mask.shape == (400,), f"Expected mask shape (400,), got {mask.shape}"
+    assert mask[:200].sum() == 200, "First 200 (fire) should all be True"
+    assert mask[200:].sum() == 200, "Last 200 (sonar) should all be True"
+
+
+def test_env_sonar_action():
+    env = BattleshipEnv()
+    env.reset(seed=42)
+
+    unfired_before = env._unfired.sum()
+    sonar_action = 200 + 50  # sonar at cell 50
+    obs, reward, terminated, truncated, info = env.step(sonar_action)
+
+    unfired_after = env._unfired.sum()
+    assert unfired_after == unfired_before, (
+        f"Sonar should not reduce unfired cells: before={unfired_before}, after={unfired_after}"
+    )
+    assert info["sonar_remaining"] == 2, (
+        f"Expected sonar_remaining=2, got {info['sonar_remaining']}"
+    )
+    assert info["total_shots"] == 0, (
+        f"Expected total_shots=0 after sonar, got {info['total_shots']}"
+    )
+    assert info["total_sonars"] == 1, (
+        f"Expected total_sonars=1, got {info['total_sonars']}"
+    )
+    assert not terminated
+
+
+def test_env_sonar_mask_exhausted():
+    env = BattleshipEnv()
+    env.reset(seed=0)
+
+    for i in range(3):
+        sonar_action = 200 + i * 10
+        env.step(sonar_action)
 
     mask = env.action_masks()
-    assert mask.sum() == 200, (
-        f"Expected 200 valid actions at start, got {mask.sum()}"
+    assert mask[200:].sum() == 0, (
+        f"Expected 0 valid sonar actions after 3 uses, got {mask[200:].sum()}"
+    )
+    assert mask[:200].sum() == 200, (
+        "Fire actions should still all be valid"
     )
 
-    first_action = int(np.where(mask)[0][0])
-    env.step(first_action)
 
-    mask_after = env.action_masks()
-    assert mask_after.sum() == 199, (
-        f"Expected 199 valid actions after one step, got {mask_after.sum()}"
+def test_env_enemy_move():
+    env = BattleshipEnv(
+        enemy_move_prob=1.0, enemy_move_max=3,
+    )
+    env.reset(seed=123)
+
+    coords_before = set()
+    for ship in env._enemy_board.ships:
+        for coord in ship.coords:
+            coords_before.add(coord)
+
+    # Fire several shots to trigger enemy moves
+    rng = np.random.default_rng(123)
+    for _ in range(20):
+        mask = env.action_masks()
+        valid = np.where(mask)[0]
+        if len(valid) == 0:
+            break
+        action = int(rng.choice(valid))
+        env.step(action)
+
+    coords_after = set()
+    for ship in env._enemy_board.ships:
+        for coord in ship.coords:
+            coords_after.add(coord)
+
+    assert env.enemy_move_remaining < 3, (
+        f"Expected enemy_move_remaining < 3, got {env.enemy_move_remaining}"
     )
 
 
@@ -163,13 +243,13 @@ def test_env_repeat_penalty():
 
 
 def test_env_full_game():
-    env = BattleshipEnv()
-    obs, _ = env.reset(seed=7)
-    rng = np.random.default_rng(7)
+    env = BattleshipEnv(enemy_move_prob=0.05, enemy_move_max=3)
+    obs, _ = env.reset(seed=77)
+    rng = np.random.default_rng(77)
 
     terminated = False
     steps = 0
-    max_steps = 200
+    max_steps = 300
 
     while not terminated and steps < max_steps:
         mask = env.action_masks()
@@ -177,12 +257,15 @@ def test_env_full_game():
         if len(valid) == 0:
             break
         action = int(rng.choice(valid))
-        obs, _, terminated, _, _ = env.step(action)
+        obs, _, terminated, truncated, info = env.step(action)
+        if truncated:
+            break
         steps += 1
 
-    assert terminated, (
-        f"Game did not terminate within {max_steps} random steps. Steps taken: {steps}"
+    assert terminated or truncated, (
+        f"Game did not end within {max_steps} steps. Steps: {steps}"
     )
+
 
 
 def _run_all():

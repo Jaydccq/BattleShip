@@ -11,6 +11,7 @@ class HeuristicAgent:
     def __init__(self, board_height=20, board_width=10):
         self.board_height = board_height
         self.board_width = board_width
+        self.board_cells = board_height * board_width
         self.reset()
 
     def reset(self):
@@ -22,9 +23,14 @@ class HeuristicAgent:
         self.sunk_coords = set()
         self.sonar_zero = set()
         self.consecutive_misses = 0
+        self.sonar_remaining = 3
         self._next_ship_id = 0
 
     def act(self, obs, rng):
+        # Check if sonar should be used
+        if self._should_use_sonar(obs):
+            return self._pick_sonar_action(obs)
+
         if self.mode == "TARGET" and self.active_hits:
             coord = self._pick_target_shot(obs)
         else:
@@ -35,14 +41,17 @@ class HeuristicAgent:
         return row * self.board_width + col
 
     def update(self, action, obs, reward, info):
+        action = int(action)
+
+        if action >= self.board_cells:
+            self._update_sonar_info(obs)
+            return
+
         row, col = divmod(action, self.board_width)
         coord = (row, col)
         self.fired.add(coord)
-        sonar_channel = obs[4]
-        for r in range(self.board_height):
-            for c in range(self.board_width):
-                if sonar_channel[r, c] > 0.5:
-                    self.sonar_zero.add((r, c))
+
+        self._update_sonar_info(obs)
 
         hit_channel = obs[0]
         sunk_channel = obs[3]
@@ -103,6 +112,54 @@ class HeuristicAgent:
                     self.mode = "SEARCH"
                 else:
                     self._regenerate_queue()
+
+    def _update_sonar_info(self, obs):
+        sonar_empty_channel = obs[5]
+        for r in range(self.board_height):
+            for c in range(self.board_width):
+                if sonar_empty_channel[r, c] > 0.5:
+                    self.sonar_zero.add((r, c))
+
+    def _should_use_sonar(self, obs):
+        return (
+            self.sonar_remaining > 0
+            and self.consecutive_misses >= 8
+            and len(self.remaining_sizes) <= 4
+        )
+
+    def _pick_sonar_action(self, obs):
+        best_center = None
+        best_unfired = 0
+
+        for r in range(self.board_height):
+            for c in range(self.board_width):
+                unfired_count = self._count_diamond_unfired(obs, r, c, radius=3)
+                if unfired_count > 5 and unfired_count > best_unfired:
+                    best_unfired = unfired_count
+                    best_center = (r, c)
+
+        if best_center is None:
+            # Fallback: don't use sonar, pick a fire action instead
+            if self.mode == "TARGET" and self.active_hits:
+                coord = self._pick_target_shot(obs)
+            else:
+                coord = self._pick_search_shot(obs)
+            row, col = coord
+            return row * self.board_width + col
+
+        self.sonar_remaining -= 1
+        cr, cc = best_center
+        return self.board_cells + cr * self.board_width + cc
+
+    def _count_diamond_unfired(self, obs, cr, cc, radius):
+        count = 0
+        unfired_channel = obs[2]
+        for r in range(max(0, cr - radius), min(self.board_height, cr + radius + 1)):
+            for c in range(max(0, cc - radius), min(self.board_width, cc + radius + 1)):
+                if abs(r - cr) + abs(c - cc) <= radius:
+                    if unfired_channel[r, c] > 0.5:
+                        count += 1
+        return count
 
     # Search-mode shot selection
     def _pick_search_shot(self, obs):

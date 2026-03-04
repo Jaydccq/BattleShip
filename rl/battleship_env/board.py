@@ -136,6 +136,19 @@ class Board:
 
         return counts
 
+    def sonar_scan_grid(self, center_row, center_col):
+        cells = []
+        for dr in range(-3, 4):
+            for dc in range(-3, 4):
+                if abs(dr) + abs(dc) > 3:
+                    continue
+                r, c = center_row + dr, center_col + dc
+                if not self.in_bounds(r, c):
+                    continue
+                has_ship = self.get_ship_at(r, c) is not None
+                cells.append((r, c, has_ship))
+        return cells
+
     def place_fleet_random(self, rng):
         orientations_for = {
             "Submarine": ["V", "H"],

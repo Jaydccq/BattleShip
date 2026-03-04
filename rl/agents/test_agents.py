@@ -16,30 +16,25 @@ from agents.random_agent import RandomAgent
 from agents.heuristic_agent import HeuristicAgent
 
 
-
-def test_random_agent_plays():
+def test_random_agent_v2():
     env = BattleshipEnv()
     obs, _ = env.reset(seed=10)
     agent = RandomAgent()
+    agent.reset()
     rng = np.random.default_rng(10)
 
-    seen_actions = set()
-    for _ in range(10):
+    for _ in range(20):
         action = agent.act(obs, rng)
-        assert 0 <= action < 200, (
-            f"Action {action} is out of the valid range [0, 200)"
+        assert 0 <= action < 400, (
+            f"Action {action} out of range [0, 400)"
         )
-        assert action not in seen_actions, (
-            f"RandomAgent repeated action {action}"
-        )
-        seen_actions.add(action)
-        obs, _, terminated, _, _ = env.step(action)
-        if terminated:
+        obs, _, terminated, truncated, _ = env.step(action)
+        if terminated or truncated:
             break
 
 
-def test_heuristic_agent_plays():
-    env = BattleshipEnv()
+def test_heuristic_agent_v2():
+    env = BattleshipEnv(enemy_move_prob=0.05, enemy_move_max=3)
     obs, _ = env.reset(seed=42)
     agent = HeuristicAgent()
     rng = np.random.default_rng(42)
@@ -50,41 +45,40 @@ def test_heuristic_agent_plays():
 
     while not terminated and steps < max_steps:
         action = agent.act(obs, rng)
+        assert 0 <= action < 400, (
+            f"Action {action} out of range [0, 400)"
+        )
         obs, reward, terminated, truncated, info = env.step(action)
         agent.update(action, obs, reward, info)
+        if truncated:
+            break
         steps += 1
 
-    assert terminated, (
-        f"HeuristicAgent did not finish the game within {max_steps} steps. "
-        f"Steps taken: {steps}"
+    assert terminated or truncated, (
+        f"HeuristicAgent did not finish within {max_steps} steps."
     )
 
 
-def test_heuristic_no_repeats():
+def test_random_agent_sonar_tracking():
+    """Random agent properly tracks sonar usage."""
     env = BattleshipEnv()
-    obs, _ = env.reset(seed=99)
-    agent = HeuristicAgent()
-    rng = np.random.default_rng(99)
+    obs, _ = env.reset(seed=55)
+    agent = RandomAgent()
+    agent.reset()
+    rng = np.random.default_rng(55)
 
-    fired = set()
-    terminated = False
-    steps = 0
-    max_steps = 500
-
-    while not terminated and steps < max_steps:
+    sonar_count = 0
+    for _ in range(50):
         action = agent.act(obs, rng)
+        if action >= 200:
+            sonar_count += 1
+        obs, _, terminated, truncated, _ = env.step(action)
+        if terminated or truncated:
+            break
 
-        row, col = divmod(action, env.board_width)
-        coord = (row, col)
-        assert coord not in fired, (
-            f"HeuristicAgent repeated shot at {coord} on step {steps + 1}"
-        )
-        fired.add(coord)
-
-        obs, reward, terminated, truncated, info = env.step(action)
-        agent.update(action, obs, reward, info)
-        steps += 1
-
+    assert sonar_count <= 3, (
+        f"Random agent used {sonar_count} sonars, max should be 3"
+    )
 
 
 

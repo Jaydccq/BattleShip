@@ -5,24 +5,34 @@ import gymnasium as gym
 from gymnasium import spaces
 
 from battleship_env.board import Board
-from battleship_env.ship_shapes import INITIAL_REMAINING_SIZES
+from battleship_env.ship_shapes import (
+    INITIAL_REMAINING_SIZES,
+    SHIP_TYPES,
+    get_ship_bounding_box,
+    get_ship_coords,
+)
 
 
 _BOARD_HEIGHT = 20
 _BOARD_WIDTH = 10
-_NUM_CHANNELS = 5
 
+_NUM_CHANNELS = 7
+
+# Channel indices
 _CH_HITS = 0
 _CH_MISSES = 1
 _CH_UNFIRED = 2
 _CH_SUNK = 3
-_CH_SONAR_ZERO = 4
+_CH_SONAR_SCANNED = 4   # all cells within any sonar diamond ever scanned
+_CH_SONAR_EMPTY = 5     # cells in sonar diamonds where total ship count = 0
+_CH_SONAR_SHIPS = 6     # cells in sonar diamonds where total ship count > 0
 
 _SYM_UNFIRED = "."
 _SYM_HIT = "*"
 _SYM_MISS = "X"
 _SYM_SUNK = "#"
-_SYM_SONAR_ZERO = "~"
+_SYM_SONAR_EMPTY = "~"
+_SYM_SONAR_SHIPS = "!"
 
 
 class BattleshipEnv(gym.Env):
@@ -39,8 +49,9 @@ class BattleshipEnv(gym.Env):
         reward_miss=-0.1,
         reward_repeat=-1.0,
         reward_step=-0.01,
-        sonar_enabled=True,
-        move_enabled=False,
+        reward_sonar=0.0,
+        enemy_move_prob=0.02,
+        enemy_move_max=3,
     ):
         super().__init__()
 
@@ -53,6 +64,7 @@ class BattleshipEnv(gym.Env):
         self.render_mode = render_mode
         self.board_width = board_width
         self.board_height = board_height
+        self._board_cells = board_height * board_width
 
         self.reward_hit = reward_hit
         self.reward_sink = reward_sink
@@ -60,9 +72,10 @@ class BattleshipEnv(gym.Env):
         self.reward_miss = reward_miss
         self.reward_repeat = reward_repeat
         self.reward_step = reward_step
+        self.reward_sonar = reward_sonar
 
-        self.sonar_enabled = sonar_enabled
-        self.move_enabled = move_enabled
+        self.enemy_move_prob = enemy_move_prob
+        self.enemy_move_max = enemy_move_max
 
         self.observation_space = spaces.Box(
             low=0.0,
@@ -71,21 +84,26 @@ class BattleshipEnv(gym.Env):
             dtype=np.float32,
         )
 
-        self.action_space = spaces.Discrete(board_height * board_width)
+        self.action_space = spaces.Discrete(self._board_cells * 2)
 
         self._enemy_board = None
         self._hits = np.zeros((board_height, board_width), dtype=np.float32)
         self._misses = np.zeros((board_height, board_width), dtype=np.float32)
         self._unfired = np.ones((board_height, board_width), dtype=np.float32)
         self._sunk_cells = np.zeros((board_height, board_width), dtype=np.float32)
-        self._sonar_zero = np.zeros((board_height, board_width), dtype=np.float32)
+
+        self._sonar_scanned = np.zeros((board_height, board_width), dtype=np.float32)
+        self._sonar_empty = np.zeros((board_height, board_width), dtype=np.float32)
+        self._sonar_ships = np.zeros((board_height, board_width), dtype=np.float32)
 
         self.remaining_sizes = []
         self.sonar_remaining = 3
+        self.enemy_move_remaining = enemy_move_max
         self.consecutive_misses = 0
         self.total_shots = 0
+        self.total_sonars = 0
         self._step_count = 0
-        self._max_steps = board_height * board_width + 40  # 200 max = board size
+        self._max_steps = board_height * board_width + 40
 
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
@@ -100,12 +118,16 @@ class BattleshipEnv(gym.Env):
         self._misses = np.zeros((self.board_height, self.board_width), dtype=np.float32)
         self._unfired = np.ones((self.board_height, self.board_width), dtype=np.float32)
         self._sunk_cells = np.zeros((self.board_height, self.board_width), dtype=np.float32)
-        self._sonar_zero = np.zeros((self.board_height, self.board_width), dtype=np.float32)
+        self._sonar_scanned = np.zeros((self.board_height, self.board_width), dtype=np.float32)
+        self._sonar_empty = np.zeros((self.board_height, self.board_width), dtype=np.float32)
+        self._sonar_ships = np.zeros((self.board_height, self.board_width), dtype=np.float32)
 
         self.remaining_sizes = list(INITIAL_REMAINING_SIZES)
         self.sonar_remaining = 3
+        self.enemy_move_remaining = self.enemy_move_max
         self.consecutive_misses = 0
         self.total_shots = 0
+        self.total_sonars = 0
         self._step_count = 0
 
         return self._get_obs(), self._get_info()
@@ -113,19 +135,33 @@ class BattleshipEnv(gym.Env):
     def step(self, action):
         assert self._enemy_board is not None, "Call reset() before step()."
 
-        row = int(action) // self.board_width
-        col = int(action) % self.board_width
+        action = int(action)
         self._step_count += 1
 
-        if self.sonar_enabled:
-            self._try_sonar()
+        if action >= self._board_cells:
+            # Sonar action
+            cell_index = action - self._board_cells
+            reward, terminated = self._execute_sonar(cell_index)
+        else:
+            # Fire action
+            reward, terminated = self._execute_fire(action)
+
+        # Enemy move after action resolves
+        if not terminated:
+            self._try_enemy_move()
+
+        obs = self._get_obs()
+        info = self._get_info()
+        truncated = (not terminated) and (self._step_count >= self._max_steps)
+        return obs, reward, terminated, truncated, info
+
+    def _execute_fire(self, action):
+        row = action // self.board_width
+        col = action % self.board_width
 
         if self._unfired[row, col] == 0.0:
             reward = self.reward_repeat + self.reward_step
-            obs = self._get_obs()
-            info = self._get_info()
-            truncated = self._step_count >= self._max_steps
-            return obs, reward, False, truncated, info
+            return reward, False
 
         self._unfired[row, col] = 0.0
         self.total_shots += 1
@@ -144,7 +180,7 @@ class BattleshipEnv(gym.Env):
                 reward += self.reward_sink
                 for sr, sc in hit_ship.coords:
                     self._sunk_cells[sr, sc] = 1.0
-                ship_size = hit_ship.size  # property, not method
+                ship_size = hit_ship.size
                 if ship_size in self.remaining_sizes:
                     self.remaining_sizes.remove(ship_size)
 
@@ -159,10 +195,76 @@ class BattleshipEnv(gym.Env):
         if not terminated and self._unfired.sum() == 0:
             terminated = True
 
-        obs = self._get_obs()
-        info = self._get_info()
-        truncated = (not terminated) and (self._step_count >= self._max_steps)
-        return obs, reward, terminated, truncated, info
+        return reward, terminated
+
+    def _execute_sonar(self, cell_index):
+        row = cell_index // self.board_width
+        col = cell_index % self.board_width
+
+        self.sonar_remaining -= 1
+        self.total_sonars += 1
+
+        # Per-cell scan: each cell individually marked as ship or empty
+        scan_cells = self._enemy_board.sonar_scan_grid(row, col)
+
+        for r, c, has_ship in scan_cells:
+            self._sonar_scanned[r, c] = 1.0
+            if has_ship:
+                self._sonar_ships[r, c] = 1.0
+                self._sonar_empty[r, c] = 0.0   # override stale empty mark
+            else:
+                # Only mark empty if not already known to have a ship from
+                # a previous sonar (ship may have moved away since then,
+                # but we keep the latest scan result).
+                self._sonar_empty[r, c] = 1.0
+                self._sonar_ships[r, c] = 0.0   # override stale ship mark
+
+        reward = self.reward_step + self.reward_sonar
+        return reward, False
+
+    def _try_enemy_move(self):
+        """Attempt an enemy ship move with configured probability."""
+        if self.enemy_move_remaining <= 0:
+            return
+        if self.np_random.random() >= self.enemy_move_prob:
+            return
+
+        # Pick a random surviving (non-sunk) ship
+        surviving = [s for s in self._enemy_board.ships if not s.is_sunk()]
+        if not surviving:
+            return
+
+        ship_idx = int(self.np_random.integers(0, len(surviving)))
+        ship = surviving[ship_idx]
+
+        orientations_for = {
+            "Submarine": ["V", "H"],
+            "Destroyer": ["V", "H"],
+            "Battleship": ["U", "R", "D", "L"],
+            "Carrier": ["U", "R", "D", "L"],
+        }
+        orientations = orientations_for.get(ship.ship_type, ["V", "H"])
+
+        # Try up to 50 random valid placements
+        for _ in range(50):
+            orient = orientations[int(self.np_random.integers(0, len(orientations)))]
+            try:
+                bbox_rows, bbox_cols = get_ship_bounding_box(ship.ship_type, orient)
+            except (ValueError, KeyError):
+                continue
+
+            max_r = self.board_height - bbox_rows
+            max_c = self.board_width - bbox_cols
+            if max_r < 0 or max_c < 0:
+                continue
+
+            new_row = int(self.np_random.integers(0, max_r + 1))
+            new_col = int(self.np_random.integers(0, max_c + 1))
+
+            new_ship = self._enemy_board.move_ship(ship, new_row, new_col, orient)
+            if new_ship is not None:
+                self.enemy_move_remaining -= 1
+                return
 
     def render(self):
         if self.render_mode != "ansi":
@@ -181,8 +283,10 @@ class BattleshipEnv(gym.Env):
                     cells.append(_SYM_HIT)
                 elif self._misses[r, c]:
                     cells.append(_SYM_MISS)
-                elif self._sonar_zero[r, c]:
-                    cells.append(_SYM_SONAR_ZERO)
+                elif self._sonar_ships[r, c]:
+                    cells.append(_SYM_SONAR_SHIPS)
+                elif self._sonar_empty[r, c]:
+                    cells.append(_SYM_SONAR_EMPTY)
                 else:
                     cells.append(_SYM_UNFIRED)
             rows.append(f"{row_labels[r]} " + " ".join(cells))
@@ -193,7 +297,12 @@ class BattleshipEnv(gym.Env):
         pass
 
     def action_masks(self):
-        return self._unfired.flatten().astype(bool)
+        fire_mask = self._unfired.flatten().astype(bool)
+        if self.sonar_remaining > 0:
+            sonar_mask = np.ones(self._board_cells, dtype=bool)
+        else:
+            sonar_mask = np.zeros(self._board_cells, dtype=bool)
+        return np.concatenate([fire_mask, sonar_mask])
 
     def _get_obs(self):
         obs = np.stack(
@@ -202,7 +311,9 @@ class BattleshipEnv(gym.Env):
                 self._misses,
                 self._unfired,
                 self._sunk_cells,
-                self._sonar_zero,
+                self._sonar_scanned,
+                self._sonar_empty,
+                self._sonar_ships,
             ],
             axis=0,
         ).astype(np.float32)
@@ -211,52 +322,9 @@ class BattleshipEnv(gym.Env):
     def _get_info(self):
         return {
             "total_shots": self.total_shots,
+            "total_sonars": self.total_sonars,
             "ships_remaining": len(self.remaining_sizes),
             "remaining_sizes": list(self.remaining_sizes),
             "sonar_remaining": self.sonar_remaining,
+            "enemy_move_remaining": self.enemy_move_remaining,
         }
-
-    def _try_sonar(self):
-        if not (
-            self.sonar_remaining > 0
-            and self.consecutive_misses >= 8
-            and len(self.remaining_sizes) <= 4
-        ):
-            return
-
-        assert self._enemy_board is not None
-
-        best_center = None
-        best_unfired = 0
-
-        for r in range(self.board_height):
-            for c in range(self.board_width):
-                unfired_count = self._count_diamond_unfired(r, c, radius=3)
-                if unfired_count > 5 and unfired_count > best_unfired:
-                    best_unfired = unfired_count
-                    best_center = (r, c)
-
-        if best_center is None:
-            return
-
-        cr, cc = best_center
-        scan_result = self._enemy_board.sonar_scan(cr, cc)
-        self.sonar_remaining -= 1
-
-        total_ship_cells = sum(scan_result.values())
-        if total_ship_cells == 0:
-            for r in range(self.board_height):
-                for c in range(self.board_width):
-                    if abs(r - cr) + abs(c - cc) <= 3:
-                        self._sonar_zero[r, c] = 1.0
-
-    def _count_diamond_unfired(self, cr, cc, radius):
-        count = 0
-        for r in range(max(0, cr - radius), min(self.board_height, cr + radius + 1)):
-            for c in range(
-                max(0, cc - radius), min(self.board_width, cc + radius + 1)
-            ):
-                if abs(r - cr) + abs(c - cc) <= radius:
-                    if self._unfired[r, c]:
-                        count += 1
-        return count

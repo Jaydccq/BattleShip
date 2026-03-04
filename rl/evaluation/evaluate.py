@@ -7,7 +7,7 @@ import numpy as np
 import gymnasium as gym
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import battleship_env 
+import battleship_env
 
 from sb3_contrib import MaskablePPO
 from sb3_contrib.common.wrappers import ActionMasker
@@ -26,9 +26,15 @@ def evaluate_agent(
     n_games: int = 500,
     seed: int = 0,
     reward_kwargs: Optional[dict] = None,
+    enemy_move_prob: float = 0.02,
+    enemy_move_max: int = 3,
 ) -> dict:
-    
+
     env_kwargs = reward_kwargs or {}
+    env_kwargs.update({
+        "enemy_move_prob": enemy_move_prob,
+        "enemy_move_max": enemy_move_max,
+    })
     env = gym.make("BattleshipV2-v0", **env_kwargs)
     rng = np.random.default_rng(seed)
 
@@ -45,39 +51,37 @@ def evaluate_agent(
         agent = RandomAgent()
     else:
         raise ValueError(f"Unknown agent type: {agent_type}")
-    
+
     shots_list = []
+    sonars_list = []
     wins = 0
 
     for game in range(n_games):
-        # use a different seed for each game to ensure variability
         obs, info = env.reset(seed=seed + game)
-        if agent_type == "heuristic":
+        if agent is not None:
             agent.reset()
 
         done = False
         while not done:
             if agent_type == "ppo":
                 action_mask = env.unwrapped.action_masks()
-                action, _ = model.predict(obs, deterministic=True,action_masks=action_mask)
-            elif agent_type == "heuristic":
-                action = agent.act(obs, rng)
-            else:  # random
+                action, _ = model.predict(obs, deterministic=True, action_masks=action_mask)
+            else:
                 action = agent.act(obs, rng)
 
             obs, reward, terminated, truncated, info = env.step(action)
             if agent_type == "heuristic":
-                agent.update(action,obs, reward, info)
+                agent.update(action, obs, reward, info)
             done = terminated or truncated
-    
+
         shots_list.append(info["total_shots"])
+        sonars_list.append(info.get("total_sonars", 0))
         if info["ships_remaining"] == 0:
             wins += 1
 
-
         if (game + 1) % 100 == 0:
             print(f"  {agent_type}: {game + 1}/{n_games} complete,"
-                  f" wins: {wins}, avg shots: {np.mean(shots_list) if shots_list else 0}" )
+                  f" wins: {wins}, avg shots: {np.mean(shots_list) if shots_list else 0}")
     env.close()
 
     return {
@@ -92,22 +96,25 @@ def evaluate_agent(
         "std_shots": float(np.std(shots_list)),
         "p25_shots": float(np.percentile(shots_list, 25)),
         "p75_shots": float(np.percentile(shots_list, 75)),
+        "avg_sonars": float(np.mean(sonars_list)),
         "shots_list": shots_list,
     }
 
 
 def print_results(results):
     print()
-    print("=" * 75)
-    print(f"{'Agent':<12} {'Games':<8} {'Win Rate':<8} {'Avg':<8} {'Median':<8} {'Min':<6} {'Max':<6} {'p25':<8} {'P75':<8} ")
-    print("=" * 75)
+    print("=" * 85)
+    print(f"{'Agent':<12} {'Games':<8} {'Win Rate':<8} {'Avg':<8} {'Median':<8} "
+          f"{'Min':<6} {'Max':<6} {'p25':<8} {'P75':<8} {'Sonars':<8}")
+    print("=" * 85)
     for r in results:
         print(f"{r['agent']:<12} {r['n_games']:<8} "
               f"{r['win_rate']*100:<7.1f}% "
               f"{r['avg_shots']:<8.1f} {r['median_shots']:<8.1f} "
               f"{r['min_shots']:<6} {r['max_shots']:<6} "
-              f"{r['p25_shots']:<8.1f} {r['p75_shots']:<8.1f}")
-    print("=" * 75)
+              f"{r['p25_shots']:<8.1f} {r['p75_shots']:<8.1f} "
+              f"{r['avg_sonars']:<8.1f}")
+    print("=" * 85)
 
 def plot_comparison(results: list[dict]):
     fig, axes = plt.subplots(1, 2, figsize=(14, 5))
@@ -157,7 +164,6 @@ def _resolve_model_path(args) -> Optional[str]:
                 repo_id=args.hub_repo_id,
                 filename=args.hub_filename,
             )
-            # Save locally for evaluate_agent to load
             local_path = "models/_hub_model"
             os.makedirs("models", exist_ok=True)
             model.save(local_path)
@@ -184,36 +190,40 @@ def main():
                         help="Load PPO model from HuggingFace Hub")
     parser.add_argument("--hub_repo_id", type=str, default="Hanks1234/battleship-ppo")
     parser.add_argument("--hub_filename", type=str, default="final_model.zip")
+    parser.add_argument("--enemy_move_prob", type=float, default=0.02)
+    parser.add_argument("--enemy_move_max", type=int, default=3)
     args = parser.parse_args()
+
+    v2_kwargs = dict(
+        enemy_move_prob=args.enemy_move_prob,
+        enemy_move_max=args.enemy_move_max,
+    )
 
     results = []
 
     print("Evaluate Random agent...")
-    results.append(evaluate_agent("random", n_games=args.n_games, seed=args.seed))
+    results.append(evaluate_agent(
+        "random", n_games=args.n_games, seed=args.seed, **v2_kwargs
+    ))
 
     print("Evaluate Heuristic agent...")
-    results.append(evaluate_agent("heuristic", n_games=args.n_games, seed=args.seed))
+    results.append(evaluate_agent(
+        "heuristic", n_games=args.n_games, seed=args.seed, **v2_kwargs
+    ))
 
     model_path = _resolve_model_path(args)
     if model_path is not None:
         print("Evaluate PPO agent...")
         results.append(evaluate_agent(
             "ppo", model_path=model_path,
-            n_games=args.n_games, seed=args.seed
+            n_games=args.n_games, seed=args.seed, **v2_kwargs
         ))
 
     print_results(results)
     fig = plot_comparison(results)
     fig.savefig("evaluation_results.png", dpi=150, bbox_inches="tight")
-    
+
 
 
 if __name__ == "__main__":
     main()
-
-
-
-
-
-
-

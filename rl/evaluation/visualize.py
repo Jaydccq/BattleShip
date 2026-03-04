@@ -22,8 +22,10 @@ def plot_board_state(obs: np.ndarray, title: str = "Board State") -> plt.Figure:
                 board[r, c] = [1.0, 0.2, 0.2]
             elif obs[1, r, c] > 0.5:      # miss
                 board[r, c] = [0.6, 0.7, 1.0]
-            elif obs[4, r, c] > 0.5:      # sonar empty
-                board[r, c] = [0.8, 1.0, 0.8]
+            elif obs[6, r, c] > 0.5:      # sonar_ships (yellow)
+                board[r, c] = [1.0, 1.0, 0.4]
+            elif obs[5, r, c] > 0.5:      # sonar_empty (green)
+                board[r, c] = [0.6, 1.0, 0.6]
 
     fig, ax = plt.subplots(1, 1, figsize=(5, 10))
     ax.imshow(board, aspect="equal", interpolation="nearest")
@@ -88,14 +90,20 @@ def plot_training_curves(log_dir: str) -> plt.Figure:
     return fig
 
 
-def watch_game(model, seed: int = 99, print_steps: bool = False):
+def watch_game(model, seed: int = 99, print_steps: bool = False,
+               enemy_move_prob: float = 0.02, enemy_move_max: int = 3):
+
+    board_width = 10
 
     def mask_fn(env):
         return env.unwrapped.action_masks()
 
-    env = gym.make("BattleshipV2-v0", render_mode="ansi")
+    env = gym.make("BattleshipV2-v0", render_mode="ansi",
+                   enemy_move_prob=enemy_move_prob, enemy_move_max=enemy_move_max)
     env = ActionMasker(env, mask_fn)
     obs, info = env.reset(seed=seed)
+
+    board_cells = 20 * board_width
 
     done = False
     step = 0
@@ -103,17 +111,24 @@ def watch_game(model, seed: int = 99, print_steps: bool = False):
         action_masks = env.unwrapped.action_masks()
         action, _ = model.predict(obs, deterministic=True, action_masks=action_masks)
 
-        row = int(action) // 10
-        col = int(action) % 10
-
+        action_int = int(action)
         obs, reward, terminated, truncated, info = env.step(action)
         done = terminated or truncated
         step += 1
 
         if print_steps:
-            hit = "HIT!" if obs[0, row, col] > 0.5 else "miss"
-            print(f"  Step {step:3d}: fire ({chr(65 + row)}{col}) -> {hit}")
+            if action_int >= board_cells:
+                cell = action_int - board_cells
+                row = cell // board_width
+                col = cell % board_width
+                print(f"  Step {step:3d}: SONAR ({chr(65 + row)}{col})")
+            else:
+                row = action_int // board_width
+                col = action_int % board_width
+                hit = "HIT!" if obs[0, row, col] > 0.5 else "miss"
+                print(f"  Step {step:3d}: fire ({chr(65 + row)}{col}) -> {hit}")
 
     env.close()
-    print(f"\nGame over! Total shots: {info['total_shots']}")
+    print(f"\nGame over! Total shots: {info['total_shots']}, "
+          f"Sonars used: {info.get('total_sonars', 0)}")
     return obs, info

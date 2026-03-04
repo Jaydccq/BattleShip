@@ -42,20 +42,24 @@ class ResBlock(nn.Module):
 
 
 class BattleshipCNN(BaseFeaturesExtractor):
-    def __init__(self, observation_space, features_dim=128):
+
+    def __init__(self, observation_space, features_dim=256):
         super().__init__(observation_space, features_dim)
-        n_channels = observation_space.shape[0]  # 5
+        n_channels = observation_space.shape[0]  # 7 channels
         self.cnn = nn.Sequential(
-            nn.Conv2d(n_channels, 64, kernel_size=3, padding=1, bias=False),
+            nn.Conv2d(n_channels, 32, kernel_size=3, padding=1, bias=False),
+            nn.BatchNorm2d(32),
+            nn.ReLU(inplace=True),
+            ResBlock(32),
+            nn.Conv2d(32, 64, kernel_size=3, padding=1, bias=False),
             nn.BatchNorm2d(64),
             nn.ReLU(inplace=True),
             ResBlock(64),
-            ResBlock(64),
-            nn.AdaptiveAvgPool2d((1, 1)),
-            nn.Flatten(),
+            nn.AdaptiveAvgPool2d((5, 3)),   # keep 5×3 spatial resolution
+            nn.Flatten(),                    # → 64 * 5 * 3 = 960
         )
         self.linear = nn.Sequential(
-            nn.Linear(64, features_dim),
+            nn.Linear(64 * 5 * 3, features_dim),
             nn.ReLU(inplace=True),
         )
 
@@ -123,9 +127,10 @@ class MaskedEvalCallback(BaseCallback):
 def _mask_fn(env: gym.Env) -> np.ndarray:
     return env.unwrapped.action_masks()
 
-def make_env(seed, reward_kwargs):
+def make_env(seed, reward_kwargs, env_kwargs=None):
+    env_kwargs = env_kwargs or {}
     def _init():
-        env = gym.make("BattleshipV2-v0", **reward_kwargs)
+        env = gym.make("BattleshipV2-v0", **reward_kwargs, **env_kwargs)
         env = ActionMasker(env, _mask_fn)  # SB3-contrib marker
         env.reset(seed=seed)
         return env
@@ -137,8 +142,8 @@ def train(
     lr: float = 2.5e-4,
     n_steps: int = 512,
     batch_size: int = 128,
-    n_epochs: int = 10,
-    gamma: float = 0.99,
+    n_epochs: int = 4,
+    gamma: float = 0.995,
     ent_coef: float = 0.01,
     clip_range: float = 0.2,
     eval_freq: int = 50000,
@@ -161,13 +166,20 @@ def train(
     trackio_log_freq: int = 1000,
     push_to_hub: bool = False,
     hub_repo_id: str = "Hanks1234/battleship-ppo",
+    enemy_move_prob: float = 0.02,
+    enemy_move_max: int = 3,
 ) -> MaskablePPO:
     os.makedirs(model_dir, exist_ok=True)
     os.makedirs(log_dir, exist_ok=True)
 
     reward_kwargs = REWARD_PRESETS.get(reward_preset, REWARD_PRESETS["default"])
+    env_kwargs = {
+        "enemy_move_prob": enemy_move_prob,
+        "enemy_move_max": enemy_move_max,
+    }
     print(f"Reward preset: {reward_preset}")
     print(f"Reward parameters: {reward_kwargs}")
+    print(f"Enemy move: prob={enemy_move_prob}, max={enemy_move_max}")
 
     if lr_schedule == "linear":
         learning_rate = linear_schedule(lr)
@@ -179,7 +191,7 @@ def train(
     VecEnvCls = SubprocVecEnv if use_subproc else DummyVecEnv
     print(f"Creating {n_envs} environments ({'SubprocVecEnv' if use_subproc else 'DummyVecEnv'})...")
     train_env_fns = [
-        make_env(seed=seed + i, reward_kwargs=reward_kwargs)
+        make_env(seed=seed + i, reward_kwargs=reward_kwargs, env_kwargs=env_kwargs)
         for i in range(n_envs)
     ]
     vec_env = VecEnvCls(train_env_fns)
@@ -194,14 +206,14 @@ def train(
         print("Reward normalization: ON (clip=10.0)")
 
     def _make_eval_env():
-        e = gym.make("BattleshipV2-v0", **reward_kwargs)
+        e = gym.make("BattleshipV2-v0", **reward_kwargs, **env_kwargs)
         e = ActionMasker(e, _mask_fn)
         return e
 
     policy_kwargs = {}
     if policy == "CnnPolicy":
         policy_kwargs["features_extractor_class"] = BattleshipCNN
-        policy_kwargs["features_extractor_kwargs"] = {"features_dim": 128}
+        policy_kwargs["features_extractor_kwargs"] = {"features_dim": 256}
         policy_kwargs["normalize_images"] = False
 
     print(f"Creating MaskablePPO with policy: {policy}")
@@ -325,15 +337,15 @@ def parse_args():
     p.add_argument("--lr", type=float, default=2.5e-4)
     p.add_argument("--n_steps", type=int, default=512)
     p.add_argument("--batch_size", type=int, default=128)
-    p.add_argument("--n_epochs", type=int, default=10)
-    p.add_argument("--gamma", type=float, default=0.99)
+    p.add_argument("--n_epochs", type=int, default=4)
+    p.add_argument("--gamma", type=float, default=0.995)
     p.add_argument("--ent_coef", type=float, default=0.01)
     p.add_argument("--clip_range", type=float, default=0.2)
     p.add_argument("--eval_freq", type=int, default=50000)
     p.add_argument("--n_eval_episodes", type=int, default=50)
     p.add_argument("--save_freq", type=int, default=100000)
     p.add_argument("--reward_preset", type=str, default="default",
-                    choices=["default", "dense", "sparse", "curriculum"])
+                    choices=["default", "dense", "sparse", "curriculum", "v2"])
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--model_dir", type=str, default="models")
     p.add_argument("--log_dir", type=str, default="logs")
@@ -356,6 +368,10 @@ def parse_args():
     p.add_argument("--trackio_log_freq", type=int, default=1000)
     p.add_argument("--push_to_hub", action="store_true", default=False)
     p.add_argument("--hub_repo_id", type=str, default="Hanks1234/battleship-ppo")
+    p.add_argument("--enemy_move_prob", type=float, default=0.02,
+                    help="Per-step probability of enemy move")
+    p.add_argument("--enemy_move_max", type=int, default=3,
+                    help="Max enemy moves per game")
     return p.parse_args()
 
 

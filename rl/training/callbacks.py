@@ -3,7 +3,6 @@ from stable_baselines3.common.callbacks import BaseCallback
 
 
 class EntropyCoefficientCallback(BaseCallback):
-    """Linearly anneals ent_coef from initial value to ent_coef_final over training."""
 
     def __init__(self, ent_coef_initial: float = 0.01,
                  ent_coef_final: float = 0.001, verbose: int = 0):
@@ -25,11 +24,12 @@ class EntropyCoefficientCallback(BaseCallback):
 
 
 class BattleshipMetricsCallback(BaseCallback):
-    def __init__(self,eval_freq=1000, n_eval_games =100, verbose=0):
+    def __init__(self, eval_freq=1000, n_eval_games=100, verbose=0):
         super(BattleshipMetricsCallback, self).__init__(verbose)
         self.eval_freq = eval_freq
         self.n_eval_games = n_eval_games
         self.episode_shots = []
+        self.episode_sonars = []
 
     def _on_step(self) -> bool:
         done_values = self.locals.get("dones", self.locals.get("done", []))
@@ -45,22 +45,35 @@ class BattleshipMetricsCallback(BaseCallback):
                 else done_array.flatten().tolist()
             )
 
-        for idx,done in enumerate(done_iterable):
+        for idx, done in enumerate(done_iterable):
             if done:
-                infos = self.locals.get("infos",[])
-                if idx< len(infos) and "total_shots" in infos[idx]:
+                infos = self.locals.get("infos", [])
+                if idx < len(infos) and "total_shots" in infos[idx]:
                     self.episode_shots.append(infos[idx]["total_shots"])
+                if idx < len(infos) and "total_sonars" in infos[idx]:
+                    self.episode_sonars.append(infos[idx]["total_sonars"])
 
-        if self.num_timesteps % self.eval_freq == 0 and self.episode_shots != []:
-            recent = self.episode_shots[-self.n_eval_games:]
-            mean_shots = np.mean(recent)
+        if self.num_timesteps % self.eval_freq == 0 and self.episode_shots:
+            recent_shots = self.episode_shots[-self.n_eval_games:]
+            mean_shots = np.mean(recent_shots)
             self.logger.record("battleship/avg_shots_to_win", mean_shots)
-            self.logger.record("battleship/episodes_completed",len(self.episode_shots))
+            self.logger.record("battleship/episodes_completed", len(self.episode_shots))
+
+            if self.episode_sonars:
+                recent_sonars = self.episode_sonars[-self.n_eval_games:]
+                mean_sonars = np.mean(recent_sonars)
+                self.logger.record("battleship/avg_sonars_used", mean_sonars)
+
             if self.verbose:
+                sonar_str = ""
+                if self.episode_sonars:
+                    recent_sonars = self.episode_sonars[-self.n_eval_games:]
+                    sonar_str = f", avg sonars = {np.mean(recent_sonars):.1f}"
                 print(
                     f"  [Step {self.num_timesteps}] "
-                    f"avg shots = {mean_shots:.1f} "
-                    f"(over {len(recent)} recent games)"
+                    f"avg shots = {mean_shots:.1f}"
+                    f"{sonar_str} "
+                    f"(over {len(recent_shots)} recent games)"
                 )
 
         return True
