@@ -50,8 +50,10 @@ class BattleshipEnv(gym.Env):
         reward_repeat=-1.0,
         reward_step=-0.01,
         reward_sonar=0.0,
+        reward_adjacency=0.0,
         enemy_move_prob=0.02,
         enemy_move_max=3,
+        fire_only=False,
     ):
         super().__init__()
 
@@ -73,9 +75,11 @@ class BattleshipEnv(gym.Env):
         self.reward_repeat = reward_repeat
         self.reward_step = reward_step
         self.reward_sonar = reward_sonar
+        self.reward_adjacency = reward_adjacency
 
         self.enemy_move_prob = enemy_move_prob
         self.enemy_move_max = enemy_move_max
+        self.fire_only = fire_only
 
         self.observation_space = spaces.Box(
             low=0.0,
@@ -84,7 +88,10 @@ class BattleshipEnv(gym.Env):
             dtype=np.float32,
         )
 
-        self.action_space = spaces.Discrete(self._board_cells * 2)
+        if fire_only:
+            self.action_space = spaces.Discrete(self._board_cells)
+        else:
+            self.action_space = spaces.Discrete(self._board_cells * 2)
 
         self._enemy_board = None
         self._hits = np.zeros((board_height, board_width), dtype=np.float32)
@@ -138,12 +145,12 @@ class BattleshipEnv(gym.Env):
         action = int(action)
         self._step_count += 1
 
-        if action >= self._board_cells:
-            # Sonar action
+        is_sonar = (not self.fire_only) and (action >= self._board_cells)
+
+        if is_sonar:
             cell_index = action - self._board_cells
             reward, terminated = self._execute_sonar(cell_index)
         else:
-            # Fire action
             reward, terminated = self._execute_fire(action)
 
         # Enemy move after action resolves
@@ -154,6 +161,15 @@ class BattleshipEnv(gym.Env):
         info = self._get_info()
         truncated = (not terminated) and (self._step_count >= self._max_steps)
         return obs, reward, terminated, truncated, info
+
+    def _has_adjacent_unsunk_hit(self, row, col):
+        """Check if (row, col) is adjacent to a hit cell that is not sunk."""
+        for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            r, c = row + dr, col + dc
+            if 0 <= r < self.board_height and 0 <= c < self.board_width:
+                if self._hits[r, c] > 0.5 and self._sunk_cells[r, c] < 0.5:
+                    return True
+        return False
 
     def _execute_fire(self, action):
         row = action // self.board_width
@@ -192,6 +208,11 @@ class BattleshipEnv(gym.Env):
             self._misses[row, col] = 1.0
             self.consecutive_misses += 1
 
+            # Adjacency bonus: reward firing next to an unsunk hit even on miss
+            # (encourages "target mode" — searching around known hits)
+            if self.reward_adjacency != 0.0 and self._has_adjacent_unsunk_hit(row, col):
+                reward += self.reward_adjacency
+
         if not terminated and self._unfired.sum() == 0:
             terminated = True
 
@@ -213,9 +234,6 @@ class BattleshipEnv(gym.Env):
                 self._sonar_ships[r, c] = 1.0
                 self._sonar_empty[r, c] = 0.0   # override stale empty mark
             else:
-                # Only mark empty if not already known to have a ship from
-                # a previous sonar (ship may have moved away since then,
-                # but we keep the latest scan result).
                 self._sonar_empty[r, c] = 1.0
                 self._sonar_ships[r, c] = 0.0   # override stale ship mark
 
@@ -298,6 +316,8 @@ class BattleshipEnv(gym.Env):
 
     def action_masks(self):
         fire_mask = self._unfired.flatten().astype(bool)
+        if self.fire_only:
+            return fire_mask
         if self.sonar_remaining > 0:
             sonar_mask = np.ones(self._board_cells, dtype=bool)
         else:

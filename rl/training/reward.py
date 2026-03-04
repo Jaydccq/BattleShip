@@ -7,6 +7,7 @@ REWARD_PRESETS = {
         "reward_repeat": -1.0,
         "reward_step": -0.01,
         "reward_sonar": 0.0,
+        "reward_adjacency": 0.0,
     },
     "dense": {
         "reward_hit": 2.0,
@@ -16,6 +17,7 @@ REWARD_PRESETS = {
         "reward_repeat": -2.0,
         "reward_step": -0.02,
         "reward_sonar": 0.0,
+        "reward_adjacency": 0.0,
     },
     "sparse": {
         "reward_hit": 0.0,
@@ -25,6 +27,7 @@ REWARD_PRESETS = {
         "reward_repeat": -1.0,
         "reward_step": 0.0,
         "reward_sonar": 0.0,
+        "reward_adjacency": 0.0,
     },
     "curriculum": {
         "reward_hit": 0.5,
@@ -34,6 +37,7 @@ REWARD_PRESETS = {
         "reward_repeat": -1.0,
         "reward_step": -0.005,
         "reward_sonar": 0.0,
+        "reward_adjacency": 0.0,
     },
     "v2": {
         "reward_hit": 1.0,
@@ -42,6 +46,17 @@ REWARD_PRESETS = {
         "reward_miss": -0.1,
         "reward_repeat": -1.0,
         "reward_step": 0.0,
-        "reward_sonar": -0.05,  # slight cost to discourage spamming sonar
+        "reward_sonar": -0.05,
+        "reward_adjacency": 0.0,
+    },
+    "converge": {
+        "reward_hit": 5.0,      
+        "reward_sink": 15.0,     
+        "reward_win": 100.0,     
+        "reward_miss": -0.1,     
+        "reward_repeat": -5.0,   
+        "reward_step": -0.05,    
+        "reward_sonar": 0.0,
+        "reward_adjacency": 0.3,
     },
 }

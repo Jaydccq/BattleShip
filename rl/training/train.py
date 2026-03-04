@@ -137,19 +137,19 @@ def make_env(seed, reward_kwargs, env_kwargs=None):
     return _init
 
 def train(
-    total_timesteps: int = 1_000_000,
+    total_timesteps: int = 5_000_000,
     n_envs: int = 16,
-    lr: float = 2.5e-4,
-    n_steps: int = 512,
-    batch_size: int = 128,
+    lr: float = 3e-4,
+    n_steps: int = 2048,
+    batch_size: int = 512,
     n_epochs: int = 4,
-    gamma: float = 0.995,
-    ent_coef: float = 0.01,
+    gamma: float = 0.99,
+    ent_coef: float = 0.05,
     clip_range: float = 0.2,
     eval_freq: int = 50000,
     n_eval_episodes: int = 50,
     save_freq: int = 100000,
-    reward_preset: str = "default",
+    reward_preset: str = "converge",
     seed: int = 42,
     model_dir: str = "models",
     log_dir: str = "logs",
@@ -159,15 +159,16 @@ def train(
 
     lr_schedule: str = "linear",
     use_reward_norm: bool = False,
-    ent_coef_final: float = 0.001,
+    ent_coef_final: float = 0.005,
     use_trackio: bool = False,
     trackio_project: str = "battleship-rl",
     trackio_space_id: str = "",
     trackio_log_freq: int = 1000,
     push_to_hub: bool = False,
     hub_repo_id: str = "Hanks1234/battleship-ppo",
-    enemy_move_prob: float = 0.02,
-    enemy_move_max: int = 3,
+    enemy_move_prob: float = 0.0,
+    enemy_move_max: int = 0,
+    fire_only: bool = True,
 ) -> MaskablePPO:
     os.makedirs(model_dir, exist_ok=True)
     os.makedirs(log_dir, exist_ok=True)
@@ -176,10 +177,12 @@ def train(
     env_kwargs = {
         "enemy_move_prob": enemy_move_prob,
         "enemy_move_max": enemy_move_max,
+        "fire_only": fire_only,
     }
     print(f"Reward preset: {reward_preset}")
     print(f"Reward parameters: {reward_kwargs}")
     print(f"Enemy move: prob={enemy_move_prob}, max={enemy_move_max}")
+    print(f"Fire only: {fire_only}")
 
     if lr_schedule == "linear":
         learning_rate = linear_schedule(lr)
@@ -332,20 +335,20 @@ def train(
 
 def parse_args():
     p = argparse.ArgumentParser(description="Train PPO on Battleship V2")
-    p.add_argument("--total_timesteps", type=int, default=1_000_000)
+    p.add_argument("--total_timesteps", type=int, default=5_000_000)
     p.add_argument("--n_envs", type=int, default=16)
-    p.add_argument("--lr", type=float, default=2.5e-4)
-    p.add_argument("--n_steps", type=int, default=512)
-    p.add_argument("--batch_size", type=int, default=128)
+    p.add_argument("--lr", type=float, default=3e-4)
+    p.add_argument("--n_steps", type=int, default=2048)
+    p.add_argument("--batch_size", type=int, default=512)
     p.add_argument("--n_epochs", type=int, default=4)
-    p.add_argument("--gamma", type=float, default=0.995)
-    p.add_argument("--ent_coef", type=float, default=0.01)
+    p.add_argument("--gamma", type=float, default=0.99)
+    p.add_argument("--ent_coef", type=float, default=0.05)
     p.add_argument("--clip_range", type=float, default=0.2)
     p.add_argument("--eval_freq", type=int, default=50000)
     p.add_argument("--n_eval_episodes", type=int, default=50)
     p.add_argument("--save_freq", type=int, default=100000)
-    p.add_argument("--reward_preset", type=str, default="default",
-                    choices=["default", "dense", "sparse", "curriculum", "v2"])
+    p.add_argument("--reward_preset", type=str, default="converge",
+                    choices=["default", "dense", "sparse", "curriculum", "v2", "converge"])
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--model_dir", type=str, default="models")
     p.add_argument("--log_dir", type=str, default="logs")
@@ -354,13 +357,13 @@ def parse_args():
     p.add_argument("--progress_bar", action="store_true", default=False)
     p.add_argument("--use_subproc", action="store_true", default=False,
                     help="Use SubprocVecEnv instead of DummyVecEnv")
-    
+
     p.add_argument("--lr_schedule", type=str, default="linear",
                     choices=["constant", "linear"],
                     help="Learning rate schedule")
     p.add_argument("--use_reward_norm", action="store_true", default=False,
                     help="Wrap env with VecNormalize (reward only)")
-    p.add_argument("--ent_coef_final", type=float, default=0.001,
+    p.add_argument("--ent_coef_final", type=float, default=0.005,
                     help="Final entropy coefficient for annealing")
     p.add_argument("--use_trackio", action="store_true", default=False)
     p.add_argument("--trackio_project", type=str, default="battleship-rl")
@@ -368,10 +371,14 @@ def parse_args():
     p.add_argument("--trackio_log_freq", type=int, default=1000)
     p.add_argument("--push_to_hub", action="store_true", default=False)
     p.add_argument("--hub_repo_id", type=str, default="Hanks1234/battleship-ppo")
-    p.add_argument("--enemy_move_prob", type=float, default=0.02,
-                    help="Per-step probability of enemy move")
-    p.add_argument("--enemy_move_max", type=int, default=3,
-                    help="Max enemy moves per game")
+    p.add_argument("--enemy_move_prob", type=float, default=0.0,
+                    help="Per-step probability of enemy move (0 to disable)")
+    p.add_argument("--enemy_move_max", type=int, default=0,
+                    help="Max enemy moves per game (0 to disable)")
+    p.add_argument("--fire_only", action="store_true", default=True,
+                    help="Fire-only mode (no sonar actions)")
+    p.add_argument("--no_fire_only", action="store_false", dest="fire_only",
+                    help="Enable sonar actions")
     return p.parse_args()
 
 
