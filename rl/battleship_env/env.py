@@ -4,6 +4,7 @@ import numpy as np
 import gymnasium as gym
 from gymnasium import spaces
 
+from battleship_env.belief import compute_occupancy_map
 from battleship_env.board import Board
 from battleship_env.ship_shapes import (
     INITIAL_REMAINING_SIZES,
@@ -16,7 +17,7 @@ from battleship_env.ship_shapes import (
 _BOARD_HEIGHT = 20
 _BOARD_WIDTH = 10
 
-_NUM_CHANNELS = 7
+_NUM_CHANNELS = 12
 
 # Channel indices
 _CH_HITS = 0
@@ -26,6 +27,11 @@ _CH_SUNK = 3
 _CH_SONAR_SCANNED = 4   # all cells within any sonar diamond ever scanned
 _CH_SONAR_EMPTY = 5     # cells in sonar diamonds where total ship count = 0
 _CH_SONAR_SHIPS = 6     # cells in sonar diamonds where total ship count > 0
+_CH_REMAIN_SUB = 7
+_CH_REMAIN_DEST = 8
+_CH_REMAIN_BATTLE = 9
+_CH_REMAIN_CARRIER = 10
+_CH_OCCUPANCY = 11
 
 _SYM_UNFIRED = "."
 _SYM_HIT = "*"
@@ -110,6 +116,8 @@ class BattleshipEnv(gym.Env):
         self.total_shots = 0
         self.total_sonars = 0
         self._step_count = 0
+        self._occupancy_dirty = True
+        self._occupancy_cache = np.zeros((board_height, board_width), dtype=np.float32)
         self._max_steps = board_height * board_width + 40
 
     def reset(self, *, seed=None, options=None):
@@ -136,6 +144,8 @@ class BattleshipEnv(gym.Env):
         self.total_shots = 0
         self.total_sonars = 0
         self._step_count = 0
+        self._occupancy_dirty = True
+        self._occupancy_cache = np.zeros((self.board_height, self.board_width), dtype=np.float32)
 
         return self._get_obs(), self._get_info()
 
@@ -216,6 +226,7 @@ class BattleshipEnv(gym.Env):
         if not terminated and self._unfired.sum() == 0:
             terminated = True
 
+        self._occupancy_dirty = True
         return reward, terminated
 
     def _execute_sonar(self, cell_index):
@@ -324,7 +335,26 @@ class BattleshipEnv(gym.Env):
             sonar_mask = np.zeros(self._board_cells, dtype=bool)
         return np.concatenate([fire_mask, sonar_mask])
 
+    def _get_occupancy(self):
+        if self._occupancy_dirty:
+            self._occupancy_cache = compute_occupancy_map(
+                self.board_height,
+                self.board_width,
+                self.remaining_sizes,
+                self._misses,
+                self._sunk_cells,
+                self._unfired,
+            )
+            self._occupancy_dirty = False
+        return self._occupancy_cache
+
     def _get_obs(self):
+        sub_frac = sum(1 for s in self.remaining_sizes if s == 2) / 2.0
+        dest_frac = sum(1 for s in self.remaining_sizes if s == 3) / 3.0
+        battle_frac = sum(1 for s in self.remaining_sizes if s == 4) / 3.0
+        carrier_frac = sum(1 for s in self.remaining_sizes if s == 7) / 2.0
+
+        h, w = self.board_height, self.board_width
         obs = np.stack(
             [
                 self._hits,
@@ -334,6 +364,11 @@ class BattleshipEnv(gym.Env):
                 self._sonar_scanned,
                 self._sonar_empty,
                 self._sonar_ships,
+                np.full((h, w), sub_frac, dtype=np.float32),
+                np.full((h, w), dest_frac, dtype=np.float32),
+                np.full((h, w), battle_frac, dtype=np.float32),
+                np.full((h, w), carrier_frac, dtype=np.float32),
+                self._get_occupancy(),
             ],
             axis=0,
         ).astype(np.float32)

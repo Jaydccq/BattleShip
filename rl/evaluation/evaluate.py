@@ -26,14 +26,16 @@ def evaluate_agent(
     n_games: int = 500,
     seed: int = 0,
     reward_kwargs: Optional[dict] = None,
-    enemy_move_prob: float = 0.02,
-    enemy_move_max: int = 3,
+    enemy_move_prob: float = 0.0,
+    enemy_move_max: int = 0,
+    fire_only: bool = True,
 ) -> dict:
 
     env_kwargs = reward_kwargs or {}
     env_kwargs.update({
         "enemy_move_prob": enemy_move_prob,
         "enemy_move_max": enemy_move_max,
+        "fire_only": fire_only,
     })
     env = gym.make("BattleshipV2-v0", **env_kwargs)
     rng = np.random.default_rng(seed)
@@ -68,6 +70,8 @@ def evaluate_agent(
                 action, _ = model.predict(obs, deterministic=True, action_masks=action_mask)
             else:
                 action = agent.act(obs, rng)
+                if fire_only and action >= 200:
+                    action = action % 200
 
             obs, reward, terminated, truncated, info = env.step(action)
             if agent_type == "heuristic":
@@ -190,13 +194,16 @@ def main():
                         help="Load PPO model from HuggingFace Hub")
     parser.add_argument("--hub_repo_id", type=str, default="Hanks1234/battleship-ppo")
     parser.add_argument("--hub_filename", type=str, default="final_model.zip")
-    parser.add_argument("--enemy_move_prob", type=float, default=0.02)
-    parser.add_argument("--enemy_move_max", type=int, default=3)
+    parser.add_argument("--enemy_move_prob", type=float, default=0.0)
+    parser.add_argument("--enemy_move_max", type=int, default=0)
+    parser.add_argument("--fire_only", action="store_true", default=True)
+    parser.add_argument("--no_fire_only", action="store_false", dest="fire_only")
     args = parser.parse_args()
 
     v2_kwargs = dict(
         enemy_move_prob=args.enemy_move_prob,
         enemy_move_max=args.enemy_move_max,
+        fire_only=args.fire_only,
     )
 
     results = []

@@ -140,14 +140,14 @@ def make_env(seed, reward_kwargs, env_kwargs=None):
 def train(
     total_timesteps: int = 5_000_000,
     n_envs: int = 8,
-    lr: float = 5e-4,
+    lr: float = 2.5e-4,
     n_steps: int = 512,
     batch_size: int = 256,
-    n_epochs: int = 4,
+    n_epochs: int = 3,
     gamma: float = 0.995,
     gae_lambda: float = 0.95,
     ent_coef: float = 0.01,
-    clip_range: float = 0.2,
+    clip_range: float = 0.15,
     max_grad_norm: float = 0.5,
     vf_coef: float = 0.5,
     eval_freq: int = 50000,
@@ -345,14 +345,14 @@ def parse_args():
     p = argparse.ArgumentParser(description="Train PPO on Battleship V2")
     p.add_argument("--total_timesteps", type=int, default=5_000_000)
     p.add_argument("--n_envs", type=int, default=8)
-    p.add_argument("--lr", type=float, default=5e-4)
+    p.add_argument("--lr", type=float, default=2.5e-4)
     p.add_argument("--n_steps", type=int, default=512)
     p.add_argument("--batch_size", type=int, default=256)
-    p.add_argument("--n_epochs", type=int, default=4)
+    p.add_argument("--n_epochs", type=int, default=3)
     p.add_argument("--gamma", type=float, default=0.995)
     p.add_argument("--gae_lambda", type=float, default=0.95)
     p.add_argument("--ent_coef", type=float, default=0.01)
-    p.add_argument("--clip_range", type=float, default=0.2)
+    p.add_argument("--clip_range", type=float, default=0.15)
     p.add_argument("--max_grad_norm", type=float, default=0.5)
     p.add_argument("--vf_coef", type=float, default=0.5)
     p.add_argument("--eval_freq", type=int, default=50000)
