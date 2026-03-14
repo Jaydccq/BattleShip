@@ -42,29 +42,29 @@ class ResBlock(nn.Module):
 
 
 class BattleshipCNN(BaseFeaturesExtractor):
-
     def __init__(self, observation_space, features_dim=256):
         super().__init__(observation_space, features_dim)
         n_channels = observation_space.shape[0]  # 7 channels
-        self.cnn = nn.Sequential(
-            nn.Conv2d(n_channels, 32, kernel_size=3, padding=1, bias=False),
-            nn.BatchNorm2d(32),
+        h, w = observation_space.shape[1], observation_space.shape[2]  # 20, 10
+
+        self.conv = nn.Sequential(
+            nn.Conv2d(n_channels, 32, kernel_size=3, padding=1),
             nn.ReLU(inplace=True),
             ResBlock(32),
-            nn.Conv2d(32, 64, kernel_size=3, padding=1, bias=False),
-            nn.BatchNorm2d(64),
+            ResBlock(32),
+            nn.Conv2d(32, 8, kernel_size=1),
             nn.ReLU(inplace=True),
-            ResBlock(64),
-            nn.AdaptiveAvgPool2d((5, 3)),   # keep 5×3 spatial resolution
-            nn.Flatten(),                    # → 64 * 5 * 3 = 960
+            nn.Flatten(),  # → 8 * 20 * 10 = 1600
         )
-        self.linear = nn.Sequential(
-            nn.Linear(64 * 5 * 3, features_dim),
+        flat_dim = 8 * h * w  # 1600
+
+        self.fc = nn.Sequential(
+            nn.Linear(flat_dim, features_dim),
             nn.ReLU(inplace=True),
         )
 
     def forward(self, observations):
-        return self.linear(self.cnn(observations))
+        return self.fc(self.conv(observations))
 
 
 class MaskedEvalCallback(BaseCallback):
@@ -104,8 +104,8 @@ class MaskedEvalCallback(BaseCallback):
 
         env.close()
 
-        mean_reward = np.mean(episode_rewards)
-        mean_shots = np.mean(episode_shots)
+        mean_reward = float(np.mean(episode_rewards))
+        mean_shots = float(np.mean(episode_shots))
 
         self.logger.record("eval/mean_reward", mean_reward)
         self.logger.record("eval/mean_shots", mean_shots)
@@ -139,14 +139,17 @@ def make_env(seed, reward_kwargs, env_kwargs=None):
 
 def train(
     total_timesteps: int = 5_000_000,
-    n_envs: int = 16,
-    lr: float = 3e-4,
-    n_steps: int = 2048,
-    batch_size: int = 512,
+    n_envs: int = 8,
+    lr: float = 5e-4,
+    n_steps: int = 512,
+    batch_size: int = 256,
     n_epochs: int = 4,
-    gamma: float = 0.99,
-    ent_coef: float = 0.05,
+    gamma: float = 0.995,
+    gae_lambda: float = 0.95,
+    ent_coef: float = 0.01,
     clip_range: float = 0.2,
+    max_grad_norm: float = 0.5,
+    vf_coef: float = 0.5,
     eval_freq: int = 50000,
     n_eval_episodes: int = 50,
     save_freq: int = 100000,
@@ -158,9 +161,9 @@ def train(
     progress_bar: bool = False,
     use_subproc: bool = False,
 
-    lr_schedule: str = "linear",
-    use_reward_norm: bool = False,
-    ent_coef_final: float = 0.005,
+    lr_schedule: str = "constant",
+    use_reward_norm: bool = True,
+    ent_coef_final: float = 0.001,
     use_trackio: bool = False,
     trackio_project: str = "battleship-rl",
     trackio_space_id: str = "",
@@ -219,6 +222,8 @@ def train(
         policy_kwargs["features_extractor_class"] = BattleshipCNN
         policy_kwargs["features_extractor_kwargs"] = {"features_dim": 256}
         policy_kwargs["normalize_images"] = False
+        # Separate actor/critic MLPs after shared CNN features
+        policy_kwargs["net_arch"] = dict(pi=[128, 64], vf=[128, 64])
 
     print(f"Creating MaskablePPO with policy: {policy}")
     model = MaskablePPO(
@@ -229,8 +234,11 @@ def train(
         batch_size=batch_size,
         n_epochs=n_epochs,
         gamma=gamma,
+        gae_lambda=gae_lambda,
         ent_coef=ent_coef,
         clip_range=clip_range,
+        max_grad_norm=max_grad_norm,
+        vf_coef=vf_coef,
         verbose=1,
         tensorboard_log=log_dir,
         device="auto",
@@ -260,7 +268,6 @@ def train(
         ),
     ]
 
-    # --- Trackio ---
     if use_trackio:
         try:
             from training.trackio_callback import TrackioCallback
@@ -296,7 +303,7 @@ def train(
         progress_bar=progress_bar,
     )
 
-    # Save model normalization stats 
+    # Save model
     final_model_path = os.path.join(model_dir, "final_model")
     model.save(final_model_path)
     print(f"Training completed. Final model saved to: {final_model_path}")
@@ -337,14 +344,17 @@ def train(
 def parse_args():
     p = argparse.ArgumentParser(description="Train PPO on Battleship V2")
     p.add_argument("--total_timesteps", type=int, default=5_000_000)
-    p.add_argument("--n_envs", type=int, default=16)
-    p.add_argument("--lr", type=float, default=3e-4)
-    p.add_argument("--n_steps", type=int, default=2048)
-    p.add_argument("--batch_size", type=int, default=512)
+    p.add_argument("--n_envs", type=int, default=8)
+    p.add_argument("--lr", type=float, default=5e-4)
+    p.add_argument("--n_steps", type=int, default=512)
+    p.add_argument("--batch_size", type=int, default=256)
     p.add_argument("--n_epochs", type=int, default=4)
-    p.add_argument("--gamma", type=float, default=0.99)
-    p.add_argument("--ent_coef", type=float, default=0.05)
+    p.add_argument("--gamma", type=float, default=0.995)
+    p.add_argument("--gae_lambda", type=float, default=0.95)
+    p.add_argument("--ent_coef", type=float, default=0.01)
     p.add_argument("--clip_range", type=float, default=0.2)
+    p.add_argument("--max_grad_norm", type=float, default=0.5)
+    p.add_argument("--vf_coef", type=float, default=0.5)
     p.add_argument("--eval_freq", type=int, default=50000)
     p.add_argument("--n_eval_episodes", type=int, default=50)
     p.add_argument("--save_freq", type=int, default=100000)
@@ -359,12 +369,14 @@ def parse_args():
     p.add_argument("--use_subproc", action="store_true", default=False,
                     help="Use SubprocVecEnv instead of DummyVecEnv")
 
-    p.add_argument("--lr_schedule", type=str, default="linear",
+    p.add_argument("--lr_schedule", type=str, default="constant",
                     choices=["constant", "linear"],
                     help="Learning rate schedule")
-    p.add_argument("--use_reward_norm", action="store_true", default=False,
+    p.add_argument("--use_reward_norm", action="store_true", default=True,
                     help="Wrap env with VecNormalize (reward only)")
-    p.add_argument("--ent_coef_final", type=float, default=0.005,
+    p.add_argument("--no_reward_norm", action="store_false", dest="use_reward_norm",
+                    help="Disable VecNormalize reward normalization")
+    p.add_argument("--ent_coef_final", type=float, default=0.001,
                     help="Final entropy coefficient for annealing")
     p.add_argument("--use_trackio", action="store_true", default=False)
     p.add_argument("--trackio_project", type=str, default="battleship-rl")
@@ -386,8 +398,3 @@ def parse_args():
 if __name__ == "__main__":
     args = parse_args()
     train(**vars(args))
-
-
-
-
-

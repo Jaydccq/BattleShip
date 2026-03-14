@@ -14,9 +14,11 @@ class EntropyCoefficientCallback(BaseCallback):
         total = self.model._total_timesteps
         progress = self.num_timesteps / total if total > 0 else 1.0
         progress = min(progress, 1.0)
-        new_ent_coef = self.ent_coef_initial + (
-            self.ent_coef_final - self.ent_coef_initial
-        ) * progress
+        import math
+        cosine_factor = 0.5 * (1 + math.cos(math.pi * progress))
+        new_ent_coef = self.ent_coef_final + (
+            self.ent_coef_initial - self.ent_coef_final
+        ) * cosine_factor
         self.model.ent_coef = new_ent_coef
         if self.num_timesteps % 10000 == 0:
             self.logger.record("train/ent_coef", new_ent_coef)
