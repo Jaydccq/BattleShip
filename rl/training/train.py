@@ -228,24 +228,26 @@ def train(
 
     if load_model:
         print(f"Loading pretrained model from: {load_model}")
+        custom_objects = {
+            "learning_rate": learning_rate,
+            "n_steps": n_steps,
+            "batch_size": batch_size,
+            "n_epochs": n_epochs,
+            "gamma": gamma,
+            "gae_lambda": gae_lambda,
+            "ent_coef": ent_coef,
+            "clip_range": clip_range,
+            "max_grad_norm": max_grad_norm,
+            "vf_coef": vf_coef,
+        }
         model = MaskablePPO.load(
             load_model,
             env=vec_env,
-            learning_rate=learning_rate,
-            n_steps=n_steps,
-            batch_size=batch_size,
-            n_epochs=n_epochs,
-            gamma=gamma,
-            gae_lambda=gae_lambda,
-            ent_coef=ent_coef,
-            clip_range=clip_range,
-            max_grad_norm=max_grad_norm,
-            vf_coef=vf_coef,
             verbose=1,
             tensorboard_log=log_dir,
             device="auto",
             seed=seed,
-            policy_kwargs=policy_kwargs,
+            custom_objects=custom_objects,
         )
         print("Pretrained model loaded successfully.")
     else:
