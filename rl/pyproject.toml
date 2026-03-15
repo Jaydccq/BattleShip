@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "battleship_env"
+version = "0.1.0"
+description = "Battleship reinforcement learning environment"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26",
+    "gymnasium>=1.0",
+    "stable-baselines3>=2.7.1",
+    "sb3-contrib>=2.7.1",
+]
+
+[project.optional-dependencies]
+test = [
+    "pytest>=8.0,<9.0",
+]
+train = [
+    "torch",
+    "tensorboard>=2.17",
+    "matplotlib>=3.8",
+    "tqdm>=4.66",
+    "huggingface-sb3>=3.0",
+    "huggingface-hub>=0.20",
+    "trackio>=0.1",
+    "rich",
+]
+
+[tool.setuptools.packages.find]
+include = ["battleship_env*", "agents*", "training*", "evaluation*"]
+
+[tool.pytest.ini_options]
+testpaths = ["battleship_env", "agents"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
