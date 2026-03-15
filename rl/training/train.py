@@ -252,6 +252,13 @@ def train(
         new_state = model.policy.state_dict()
         pretrained_state = pretrained.policy.state_dict()
         transferred, skipped, partial = 0, 0, 0
+
+        # Channel mapping: old 12-ch obs -> new 11-ch obs
+        # Old: 0-4 same, 5=sonar_empty, 6=sonar_ships, 7-11=sub/dest/battle/carrier/occ
+        # New: 0-4 same, 5=sonar_density(new), 6-10=sub/dest/battle/carrier/occ
+        # Map: old[0:5] -> new[0:5], skip old[5:7], old[7:12] -> new[6:11]
+        _OLD_TO_NEW_CH = list(range(5)) + list(range(7, 12))  # [0,1,2,3,4,7,8,9,10,11]
+
         for key, param in pretrained_state.items():
             if key not in new_state:
                 skipped += 1
@@ -262,12 +269,25 @@ def train(
                 new_state[key] = param
                 transferred += 1
             elif (
+                key.endswith("conv.0.weight")
+                and len(param.shape) == 4
+                and param.shape[1] == 12
+                and target.shape[1] == 11
+            ):
+                # First conv layer: remap input channels 12 -> 11
+                # Copy 10 matching channels, leave ch5 (sonar_density) random
+                for new_ch, old_ch in enumerate(_OLD_TO_NEW_CH):
+                    target[:, new_ch] = param[:, old_ch]
+                new_state[key] = target
+                partial += 1
+                print(f"  Channel remap: {key} {param.shape} -> {target.shape} "
+                      f"(mapped 10/12 old channels, ch5=new random)")
+            elif (
                 len(target.shape) == len(param.shape)
                 and all(t >= p for t, p in zip(target.shape, param.shape))
             ):
                 # Partial copy: pretrained param fits in a slice of the new param
                 # e.g. action_net.weight: (200, 64) -> (400, 64)
-                #   copy Phase 1 fire weights into fire action rows [0:200]
                 slices = tuple(slice(0, p) for p in param.shape)
                 new_state[key][slices] = param
                 partial += 1

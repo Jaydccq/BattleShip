@@ -123,8 +123,8 @@ def test_board_sonar():
 def test_env_reset():
     env = BattleshipEnv()
     obs, info = env.reset(seed=0)
-    assert obs.shape == (12, 20, 10), (
-        f"Expected obs shape (12,20,10), got {obs.shape}"
+    assert obs.shape == (11, 20, 10), (
+        f"Expected obs shape (11,20,10), got {obs.shape}"
     )
     assert info["ships_remaining"] == 10
 
@@ -132,8 +132,8 @@ def test_env_reset():
 def test_env_v2_obs_shape():
     env = BattleshipEnv()
     obs, info = env.reset(seed=0)
-    assert obs.shape == (12, 20, 10), (
-        f"Expected obs shape (12,20,10), got {obs.shape}"
+    assert obs.shape == (11, 20, 10), (
+        f"Expected obs shape (11,20,10), got {obs.shape}"
     )
 
 
@@ -142,13 +142,11 @@ def test_env_remaining_ship_channels():
     import gymnasium as gym
     env = gym.make("BattleshipV2-v0", fire_only=True)
     obs, info = env.reset(seed=42)
-    # Should have 12 channels now
-    assert obs.shape == (12, 20, 10), f"Expected (12, 20, 10), got {obs.shape}"
-    # Initially all ships remain: sub=2/2=1.0, dest=3/3=1.0, battle=3/3=1.0, carrier=2/2=1.0
-    assert np.allclose(obs[7], 1.0), "Sub channel should be 1.0 initially"
-    assert np.allclose(obs[8], 1.0), "Dest channel should be 1.0 initially"
-    assert np.allclose(obs[9], 1.0), "Battle channel should be 1.0 initially"
-    assert np.allclose(obs[10], 1.0), "Carrier channel should be 1.0 initially"
+    assert obs.shape == (11, 20, 10), f"Expected (11, 20, 10), got {obs.shape}"
+    assert np.allclose(obs[6], 1.0), "Sub channel should be 1.0 initially"
+    assert np.allclose(obs[7], 1.0), "Dest channel should be 1.0 initially"
+    assert np.allclose(obs[8], 1.0), "Battle channel should be 1.0 initially"
+    assert np.allclose(obs[9], 1.0), "Carrier channel should be 1.0 initially"
     env.close()
 
 
@@ -157,17 +155,13 @@ def test_env_occupancy_channel():
     import gymnasium as gym
     env = gym.make("BattleshipV2-v0", fire_only=True)
     obs, _ = env.reset(seed=42)
-    assert obs.shape == (12, 20, 10), f"Expected (12, 20, 10), got {obs.shape}"
+    assert obs.shape == (11, 20, 10), f"Expected (11, 20, 10), got {obs.shape}"
 
-    occupancy = obs[11]
+    occupancy = obs[10]
     # Occupancy should be in [0, 1]
     assert occupancy.min() >= 0.0
     assert occupancy.max() <= 1.0
-    # Initially, all cells are unfired, so occupancy should be nonzero everywhere
-    # (every cell can be part of at least one valid placement)
     assert occupancy.max() > 0.0
-    # Center cells should have higher occupancy than corner cells
-    # (more placements overlap center)
     center_val = occupancy[10, 5]
     corner_val = occupancy[0, 0]
     assert center_val >= corner_val, "Center should have >= occupancy than corner"
