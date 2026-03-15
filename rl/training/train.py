@@ -173,6 +173,7 @@ def train(
     enemy_move_prob: float = 0.0,
     enemy_move_max: int = 0,
     fire_only: bool = True,
+    load_model: str = "",
 ) -> MaskablePPO:
     os.makedirs(model_dir, exist_ok=True)
     os.makedirs(log_dir, exist_ok=True)
@@ -225,26 +226,49 @@ def train(
         # Separate actor/critic MLPs after shared CNN features
         policy_kwargs["net_arch"] = dict(pi=[128, 64], vf=[128, 64])
 
-    print(f"Creating MaskablePPO with policy: {policy}")
-    model = MaskablePPO(
-        policy,
-        vec_env,
-        learning_rate=learning_rate,
-        n_steps=n_steps,
-        batch_size=batch_size,
-        n_epochs=n_epochs,
-        gamma=gamma,
-        gae_lambda=gae_lambda,
-        ent_coef=ent_coef,
-        clip_range=clip_range,
-        max_grad_norm=max_grad_norm,
-        vf_coef=vf_coef,
-        verbose=1,
-        tensorboard_log=log_dir,
-        device="auto",
-        seed=seed,
-        policy_kwargs=policy_kwargs,
-    )
+    if load_model:
+        print(f"Loading pretrained model from: {load_model}")
+        model = MaskablePPO.load(
+            load_model,
+            env=vec_env,
+            learning_rate=learning_rate,
+            n_steps=n_steps,
+            batch_size=batch_size,
+            n_epochs=n_epochs,
+            gamma=gamma,
+            gae_lambda=gae_lambda,
+            ent_coef=ent_coef,
+            clip_range=clip_range,
+            max_grad_norm=max_grad_norm,
+            vf_coef=vf_coef,
+            verbose=1,
+            tensorboard_log=log_dir,
+            device="auto",
+            seed=seed,
+            policy_kwargs=policy_kwargs,
+        )
+        print("Pretrained model loaded successfully.")
+    else:
+        print(f"Creating MaskablePPO with policy: {policy}")
+        model = MaskablePPO(
+            policy,
+            vec_env,
+            learning_rate=learning_rate,
+            n_steps=n_steps,
+            batch_size=batch_size,
+            n_epochs=n_epochs,
+            gamma=gamma,
+            gae_lambda=gae_lambda,
+            ent_coef=ent_coef,
+            clip_range=clip_range,
+            max_grad_norm=max_grad_norm,
+            vf_coef=vf_coef,
+            verbose=1,
+            tensorboard_log=log_dir,
+            device="auto",
+            seed=seed,
+            policy_kwargs=policy_kwargs,
+        )
 
     # --- Callbacks ---
     callbacks = [
@@ -392,6 +416,8 @@ def parse_args():
                     help="Fire-only mode (no sonar actions)")
     p.add_argument("--no_fire_only", action="store_false", dest="fire_only",
                     help="Enable sonar actions")
+    p.add_argument("--load_model", type=str, default="",
+                    help="Path to pretrained model to continue training from")
     return p.parse_args()
 
 
