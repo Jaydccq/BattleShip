@@ -57,6 +57,7 @@ class BattleshipEnv(gym.Env):
         reward_step=-0.01,
         reward_sonar=0.0,
         reward_adjacency=0.0,
+        reward_sonar_ship=0.0,
         enemy_move_prob=0.02,
         enemy_move_max=3,
         fire_only=False,
@@ -82,6 +83,7 @@ class BattleshipEnv(gym.Env):
         self.reward_step = reward_step
         self.reward_sonar = reward_sonar
         self.reward_adjacency = reward_adjacency
+        self.reward_sonar_ship = reward_sonar_ship
 
         self.enemy_move_prob = enemy_move_prob
         self.enemy_move_max = enemy_move_max
@@ -239,16 +241,24 @@ class BattleshipEnv(gym.Env):
         # Per-cell scan: each cell individually marked as ship or empty
         scan_cells = self._enemy_board.sonar_scan_grid(row, col)
 
+        new_ship_cells = 0
         for r, c, has_ship in scan_cells:
+            was_unknown = (
+                self._sonar_scanned[r, c] < 0.5
+                and self._unfired[r, c] > 0.5
+            )
             self._sonar_scanned[r, c] = 1.0
             if has_ship:
                 self._sonar_ships[r, c] = 1.0
-                self._sonar_empty[r, c] = 0.0   # override stale empty mark
+                self._sonar_empty[r, c] = 0.0
+                if was_unknown:
+                    new_ship_cells += 1
             else:
                 self._sonar_empty[r, c] = 1.0
-                self._sonar_ships[r, c] = 0.0   # override stale ship mark
+                self._sonar_ships[r, c] = 0.0
 
         reward = self.reward_step + self.reward_sonar
+        reward += new_ship_cells * self.reward_sonar_ship
         return reward, False
 
     def _try_enemy_move(self):

@@ -251,17 +251,34 @@ def train(
         pretrained = MaskablePPO.load(load_model, device="auto")
         new_state = model.policy.state_dict()
         pretrained_state = pretrained.policy.state_dict()
-        transferred, skipped = 0, 0
+        transferred, skipped, partial = 0, 0, 0
         for key, param in pretrained_state.items():
-            if key in new_state and new_state[key].shape == param.shape:
+            if key not in new_state:
+                skipped += 1
+                print(f"  Skipped (missing): {key}")
+                continue
+            target = new_state[key]
+            if target.shape == param.shape:
                 new_state[key] = param
                 transferred += 1
+            elif (
+                len(target.shape) == len(param.shape)
+                and all(t >= p for t, p in zip(target.shape, param.shape))
+            ):
+                # Partial copy: pretrained param fits in a slice of the new param
+                # e.g. action_net.weight: (200, 64) -> (400, 64)
+                #   copy Phase 1 fire weights into fire action rows [0:200]
+                slices = tuple(slice(0, p) for p in param.shape)
+                new_state[key][slices] = param
+                partial += 1
+                print(f"  Partial copy: {key} {param.shape} -> {target.shape} "
+                      f"(copied {list(param.shape)} into top-left slice)")
             else:
                 skipped += 1
-                print(f"  Skipped (shape mismatch): {key} "
-                      f"{param.shape} -> {new_state.get(key, 'missing')}")
+                print(f"  Skipped (incompatible): {key} "
+                      f"{param.shape} -> {target.shape}")
         model.policy.load_state_dict(new_state)
-        print(f"  Transferred {transferred} params, skipped {skipped}")
+        print(f"  Transferred {transferred}, partial {partial}, skipped {skipped}")
         del pretrained
         print("Pretrained weights loaded successfully.")
     else:
@@ -399,7 +416,7 @@ def parse_args():
     p.add_argument("--n_eval_episodes", type=int, default=50)
     p.add_argument("--save_freq", type=int, default=100000)
     p.add_argument("--reward_preset", type=str, default="converge",
-                    choices=["default", "dense", "sparse", "curriculum", "v2", "converge"])
+                    choices=["default", "dense", "sparse", "curriculum", "v2", "converge", "sonar"])
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--model_dir", type=str, default="models")
     p.add_argument("--log_dir", type=str, default="logs")

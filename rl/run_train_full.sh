@@ -39,7 +39,7 @@ python -m training.train \
   --clip_range 0.1 \
   --ent_coef 0.02 \
   --ent_coef_final 0.005 \
-  --reward_preset converge \
+  --reward_preset sonar \
   --lr_schedule constant \
   --use_reward_norm \
   --no_fire_only \
