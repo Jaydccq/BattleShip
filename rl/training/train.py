@@ -228,28 +228,42 @@ def train(
 
     if load_model:
         print(f"Loading pretrained model from: {load_model}")
-        custom_objects = {
-            "learning_rate": learning_rate,
-            "n_steps": n_steps,
-            "batch_size": batch_size,
-            "n_epochs": n_epochs,
-            "gamma": gamma,
-            "gae_lambda": gae_lambda,
-            "ent_coef": ent_coef,
-            "clip_range": clip_range,
-            "max_grad_norm": max_grad_norm,
-            "vf_coef": vf_coef,
-        }
-        model = MaskablePPO.load(
-            load_model,
-            env=vec_env,
+        model = MaskablePPO(
+            policy,
+            vec_env,
+            learning_rate=learning_rate,
+            n_steps=n_steps,
+            batch_size=batch_size,
+            n_epochs=n_epochs,
+            gamma=gamma,
+            gae_lambda=gae_lambda,
+            ent_coef=ent_coef,
+            clip_range=clip_range,
+            max_grad_norm=max_grad_norm,
+            vf_coef=vf_coef,
             verbose=1,
             tensorboard_log=log_dir,
             device="auto",
             seed=seed,
-            custom_objects=custom_objects,
+            policy_kwargs=policy_kwargs,
         )
-        print("Pretrained model loaded successfully.")
+        # Transfer compatible weights from pretrained model
+        pretrained = MaskablePPO.load(load_model, device="auto")
+        new_state = model.policy.state_dict()
+        pretrained_state = pretrained.policy.state_dict()
+        transferred, skipped = 0, 0
+        for key, param in pretrained_state.items():
+            if key in new_state and new_state[key].shape == param.shape:
+                new_state[key] = param
+                transferred += 1
+            else:
+                skipped += 1
+                print(f"  Skipped (shape mismatch): {key} "
+                      f"{param.shape} -> {new_state.get(key, 'missing')}")
+        model.policy.load_state_dict(new_state)
+        print(f"  Transferred {transferred} params, skipped {skipped}")
+        del pretrained
+        print("Pretrained weights loaded successfully.")
     else:
         print(f"Creating MaskablePPO with policy: {policy}")
         model = MaskablePPO(
