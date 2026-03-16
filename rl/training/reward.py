@@ -76,4 +76,18 @@ REWARD_PRESETS = {
         "reward_adjacency": 0.5,
         "reward_sonar_ship": 0.15,
     },
+    # Phase 4: efficiency-focused fine-tuning
+    # Adds per-step penalty (-0.02) and stronger miss penalty (-0.45)
+    # to directly optimize for fewer shots, not just winning.
+    "efficiency": {
+        "reward_hit": 1.0,
+        "reward_sink": 3.0,
+        "reward_win": 10.0,
+        "reward_miss": -0.45,
+        "reward_repeat": -2.0,
+        "reward_step": -0.02,
+        "reward_sonar": -0.2,
+        "reward_adjacency": 0.5,
+        "reward_sonar_ship": 0.15,
+    },
 }

@@ -87,7 +87,7 @@ def push_model_to_hub(
     print(f"Pushing {filename} to {repo_id}...")
     _hf_push(
         repo_id=repo_id,
-        filename=filename,
+        filename=zip_path,
         commit_message=commit_message,
     )
     print(f"Model pushed to https://huggingface.co/{repo_id}")
