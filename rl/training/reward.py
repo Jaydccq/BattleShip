@@ -90,4 +90,17 @@ REWARD_PRESETS = {
         "reward_adjacency": 0.5,
         "reward_sonar_ship": 0.15,
     },
+    # Stage 1 after BC: recover sonar/target behavior without rewarding
+    # extra local misses around existing hits.
+    "bc_restore": {
+        "reward_hit": 1.0,
+        "reward_sink": 3.0,
+        "reward_win": 10.0,
+        "reward_miss": -0.45,
+        "reward_repeat": -2.0,
+        "reward_step": -0.02,
+        "reward_sonar": -0.2,
+        "reward_adjacency": 0.0,
+        "reward_sonar_ship": 0.15,
+    },
 }
