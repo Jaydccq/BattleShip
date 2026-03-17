@@ -25,6 +25,7 @@ public class GameService {
         public int sonarRemainingA = 3;
         public int sonarRemainingB = 3;
         public boolean isComputerB = false;
+        public ComputerAiState computerStateB = null;
 
         public final List<String> shipsToPlace = List.of(
             "Submarine", "Submarine",
@@ -44,6 +45,9 @@ public class GameService {
         long id = idCounter.getAndIncrement();
         GameSession session = new GameSession(id);
         session.isComputerB = computerOpponent;
+        if (computerOpponent) {
+            session.computerStateB = new ComputerAiState(session.boardA.getHeight(), session.boardA.getWidth());
+        }
         games.put(id, session);
         return session;
     }

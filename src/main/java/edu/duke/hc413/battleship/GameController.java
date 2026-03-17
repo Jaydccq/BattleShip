@@ -7,9 +7,11 @@ import java.util.*;
 @RequestMapping("/api/game")
 public class GameController {
     private final GameService gameService;
+    private final ComputerOpponentService computerOpponentService;
 
-    public GameController(GameService gameService) {
+    public GameController(GameService gameService, ComputerOpponentService computerOpponentService) {
         this.gameService = gameService;
+        this.computerOpponentService = computerOpponentService;
     }
 
     @PostMapping
@@ -93,38 +95,10 @@ public class GameController {
 
         if (game.isComputerB && game.currentTurn.equals("B") && game.phase.equals("playing")) {
             result = new HashMap<>(result);
-            result.put("computerTurn", doComputerTurn(game));
+            result.put("computerTurn", computerOpponentService.takeTurn(game));
         }
 
         return result;
-    }
-
-    private Map<String, Object> doComputerTurn(GameService.GameSession game) {
-        for (int r = 0; r < game.boardA.getHeight(); r++) {
-            for (int c = 0; c < game.boardA.getWidth(); c++) {
-                Coordinate target = new Coordinate(r, c);
-                Character cellState = game.boardA.whatIsAtForEnemy(target);
-                if (cellState == null) {
-                    Ship<Character> hit = game.boardA.fireAt(target);
-                    Map<String, Object> computerResult = new HashMap<>();
-                    computerResult.put("coordinate", "" + (char)('A' + r) + c);
-                    computerResult.put("hit", hit != null);
-                    if (hit != null) {
-                        computerResult.put("shipName", hit.getName());
-                        computerResult.put("sunk", hit.isSunk());
-                    }
-                    if (game.boardA.playerAllShipsSunk()) {
-                        game.phase = "finished";
-                        game.winner = "B";
-                        computerResult.put("gameOver", true);
-                    } else {
-                        game.currentTurn = "A";
-                    }
-                    return computerResult;
-                }
-            }
-        }
-        return Map.of();
     }
 
     @PostMapping("/{id}/move")
@@ -136,7 +110,7 @@ public class GameController {
 
         if (game.isComputerB && game.currentTurn.equals("B") && game.phase.equals("playing")) {
             result = new HashMap<>(result);
-            result.put("computerTurn", doComputerTurn(game));
+            result.put("computerTurn", computerOpponentService.takeTurn(game));
         }
 
         return result;
@@ -151,7 +125,7 @@ public class GameController {
 
         if (game.isComputerB && game.currentTurn.equals("B") && game.phase.equals("playing")) {
             result = new HashMap<>(result);
-            result.put("computerTurn", doComputerTurn(game));
+            result.put("computerTurn", computerOpponentService.takeTurn(game));
         }
 
         return result;

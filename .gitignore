@@ -8,3 +8,4 @@ build
 .vscode/settings.json
 rl/.idea/
 .env
+/rl/guide.md

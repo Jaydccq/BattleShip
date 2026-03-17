@@ -42,6 +42,7 @@ The game supports Human vs Human, Human vs Computer, and Computer vs Computer.
 ## Requirements
 
 - Java 21 (Gradle)
+- Python 3 with the RL dependencies in `rl/requirements.txt` for the web computer opponent
 
 ## Common Commands
 
@@ -54,11 +55,36 @@ The game supports Human vs Human, Human vs Computer, and Computer vs Computer.
 
 # Generate Clover coverage report
 ./gradlew cloverGenerateReport
+
+# Install RL dependencies used by the web computer opponent
+cd rl/
+pip install -r requirements.txt
 ```
 
-## ComputerPlayer AI Strategy
+## Web Computer Opponent
 
-The AI strategy currently implemented in `ComputerPlayer.java` is:
+The Spring/Next.js web game now uses a PPO-backed computer turn service instead of the old row-by-row firing logic.
+
+- Java entrypoint: `GameController` -> `ComputerOpponentService`
+- Primary selector: `RlComputerActionSelector`
+- Bridge: long-lived Python subprocess at `rl/serving/predict_action.py`
+- Default model: `Hanks1234/battleship-ppo-phase3`
+- Fallback: if the Python RL path is unavailable or returns an invalid action, the backend falls back to the first available fire action so the game remains playable
+
+### RL Config
+
+The Spring backend reads these properties from `src/main/resources/application.properties`:
+
+- `battleship.rl.enabled`
+- `battleship.rl.python-command`
+- `battleship.rl.repo-id`
+- `battleship.rl.filename`
+- `battleship.rl.model-path`
+- `battleship.rl.script-path`
+
+## Legacy Heuristic AI
+
+The heuristic strategy in `ComputerPlayer.java` is still kept in the repository for the CLI game and compatibility tests:
 
 1. `Move` special action
 - Tries this only in `SEARCH` mode and only when `movesRemaining > 0`.

@@ -4,6 +4,8 @@ import tempfile
 from huggingface_sb3 import push_to_hub as _hf_push, load_from_hub
 from sb3_contrib import MaskablePPO
 from huggingface_hub import HfApi
+from gymnasium import spaces
+import numpy as np
 
 
 def _generate_model_card(repo_id, training_config: dict | None = None,eval_results: dict | None = None) -> str:
@@ -70,6 +72,22 @@ def _generate_model_card(repo_id, training_config: dict | None = None,eval_resul
     return "\n".join(lines)
 
 
+def _inference_custom_objects() -> dict:
+    return {
+        "_last_obs": None,
+        "_last_episode_starts": None,
+        "_last_original_obs": None,
+        "observation_space": spaces.Box(low=0.0, high=1.0, shape=(11, 20, 10), dtype=np.float32),
+        "action_space": spaces.Discrete(400),
+        "ep_info_buffer": None,
+        "ep_success_buffer": None,
+    }
+
+
+def load_model_for_inference(model_path: str) -> MaskablePPO:
+    return MaskablePPO.load(model_path, custom_objects=_inference_custom_objects())
+
+
 def push_model_to_hub(
     model_path,
     repo_id,
@@ -124,6 +142,6 @@ def push_model_to_hub(
 def load_model_from_hub(repo_id: str = "Hanks1234/battleship-ppo",filename: str = "final_model.zip",) -> MaskablePPO:
     print(f"Loading model from {repo_id}/{filename}...")
     checkpoint = load_from_hub(repo_id=repo_id, filename=filename)
-    model = MaskablePPO.load(checkpoint)
+    model = load_model_for_inference(checkpoint)
     print("Model loaded successfully.")
     return model

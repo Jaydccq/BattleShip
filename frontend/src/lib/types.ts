@@ -34,11 +34,17 @@ export interface FireResult {
 }
 
 export interface ComputerTurnResult {
+  actionType: "fire" | "sonar";
   coordinate: string;
-  hit: boolean;
+  hit?: boolean;
   shipName?: string;
   sunk?: boolean;
   gameOver?: boolean;
+  winner?: string;
+  submarines?: number;
+  destroyers?: number;
+  battleships?: number;
+  carriers?: number;
 }
 
 export interface SonarResult {

@@ -14,6 +14,7 @@ import {
   FireResult,
   SonarResult,
   MoveResult,
+  ComputerTurnResult,
   SHIP_CATALOG,
   coordStr,
 } from "@/lib/types";
@@ -32,6 +33,15 @@ function getSonarCells(centerRow: number, centerCol: number, rows: number, cols:
     }
   }
   return cells;
+}
+
+function describeComputerTurn(turn: ComputerTurnResult): string {
+  if (turn.actionType === "sonar") {
+    return `Enemy used sonar at ${turn.coordinate} (Sub ${turn.submarines ?? 0}, Des ${turn.destroyers ?? 0}, Bat ${turn.battleships ?? 0}, Car ${turn.carriers ?? 0})`;
+  }
+  return turn.hit
+    ? `Enemy hit your ${turn.shipName} at ${turn.coordinate}!${turn.sunk ? " SUNK!" : ""}`
+    : `Enemy fired at ${turn.coordinate} — Miss`;
 }
 
 export default function GamePage() {
@@ -94,7 +104,10 @@ export default function GamePage() {
   }, [gameId]);
 
   useEffect(() => {
-    refreshState();
+    const timeoutId = window.setTimeout(() => {
+      void refreshState();
+    }, 0);
+    return () => window.clearTimeout(timeoutId);
   }, [refreshState]);
 
   const handlePlace = async (row: number, col: number) => {
@@ -127,9 +140,7 @@ export default function GamePage() {
     }
     if (result.computerTurn) {
       const ct = result.computerTurn;
-      const ctMsg = ct.hit
-        ? `Enemy hit your ${ct.shipName} at ${ct.coordinate}!${ct.sunk ? " SUNK!" : ""}`
-        : `Enemy fired at ${ct.coordinate} — Miss`;
+      const ctMsg = describeComputerTurn(ct);
       setTimeout(() => {
         setMessage(ctMsg);
         addLog(`ENEMY: ${ctMsg}`);
@@ -178,9 +189,7 @@ export default function GamePage() {
 
     if (result.computerTurn) {
       const ct = result.computerTurn;
-      const ctMsg = ct.hit
-        ? `Enemy hit your ${ct.shipName} at ${ct.coordinate}!`
-        : `Enemy fired at ${ct.coordinate} — Miss`;
+      const ctMsg = describeComputerTurn(ct);
       setTimeout(() => {
         setMessage(ctMsg);
         addLog(`ENEMY: ${ctMsg}`);
@@ -231,9 +240,7 @@ export default function GamePage() {
 
     if (result.computerTurn) {
       const ct = result.computerTurn;
-      const ctMsg = ct.hit
-        ? `Enemy hit your ${ct.shipName} at ${ct.coordinate}!`
-        : `Enemy fired at ${ct.coordinate} — Miss`;
+      const ctMsg = describeComputerTurn(ct);
       setTimeout(() => {
         setMessage(ctMsg);
         addLog(`ENEMY: ${ctMsg}`);
