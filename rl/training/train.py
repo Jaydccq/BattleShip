@@ -436,10 +436,7 @@ def parse_args():
     p.add_argument("--n_eval_episodes", type=int, default=50)
     p.add_argument("--save_freq", type=int, default=100000)
     p.add_argument("--reward_preset", type=str, default="converge",
-                    choices=[
-                        "default", "dense", "sparse", "curriculum", "v2",
-                        "converge", "sonar", "efficiency", "bc_restore",
-                    ])
+                    choices=list(REWARD_PRESETS.keys()))
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--model_dir", type=str, default="models")
     p.add_argument("--log_dir", type=str, default="logs")
