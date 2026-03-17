@@ -34,6 +34,7 @@ PYTHONUNBUFFERED=1 python -m training.bc_pretrain \
   --lr 1e-4 \
   --features_dim 256 \
   --no_fire_only \
+  --hunt_only \
   --model_dir "${MODEL_DIR}" \
   --seed 42 \
   --device auto \

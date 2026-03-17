@@ -72,20 +72,33 @@ def expert_action(env, epsilon=0.0):
     return int(np.argmax(occ_flat))
 
 
-def collect_batch(env, rng, n_steps, epsilon):
-    """Collect exactly n_steps (obs, action) pairs from the environment."""
+def collect_batch(env, rng, n_steps, epsilon, hunt_only=False):
+    """Collect exactly n_steps (obs, action) pairs from the environment.
+
+    Args:
+        hunt_only: If True, only collect samples from hunt states (no unsunk
+            hits). Target-phase steps are still executed to advance the game,
+            but are excluded from the training set. This prevents BC from
+            overwriting RL-learned target behavior with fire-only labels.
+    """
     obs_buf = []
     act_buf = []
     obs, _ = env.reset(seed=int(rng.integers(0, 2**31)))
     done = False
     collected = 0
     while collected < n_steps:
+        raw = env.env.unwrapped
+        in_hunt = not (raw._hits > 0.5).any()
+
         action = expert_action(env.env, epsilon=epsilon)
-        obs_buf.append(obs.copy())
-        act_buf.append(action)
+
+        if not hunt_only or in_hunt:
+            obs_buf.append(obs.copy())
+            act_buf.append(action)
+            collected += 1
+
         obs, _, terminated, truncated, _ = env.step(action)
         done = terminated or truncated
-        collected += 1
         if done:
             obs, _ = env.reset(seed=int(rng.integers(0, 2**31)))
             done = False
@@ -213,6 +226,7 @@ def pretrain(
     lr: float = 1e-4,
     features_dim: int = 256,
     fire_only: bool = True,
+    hunt_only: bool = False,
     model_dir: str = "models",
     seed: int = 42,
     device: str = "auto",
@@ -258,12 +272,16 @@ def pretrain(
     env = ActionMasker(env, _mask_fn)
     rng = np.random.default_rng(seed)
 
+    if hunt_only:
+        print("Hunt-only BC: target-phase steps are executed but excluded from "
+              "training set (C-lite: preserves RL-learned target behavior)")
     print(f"\nStarting online BC: {n_epochs} epochs/round, "
           f"batch_size={batch_size}, lr={lr}")
     print("-" * 50)
 
     for rnd in range(1, n_rounds + 1):
-        obs_np, actions_np = collect_batch(env, rng, steps_per_round, epsilon)
+        obs_np, actions_np = collect_batch(env, rng, steps_per_round, epsilon,
+                                           hunt_only=hunt_only)
         obs_tensor = torch.tensor(obs_np, dtype=torch.float32)
         actions_tensor = torch.tensor(actions_np, dtype=torch.long)
 
@@ -332,6 +350,9 @@ def parse_args():
     p.add_argument("--features_dim", type=int, default=256)
     p.add_argument("--fire_only", action="store_true", default=True)
     p.add_argument("--no_fire_only", action="store_false", dest="fire_only")
+    p.add_argument("--hunt_only", action="store_true", default=False,
+                   help="Only collect BC samples from hunt states (no unsunk hits). "
+                        "Target-phase steps advance the game but are not labeled.")
     p.add_argument("--model_dir", type=str, default="models")
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--device", type=str, default="auto")
