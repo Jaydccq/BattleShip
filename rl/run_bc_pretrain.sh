@@ -25,7 +25,7 @@ echo "Phase4 model: ${PHASE4_MODEL}"
 # Method B: load Phase4 best_model, apply BC to strengthen hunt/target pattern.
 # Collects with fire_only=False (matching Phase4's 400-action space).
 # Expert policy uses fire-only hunt/target labels and never emits sonar.
-python -m training.bc_pretrain \
+PYTHONUNBUFFERED=1 python -m training.bc_pretrain \
   --n_rounds 20 \
   --steps_per_round 50000 \
   --epsilon 0.15 \

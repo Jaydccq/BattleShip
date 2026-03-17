@@ -30,7 +30,7 @@ cd "${SCRIPT_DIR}"
 echo "=== BC Fine-tune Stage 1: Static (no enemy move), restore sonar/target ==="
 echo "Loading BC-enhanced model from: ${PRETRAINED}"
 
-python -m training.train \
+PYTHONUNBUFFERED=1 python -m training.train \
   --load_model "${PRETRAINED}" \
   --total_timesteps 5000000 \
   --n_envs 64 \
@@ -64,7 +64,7 @@ echo ""
 echo "=== BC Fine-tune Stage 2: Dynamic (enemy_move=0.02) ==="
 echo "Loading Stage 1 best model from: ${STAGE1_BEST}"
 
-python -m training.train \
+PYTHONUNBUFFERED=1 python -m training.train \
   --load_model "${STAGE1_BEST}" \
   --total_timesteps 5000000 \
   --n_envs 64 \
