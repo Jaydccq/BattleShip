@@ -26,9 +26,10 @@ echo "Phase4 model: ${PHASE4_MODEL}"
 # Collects with fire_only=False (matching Phase4's 400-action space).
 # Expert policy uses fire-only hunt/target labels and never emits sonar.
 python -m training.bc_pretrain \
-  --n_episodes 80000 \
+  --n_rounds 20 \
+  --steps_per_round 50000 \
   --epsilon 0.15 \
-  --n_epochs 20 \
+  --n_epochs 3 \
   --batch_size 1024 \
   --lr 1e-4 \
   --features_dim 256 \

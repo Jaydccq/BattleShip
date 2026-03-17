@@ -32,7 +32,7 @@ echo "Loading BC-enhanced model from: ${PRETRAINED}"
 
 python -m training.train \
   --load_model "${PRETRAINED}" \
-  --total_timesteps 3000000 \
+  --total_timesteps 5000000 \
   --n_envs 64 \
   --lr 1e-4 \
   --n_steps 512 \
