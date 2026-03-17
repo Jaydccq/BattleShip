@@ -56,6 +56,7 @@ class BattleshipEnv(gym.Env):
         reward_sonar=0.0,
         reward_adjacency=0.0,
         reward_sonar_ship=0.0,
+        reward_sonar_info_gain=0.0,
         enemy_move_prob=0.02,
         enemy_move_max=3,
         fire_only=False,
@@ -82,6 +83,7 @@ class BattleshipEnv(gym.Env):
         self.reward_sonar = reward_sonar
         self.reward_adjacency = reward_adjacency
         self.reward_sonar_ship = reward_sonar_ship
+        self.reward_sonar_info_gain = reward_sonar_info_gain
 
         self.enemy_move_prob = enemy_move_prob
         self.enemy_move_max = enemy_move_max
@@ -261,8 +263,13 @@ class BattleshipEnv(gym.Env):
             self._sonar_density[r, c] = density
 
         # Reward: base sonar cost + bonus proportional to ship squares found
+        # + optional information-gain bonus (new_unknown_cells * density)
+        # This rewards scanning uncharted high-value regions rather than
+        # re-scanning known areas or wasting sonar on empty zones.
         reward = self.reward_step + self.reward_sonar
         reward += total_ship_squares * self.reward_sonar_ship
+        if self.reward_sonar_info_gain != 0.0:
+            reward += new_unknown_cells * density * self.reward_sonar_info_gain
         return reward, False
 
     def _try_enemy_move(self):

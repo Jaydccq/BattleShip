@@ -90,6 +90,38 @@ REWARD_PRESETS = {
         "reward_adjacency": 0.5,
         "reward_sonar_ship": 0.15,
     },
+    # Phase 5a: remove adjacency conflict, keep sonar cost + ship bonus unchanged.
+    # Hypothesis: reward_adjacency=0.5 competes with sonar's global search goal,
+    # causing the model to over-probe locally instead of scanning new regions.
+    # reward_sonar slightly more negative to discourage wasteful scans.
+    "efficiency_v2": {
+        "reward_hit": 1.0,
+        "reward_sink": 3.0,
+        "reward_win": 10.0,
+        "reward_miss": -0.45,
+        "reward_repeat": -2.0,
+        "reward_step": -0.02,
+        "reward_sonar": -0.25,
+        "reward_adjacency": 0.0,
+        "reward_sonar_ship": 0.15,
+        "reward_sonar_info_gain": 0.0,
+    },
+    # Phase 5b: information-gain sonar reward.
+    # Replaces flat ship-square bonus with new_unknown_cells * density bonus,
+    # directly rewarding scanning uncharted high-density regions.
+    # Only activate if efficiency_v2 shows improvement over efficiency.
+    "efficiency_v2_infogain": {
+        "reward_hit": 1.0,
+        "reward_sink": 3.0,
+        "reward_win": 10.0,
+        "reward_miss": -0.45,
+        "reward_repeat": -2.0,
+        "reward_step": -0.02,
+        "reward_sonar": -0.25,
+        "reward_adjacency": 0.0,
+        "reward_sonar_ship": 0.0,
+        "reward_sonar_info_gain": 1.0,
+    },
     # Stage 1 after BC: recover sonar/target behavior without rewarding
     # extra local misses around existing hits.
     "bc_restore": {
