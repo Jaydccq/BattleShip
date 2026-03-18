@@ -82,6 +82,29 @@ The Spring backend reads these properties from `src/main/resources/application.p
 - `battleship.rl.model-path`
 - `battleship.rl.script-path`
 
+## Autoresearch-Style RL Experiments
+
+The repository now includes an `autoresearch`-inspired loop for Battleship PPO training:
+
+- fixed wall-clock budgets via `rl/training/train.py --max_wall_time_seconds`
+- machine-readable run summaries via `--summary_path`
+- an experiment runner at `rl/research/run_experiment.py`
+- a reusable agent/human workflow in `rl/research_program.md`
+
+Example baseline run:
+
+```bash
+cd rl
+python research/run_experiment.py --tag baseline -- --n_envs 8 --total_timesteps 500000
+```
+
+Outputs are written under `rl/research/`:
+
+- `results.tsv` for the experiment ledger
+- `runs/<experiment-id>/train.log` for raw training output
+- `runs/<experiment-id>/summary.json` for parsed metrics
+- `best_run.json` for the current best experiment
+
 ## Legacy Heuristic AI
 
 The heuristic strategy in `ComputerPlayer.java` is still kept in the repository for the CLI game and compatibility tests:

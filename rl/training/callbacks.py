@@ -1,3 +1,5 @@
+import time
+
 import numpy as np
 from stable_baselines3.common.callbacks import BaseCallback
 
@@ -79,3 +81,30 @@ class BattleshipMetricsCallback(BaseCallback):
                 )
 
         return True
+
+
+class TimeBudgetCallback(BaseCallback):
+    def __init__(self, max_seconds: float, verbose: int = 0):
+        super().__init__(verbose)
+        self.max_seconds = max_seconds
+        self.start_time = 0.0
+        self.elapsed_seconds = 0.0
+        self.stop_triggered = False
+
+    def _on_training_start(self) -> None:
+        self.start_time = time.monotonic()
+        self.elapsed_seconds = 0.0
+        self.stop_triggered = False
+
+    def _on_step(self) -> bool:
+        self.elapsed_seconds = time.monotonic() - self.start_time
+        if self.elapsed_seconds < self.max_seconds:
+            return True
+
+        self.stop_triggered = True
+        if self.verbose:
+            print(
+                f"Stopping training after {self.elapsed_seconds:.1f}s "
+                f"(budget: {self.max_seconds:.1f}s)"
+            )
+        return False

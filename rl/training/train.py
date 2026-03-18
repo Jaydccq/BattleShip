@@ -1,5 +1,7 @@
 import argparse
+import json
 import os
+import time
 
 import numpy as np
 import torch
@@ -16,7 +18,11 @@ from sb3_contrib import MaskablePPO
 from sb3_contrib.common.wrappers import ActionMasker
 import battleship_env
 
-from training.callbacks import BattleshipMetricsCallback, EntropyCoefficientCallback
+from training.callbacks import (
+    BattleshipMetricsCallback,
+    EntropyCoefficientCallback,
+    TimeBudgetCallback,
+)
 from training.reward import REWARD_PRESETS
 
 
@@ -77,10 +83,15 @@ class MaskedEvalCallback(BaseCallback):
         self.eval_freq = eval_freq
         self.best_model_save_path = best_model_save_path
         self.best_mean_shots = float("inf")
+        self.best_mean_reward = None
+        self.last_mean_reward = None
+        self.last_mean_shots = None
+        self._last_eval_timesteps = 0
 
     def _on_step(self) -> bool:
-        if self.num_timesteps % self.eval_freq != 0:
+        if self.num_timesteps - self._last_eval_timesteps < self.eval_freq:
             return True
+        self._last_eval_timesteps = self.num_timesteps
 
         env = self.eval_env_fn()
         episode_rewards = []
@@ -106,6 +117,8 @@ class MaskedEvalCallback(BaseCallback):
 
         mean_reward = float(np.mean(episode_rewards))
         mean_shots = float(np.mean(episode_shots))
+        self.last_mean_reward = mean_reward
+        self.last_mean_shots = mean_shots
 
         self.logger.record("eval/mean_reward", mean_reward)
         self.logger.record("eval/mean_shots", mean_shots)
@@ -116,12 +129,32 @@ class MaskedEvalCallback(BaseCallback):
 
         if mean_shots < self.best_mean_shots and self.best_model_save_path:
             self.best_mean_shots = mean_shots
+            self.best_mean_reward = mean_reward
             os.makedirs(self.best_model_save_path, exist_ok=True)
             self.model.save(os.path.join(self.best_model_save_path, "best_model"))
             if self.verbose:
                 print(f"  New best model! shots={mean_shots:.1f}")
 
         return True
+
+
+def _finite_or_none(value):
+    if value is None:
+        return None
+    if isinstance(value, (float, np.floating)) and not np.isfinite(value):
+        return None
+    return float(value)
+
+
+def _write_summary(summary_path: str, summary: dict) -> None:
+    if not summary_path:
+        return
+    summary_dir = os.path.dirname(summary_path)
+    if summary_dir:
+        os.makedirs(summary_dir, exist_ok=True)
+    with open(summary_path, "w", encoding="utf-8") as f:
+        json.dump(summary, f, indent=2, sort_keys=True)
+        f.write("\n")
 
 
 def _mask_fn(env: gym.Env) -> np.ndarray:
@@ -174,7 +207,11 @@ def train(
     enemy_move_max: int = 0,
     fire_only: bool = True,
     load_model: str = "",
+    max_wall_time_seconds: float = 0.0,
+    summary_path: str = "",
+    experiment_tag: str = "",
 ) -> MaskablePPO:
+    train_started_at = time.monotonic()
     os.makedirs(model_dir, exist_ok=True)
     os.makedirs(log_dir, exist_ok=True)
 
@@ -324,14 +361,15 @@ def train(
         )
 
     # --- Callbacks ---
+    eval_callback = MaskedEvalCallback(
+        eval_env_fn=_make_eval_env,
+        n_eval_episodes=n_eval_episodes,
+        eval_freq=max(1, eval_freq),
+        best_model_save_path=os.path.join(model_dir, "best_model"),
+        verbose=1,
+    )
     callbacks = [
-        MaskedEvalCallback(
-            eval_env_fn=_make_eval_env,
-            n_eval_episodes=n_eval_episodes,
-            eval_freq=max(1, eval_freq // n_envs),
-            best_model_save_path=os.path.join(model_dir, "best_model"),
-            verbose=1,
-        ),
+        eval_callback,
         CheckpointCallback(
             save_freq=max(save_freq // n_envs, 1),
             save_path=os.path.join(model_dir, "checkpoints"),
@@ -344,6 +382,15 @@ def train(
             verbose=1,
         ),
     ]
+
+    time_budget_callback = None
+    if max_wall_time_seconds > 0:
+        time_budget_callback = TimeBudgetCallback(
+            max_seconds=max_wall_time_seconds,
+            verbose=1,
+        )
+        callbacks.append(time_budget_callback)
+        print(f"Wall-clock budget: {max_wall_time_seconds:.1f}s")
 
     if use_trackio:
         try:
@@ -379,6 +426,7 @@ def train(
         callback=callbacks,
         progress_bar=progress_bar,
     )
+    elapsed_seconds = time.monotonic() - train_started_at
 
     # Save model
     final_model_path = os.path.join(model_dir, "final_model")
@@ -413,6 +461,60 @@ def train(
             print("Warning: huggingface-sb3 not installed, skipping Hub push")
         except Exception as e:
             print(f"Warning: Hub push failed: {e}")
+
+    best_model_path = os.path.join(model_dir, "best_model", "best_model")
+    norm_path = (
+        os.path.join(model_dir, "vec_normalize.pkl")
+        if vec_normalize is not None else ""
+    )
+    summary = {
+        "experiment_tag": experiment_tag,
+        "requested_timesteps": int(total_timesteps),
+        "completed_timesteps": int(model.num_timesteps),
+        "elapsed_seconds": float(
+            time_budget_callback.elapsed_seconds
+            if time_budget_callback is not None
+            else elapsed_seconds
+        ),
+        "wall_time_budget_seconds": (
+            float(max_wall_time_seconds) if max_wall_time_seconds > 0 else None
+        ),
+        "stopped_by_time_budget": (
+            bool(time_budget_callback.stop_triggered)
+            if time_budget_callback is not None else False
+        ),
+        "best_eval_mean_reward": _finite_or_none(eval_callback.best_mean_reward),
+        "best_eval_mean_shots": _finite_or_none(eval_callback.best_mean_shots),
+        "last_eval_mean_reward": _finite_or_none(eval_callback.last_mean_reward),
+        "last_eval_mean_shots": _finite_or_none(eval_callback.last_mean_shots),
+        "model_dir": model_dir,
+        "log_dir": log_dir,
+        "final_model_path": final_model_path,
+        "best_model_path": best_model_path if os.path.exists(best_model_path + ".zip") else "",
+        "vec_normalize_path": norm_path if norm_path and os.path.exists(norm_path) else "",
+        "reward_preset": reward_preset,
+        "fire_only": bool(fire_only),
+        "n_envs": int(n_envs),
+        "seed": int(seed),
+        "enemy_move_prob": float(enemy_move_prob),
+        "enemy_move_max": int(enemy_move_max),
+        "lr": float(lr),
+        "batch_size": int(batch_size),
+        "n_steps": int(n_steps),
+    }
+    _write_summary(summary_path, summary)
+    print("Training summary:")
+    print(
+        f"  completed_timesteps={summary['completed_timesteps']}, "
+        f"elapsed_seconds={summary['elapsed_seconds']:.1f}"
+    )
+    if summary["best_eval_mean_shots"] is not None:
+        print(
+            f"  best_eval_mean_shots={summary['best_eval_mean_shots']:.2f}, "
+            f"last_eval_mean_shots={summary['last_eval_mean_shots']:.2f}"
+        )
+    if summary_path:
+        print(f"  summary_path={summary_path}")
 
     vec_env.close()
     return model
@@ -471,6 +573,12 @@ def parse_args():
                     help="Enable sonar actions")
     p.add_argument("--load_model", type=str, default="",
                     help="Path to pretrained model to continue training from")
+    p.add_argument("--max_wall_time_seconds", type=float, default=0.0,
+                    help="Stop training after this wall-clock budget in seconds")
+    p.add_argument("--summary_path", type=str, default="",
+                    help="Write a JSON training summary to this path")
+    p.add_argument("--experiment_tag", type=str, default="",
+                    help="Optional experiment label stored in the training summary")
     return p.parse_args()
 
 

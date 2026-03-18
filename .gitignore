@@ -9,3 +9,7 @@ build
 rl/.idea/
 .env
 /rl/guide.md
+/autoresearch/
+/rl/research/results.tsv
+/rl/research/best_run.json
+/rl/research/runs/

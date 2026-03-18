@@ -22,7 +22,8 @@ echo "  Model B: ${MODEL_B}"
 echo "  Seeds: ${SEEDS}  |  Games per seed: ${N_GAMES}"
 echo "============================================================"
 
-sum_a=0; sum_b=0; wins_a=0; wins_b=0; n=0
+wins_a=0; wins_b=0; n=0
+declare -a shots_a_arr shots_b_arr
 
 for seed in ${SEEDS}; do
     echo ""
@@ -38,29 +39,30 @@ for seed in ${SEEDS}; do
         --n_games "${N_GAMES}" --seed "${seed}" 2>/dev/null \
         | awk '/^ppo/ {print $5}')
 
-    echo "  A (phase4): ${shots_a}  |  B (phase5a): ${shots_b}"
+    echo "  A: ${shots_a}  |  B: ${shots_b}"
 
-    sum_a=$(echo "$sum_a + $shots_a" | bc)
-    sum_b=$(echo "$sum_b + $shots_b" | bc)
+    shots_a_arr+=("$shots_a")
+    shots_b_arr+=("$shots_b")
 
-    if (( $(echo "$shots_b < $shots_a" | bc -l) )); then
-        wins_b=$((wins_b + 1))
-        echo "  -> B wins"
-    elif (( $(echo "$shots_a < $shots_b" | bc -l) )); then
-        wins_a=$((wins_a + 1))
-        echo "  -> A wins"
-    else
-        echo "  -> tie"
-    fi
+    # Use python for float comparison (no bc dependency)
+    result=$(python3 -c "
+a, b = float('${shots_a}'), float('${shots_b}')
+print('B' if b < a else ('A' if a < b else 'tie'))
+")
+    echo "  -> ${result} wins"
+    [[ "$result" == "B" ]] && wins_b=$((wins_b + 1))
+    [[ "$result" == "A" ]] && wins_a=$((wins_a + 1))
     n=$((n + 1))
 done
 
-avg_a=$(echo "scale=2; $sum_a / $n" | bc)
-avg_b=$(echo "scale=2; $sum_b / $n" | bc)
-
-echo ""
-echo "============================================================"
-echo "  Summary across ${n} seeds"
-printf "  %-12s  avg_shots=%-8s  wins=%d/%d\n" "Model A" "$avg_a" "$wins_a" "$n"
-printf "  %-12s  avg_shots=%-8s  wins=%d/%d\n" "Model B" "$avg_b" "$wins_b" "$n"
-echo "============================================================"
+python3 -c "
+import sys
+a_vals = [float(x) for x in '${shots_a_arr[*]}'.split()]
+b_vals = [float(x) for x in '${shots_b_arr[*]}'.split()]
+print()
+print('============================================================')
+print(f'  Summary across ${n} seeds')
+print(f'  Model A  avg_shots={sum(a_vals)/len(a_vals):.2f}  wins=${wins_a}/${n}')
+print(f'  Model B  avg_shots={sum(b_vals)/len(b_vals):.2f}  wins=${wins_b}/${n}')
+print('============================================================')
+"
