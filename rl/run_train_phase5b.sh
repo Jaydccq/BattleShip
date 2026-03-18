@@ -35,12 +35,12 @@ echo "Loading Phase 5a best model from: ${PRETRAINED}"
 
 PYTHONUNBUFFERED=1 python -m training.train \
   --load_model "${PRETRAINED}" \
-  --total_timesteps 5000000 \
+  --total_timesteps 1500000 \
   --n_envs 64 \
-  --lr 2e-5 \
+  --lr 1e-5 \
   --n_steps 512 \
   --batch_size 1024 \
-  --n_epochs 3 \
+  --n_epochs 2 \
   --gamma 0.995 \
   --clip_range 0.05 \
   --ent_coef 0.002 \
@@ -57,3 +57,9 @@ PYTHONUNBUFFERED=1 python -m training.train \
   --model_dir "${AUTODL_ROOT}/battleship_models_phase5b" \
   --log_dir "${LOG_DIR}/phase5b" \
   2>&1 | tee "${TRAIN_LOG}"
+
+echo ""
+echo "=== Phase 5b probe done. Evaluate: ==="
+echo "  python -m evaluation.evaluate --model_path ${AUTODL_ROOT}/battleship_models_phase5b/best_model/best_model --no_fire_only"
+echo "If best_model beats Phase 5a (< 116.4 shots), extend to 5M:"
+echo "  PRETRAINED=${AUTODL_ROOT}/battleship_models_phase5b/best_model/best_model total_timesteps=5000000 bash rl/run_train_phase5b.sh"

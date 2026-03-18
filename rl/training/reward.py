@@ -106,10 +106,11 @@ REWARD_PRESETS = {
         "reward_sonar_ship": 0.15,
         "reward_sonar_info_gain": 0.0,
     },
-    # Phase 5b: information-gain sonar reward.
-    # Replaces flat ship-square bonus with new_unknown_cells * density bonus,
-    # directly rewarding scanning uncharted high-density regions.
-    # Only activate if efficiency_v2 shows improvement over efficiency.
+    # Phase 5b: information-gain sonar reward (conservative probe).
+    # Adds new_unknown_cells * density bonus on top of the flat ship bonus
+    # rather than replacing it. reward_sonar_info_gain=0.2 keeps the bonus
+    # magnitude comparable to the old 0.15 * total_ship_squares signal.
+    # Only run if Phase 5a best_model beats Phase 4 across multiple seeds.
     "efficiency_v2_infogain": {
         "reward_hit": 1.0,
         "reward_sink": 3.0,
@@ -119,8 +120,8 @@ REWARD_PRESETS = {
         "reward_step": -0.02,
         "reward_sonar": -0.25,
         "reward_adjacency": 0.0,
-        "reward_sonar_ship": 0.0,
-        "reward_sonar_info_gain": 1.0,
+        "reward_sonar_ship": 0.15,
+        "reward_sonar_info_gain": 0.2,
     },
     # Stage 1 after BC: recover sonar/target behavior without rewarding
     # extra local misses around existing hits.
