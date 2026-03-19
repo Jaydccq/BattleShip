@@ -24,7 +24,7 @@ param(
     [int]$EvalFreq = 20000,
     [int]$EvalEpisodes = 20,
     [int]$Seed = 42,
-    [string]$Device = "auto",
+    [string]$Device = "smart",
     [string]$BestRunPath = "best_run.json",
     [bool]$UseSubproc = $false,
     [bool]$FireOnly = $false,

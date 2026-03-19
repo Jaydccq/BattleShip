@@ -33,6 +33,54 @@ def linear_schedule(initial_value):
     return func
 
 
+def _resolve_training_device(
+    requested_device: str,
+    *,
+    load_model: str,
+    max_wall_time_seconds: float,
+    total_timesteps: int,
+    n_envs: int,
+    n_steps: int,
+    batch_size: int,
+    n_epochs: int,
+) -> tuple[str, str]:
+    requested = (requested_device or "auto").lower()
+
+    if requested == "cpu":
+        return "cpu", "explicit CPU request"
+    if requested == "cuda":
+        if not torch.cuda.is_available():
+            raise ValueError("CUDA requested explicitly, but torch.cuda.is_available() is False")
+        return "cuda", "explicit CUDA request"
+    if requested not in {"auto", "smart"}:
+        raise ValueError(f"Unsupported device mode: {requested_device}")
+
+    if not torch.cuda.is_available():
+        return "cpu", "CUDA is unavailable on this machine"
+
+    rollout_batch = max(1, n_envs * n_steps)
+    tiny_scratch_run = (
+        not load_model
+        and max_wall_time_seconds <= 0
+        and total_timesteps <= 200_000
+        and rollout_batch <= 256
+        and batch_size <= 64
+        and n_epochs <= 1
+    )
+    if tiny_scratch_run:
+        return "cpu", "tiny scratch run where CPU avoids GPU launch and transfer overhead"
+
+    wall_clock_optimized_run = bool(load_model) or max_wall_time_seconds > 0
+    update_heavy_run = rollout_batch >= 512 or batch_size >= 128 or n_epochs >= 2
+    if wall_clock_optimized_run and update_heavy_run:
+        return (
+            "cuda",
+            "time-budgeted or finetuning run where wall-clock policy quality matters more than raw CPU rollout throughput",
+        )
+
+    return "cuda", "CUDA is available and the PPO update workload is large enough to benefit from GPU acceleration"
+
+
 class ResBlock(nn.Module):
     def __init__(self, channels):
         super().__init__()
@@ -248,6 +296,21 @@ def train(
         learning_rate = lr
         print(f"LR schedule: constant {lr}")
 
+    resolved_device, device_reason = _resolve_training_device(
+        device,
+        load_model=load_model,
+        max_wall_time_seconds=max_wall_time_seconds,
+        total_timesteps=total_timesteps,
+        n_envs=n_envs,
+        n_steps=n_steps,
+        batch_size=batch_size,
+        n_epochs=n_epochs,
+    )
+    print(f"Device request: {device}")
+    print(f"Resolved device: {resolved_device}")
+    print(f"Device rationale: {device_reason}")
+    print("Environment stepping stays on CPU; the selected device only affects PPO policy/value updates.")
+
     VecEnvCls = SubprocVecEnv if use_subproc else DummyVecEnv
     print(f"Creating {n_envs} environments ({'SubprocVecEnv' if use_subproc else 'DummyVecEnv'})...")
     train_env_fns = [
@@ -291,7 +354,7 @@ def train(
             vf_coef=vf_coef,
             verbose=1,
             tensorboard_log=log_dir,
-            device=device,
+            device=resolved_device,
             seed=seed,
             policy_kwargs=policy_kwargs,
         )
@@ -372,7 +435,7 @@ def train(
             vf_coef=vf_coef,
             verbose=1,
             tensorboard_log=log_dir,
-            device=device,
+            device=resolved_device,
             seed=seed,
             policy_kwargs=policy_kwargs,
         )
@@ -519,6 +582,7 @@ def train(
         "batch_size": int(batch_size),
         "n_steps": int(n_steps),
         "device": str(model.device),
+        "requested_device": str(device),
     }
     _write_summary(summary_path, summary)
     print("Training summary:")
@@ -598,8 +662,8 @@ def parse_args():
     p.add_argument("--experiment_tag", type=str, default="",
                     help="Optional experiment label stored in the training summary")
     p.add_argument("--device", type=str, default="auto",
-                    choices=["auto", "cpu", "cuda"],
-                    help="Torch device selection for PPO policy/value network")
+                    choices=["auto", "smart", "cpu", "cuda"],
+                    help="Device selection for PPO policy/value updates; 'auto'/'smart' use repo-specific heuristics")
     return p.parse_args()
 
 
