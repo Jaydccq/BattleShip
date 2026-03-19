@@ -13,3 +13,7 @@ rl/.idea/
 /rl/research/results.tsv
 /rl/research/best_run.json
 /rl/research/runs/
+/rl/.venv/
+/rl/.tmp/
+/rl/.hf-home/
+/rl/.env.local

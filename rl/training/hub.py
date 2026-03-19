@@ -1,11 +1,29 @@
 import os
 import tempfile
 
-from huggingface_sb3 import push_to_hub as _hf_push, load_from_hub
+RL_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HF_HOME_DEFAULT = os.path.join(RL_ROOT, ".hf-home")
+HF_HUB_CACHE_DEFAULT = os.path.join(HF_HOME_DEFAULT, "hub")
+
+
+def _configure_hf_cache() -> None:
+    if "HF_HOME" not in os.environ:
+        os.environ["HF_HOME"] = HF_HOME_DEFAULT
+    if "HUGGINGFACE_HUB_CACHE" not in os.environ:
+        os.environ["HUGGINGFACE_HUB_CACHE"] = HF_HUB_CACHE_DEFAULT
+    os.makedirs(os.environ["HF_HOME"], exist_ok=True)
+    os.makedirs(os.environ["HUGGINGFACE_HUB_CACHE"], exist_ok=True)
+
+
+_configure_hf_cache()
+
+from huggingface_sb3 import push_to_hub as _hf_push
 from sb3_contrib import MaskablePPO
-from huggingface_hub import HfApi
+from huggingface_hub import HfApi, hf_hub_download
 from gymnasium import spaces
 import numpy as np
+
+from training.policy import make_cnn_policy_kwargs
 
 
 def _generate_model_card(repo_id, training_config: dict | None = None,eval_results: dict | None = None) -> str:
@@ -74,6 +92,7 @@ def _generate_model_card(repo_id, training_config: dict | None = None,eval_resul
 
 def _inference_custom_objects() -> dict:
     return {
+        "policy_kwargs": make_cnn_policy_kwargs(features_dim=256),
         "_last_obs": None,
         "_last_episode_starts": None,
         "_last_original_obs": None,
@@ -86,6 +105,32 @@ def _inference_custom_objects() -> dict:
 
 def load_model_for_inference(model_path: str) -> MaskablePPO:
     return MaskablePPO.load(model_path, custom_objects=_inference_custom_objects())
+
+
+def download_checkpoint_from_hub(
+    repo_id: str = "Hanks1234/battleship-ppo",
+    filename: str = "final_model.zip",
+    verbose: bool = True,
+) -> str:
+    if verbose:
+        print(f"Downloading model checkpoint from {repo_id}/{filename}...")
+    local_repo_dir = os.path.join(
+        os.environ["HF_HOME"],
+        "downloads",
+        repo_id.replace("/", "--"),
+    )
+    os.makedirs(local_repo_dir, exist_ok=True)
+    checkpoint = hf_hub_download(
+        repo_id=repo_id,
+        filename=filename,
+        library_name="huggingface-sb3",
+        library_version="2.1",
+        cache_dir=os.environ["HUGGINGFACE_HUB_CACHE"],
+        local_dir=local_repo_dir,
+    )
+    if verbose:
+        print(f"Checkpoint ready at: {checkpoint}")
+    return checkpoint
 
 
 def push_model_to_hub(
@@ -141,7 +186,11 @@ def push_model_to_hub(
 
 def load_model_from_hub(repo_id: str = "Hanks1234/battleship-ppo",filename: str = "final_model.zip",) -> MaskablePPO:
     print(f"Loading model from {repo_id}/{filename}...")
-    checkpoint = load_from_hub(repo_id=repo_id, filename=filename)
+    checkpoint = download_checkpoint_from_hub(
+        repo_id=repo_id,
+        filename=filename,
+        verbose=False,
+    )
     model = load_model_for_inference(checkpoint)
     print("Model loaded successfully.")
     return model

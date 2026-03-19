@@ -1,0 +1,9 @@
+Reward preset: efficiency_v2_infogain
+Reward parameters: {'reward_hit': 1.0, 'reward_sink': 3.0, 'reward_win': 10.0, 'reward_miss': -0.45, 'reward_repeat': -2.0, 'reward_step': -0.02, 'reward_sonar': -0.25, 'reward_adjacency': 0.0, 'reward_sonar_ship': 0.15, 'reward_sonar_info_gain': 0.2}
+Enemy move: prob=0.02, max=3
+Fire only: False
+LR schedule: constant 1e-05
+Creating 4 environments (DummyVecEnv)...
+Reward normalization: ON (clip=10.0)
+Loading pretrained model from: C:\Users\18050\Desktop\BattleShip\rl\research\mar18_phase5b_30min_runs\20260318-201503-mar18-phase5b-30min-nepoch1-entfinal0002\model\best_model\best_model
+Using cuda device

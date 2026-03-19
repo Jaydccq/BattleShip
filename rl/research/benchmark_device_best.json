@@ -1,0 +1,8 @@
+{
+  "best_eval_mean_shots": 113.4,
+  "best_model_path": "C:\\Users\\18050\\Desktop\\BattleShip\\rl\\research\\benchmark_device_runs\\20260319-023053-bench-device-cuda\\model\\best_model\\best_model",
+  "elapsed_seconds": 120.00421220000135,
+  "experiment": "20260319-023053-bench-device-cuda",
+  "final_model_path": "C:\\Users\\18050\\Desktop\\BattleShip\\rl\\research\\benchmark_device_runs\\20260319-023053-bench-device-cuda\\model\\final_model",
+  "summary_path": "C:\\Users\\18050\\Desktop\\BattleShip\\rl\\research\\benchmark_device_runs\\20260319-023053-bench-device-cuda\\summary.json"
+}

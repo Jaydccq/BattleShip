@@ -1,0 +1,9 @@
+{
+    "batch_tag":  "mar18-c2-entfinal0001",
+    "workers":  2,
+    "baseline_model":  "C:\\Users\\18050\\Desktop\\BattleShip\\rl\\research\\mar18_phase5b_30min_runs\\20260318-201503-mar18-phase5b-30min-nepoch1-entfinal0002\\model\\best_model\\best_model",
+    "previous_best_eval_mean_shots":  109.6,
+    "winner_experiment":  "mar18-c2-entfinal0001-w01",
+    "winner_best_eval_mean_shots":  111.8,
+    "aggregate_results_tsv":  "C:\\Users\\18050\\Desktop\\BattleShip\\rl\\research\\mar18_phase5b_30min_results.tsv"
+}

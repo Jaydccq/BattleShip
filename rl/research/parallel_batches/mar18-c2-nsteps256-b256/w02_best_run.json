@@ -1,0 +1,8 @@
+{
+  "best_eval_mean_shots": 112.6,
+  "best_model_path": "C:\\Users\\18050\\Desktop\\BattleShip\\rl\\research\\parallel_batches\\mar18-c2-nsteps256-b256\\w02_runs\\20260318-234830-mar18-c2-nsteps256-b256-w02\\model\\best_model\\best_model",
+  "elapsed_seconds": 1800.0030158999944,
+  "experiment": "20260318-234830-mar18-c2-nsteps256-b256-w02",
+  "final_model_path": "C:\\Users\\18050\\Desktop\\BattleShip\\rl\\research\\parallel_batches\\mar18-c2-nsteps256-b256\\w02_runs\\20260318-234830-mar18-c2-nsteps256-b256-w02\\model\\final_model",
+  "summary_path": "C:\\Users\\18050\\Desktop\\BattleShip\\rl\\research\\parallel_batches\\mar18-c2-nsteps256-b256\\w02_runs\\20260318-234830-mar18-c2-nsteps256-b256-w02\\summary.json"
+}

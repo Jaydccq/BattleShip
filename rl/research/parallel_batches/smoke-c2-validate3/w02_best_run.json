@@ -1,0 +1,8 @@
+{
+  "best_eval_mean_shots": 118.2,
+  "best_model_path": "C:\\Users\\18050\\Desktop\\BattleShip\\rl\\research\\parallel_batches\\smoke-c2-validate3\\w02_runs\\20260318-213038-smoke-c2-validate3-w02\\model\\best_model\\best_model",
+  "elapsed_seconds": 30.009348200001114,
+  "experiment": "20260318-213038-smoke-c2-validate3-w02",
+  "final_model_path": "C:\\Users\\18050\\Desktop\\BattleShip\\rl\\research\\parallel_batches\\smoke-c2-validate3\\w02_runs\\20260318-213038-smoke-c2-validate3-w02\\model\\final_model",
+  "summary_path": "C:\\Users\\18050\\Desktop\\BattleShip\\rl\\research\\parallel_batches\\smoke-c2-validate3\\w02_runs\\20260318-213038-smoke-c2-validate3-w02\\summary.json"
+}

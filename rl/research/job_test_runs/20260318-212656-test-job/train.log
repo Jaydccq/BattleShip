@@ -1,0 +1,20 @@
+Reward preset: efficiency_v2_infogain
+Reward parameters: {'reward_hit': 1.0, 'reward_sink': 3.0, 'reward_win': 10.0, 'reward_miss': -0.45, 'reward_repeat': -2.0, 'reward_step': -0.02, 'reward_sonar': -0.25, 'reward_adjacency': 0.0, 'reward_sonar_ship': 0.15, 'reward_sonar_info_gain': 0.2}
+Enemy move: prob=0.02, max=3
+Fire only: False
+LR schedule: constant 1e-05
+Creating 8 environments (DummyVecEnv)...
+Reward normalization: ON (clip=10.0)
+Creating MaskablePPO with policy: CnnPolicy
+Using cuda device
+Wall-clock budget: 1.0s
+Start training...
+Device: cuda
+--------------------------------------------------
+Logging to C:\Users\18050\Desktop\BattleShip\rl\research\job_test_runs\20260318-212656-test-job\logs\MaskablePPO_1
+Stopping training after 1.0s (budget: 1.0s)
+Training completed. Final model saved to: C:\Users\18050\Desktop\BattleShip\rl\research\job_test_runs\20260318-212656-test-job\model\final_model
+VecNormalize stats saved to: C:\Users\18050\Desktop\BattleShip\rl\research\job_test_runs\20260318-212656-test-job\model\vec_normalize.pkl
+Training summary:
+  completed_timesteps=192, elapsed_seconds=1.0
+  summary_path=C:\Users\18050\Desktop\BattleShip\rl\research\job_test_runs\20260318-212656-test-job\summary.json

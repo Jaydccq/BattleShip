@@ -1,0 +1,13 @@
+=== RL Autoresearch ===
+python       : C:\Users\18050\Desktop\BattleShip\rl\.venv\Scripts\python.exe
+tag          : formal-phase5b-baseline
+baseline     : C:\Users\18050\Desktop\BattleShip\rl\.hf-home\downloads\Hanks1234--battleship-ppo-phase5b\final_model.zip
+time_budget  : 900 s
+reward       : efficiency_v2_infogain
+n_envs       : 4
+n_steps      : 128
+batch_size   : 128
+eval         : every 10000 steps x 10 episodes
+results_tsv  : formal_phase5b_results.tsv
+runs_dir     : formal_phase5b_runs
+

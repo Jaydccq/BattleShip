@@ -1,0 +1,3 @@
+timestamp	experiment	best_eval_mean_shots	last_eval_mean_shots	elapsed_seconds	status	description	command
+20260318-212624	smoke-c2-validate-w01				crash	parallel batch smoke-c2-validate w01 launcher failed	launcher stdout=C:\Users\18050\Desktop\BattleShip\rl\research\parallel_batches\smoke-c2-validate\w01.launcher.out.log stderr=C:\Users\18050\Desktop\BattleShip\rl\research\parallel_batches\smoke-c2-validate\w01.launcher.err.log
+20260318-212625	smoke-c2-validate-w02				crash	parallel batch smoke-c2-validate w02 launcher failed	launcher stdout=C:\Users\18050\Desktop\BattleShip\rl\research\parallel_batches\smoke-c2-validate\w02.launcher.out.log stderr=C:\Users\18050\Desktop\BattleShip\rl\research\parallel_batches\smoke-c2-validate\w02.launcher.err.log

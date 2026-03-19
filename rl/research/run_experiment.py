@@ -63,6 +63,15 @@ def parse_args():
         default=sys.executable,
         help="Python executable to launch training with",
     )
+    parser.add_argument(
+        "--best_run_path",
+        type=str,
+        default="best_run.json",
+        help=(
+            "Path to the JSON file updated when a run improves the tracked best; "
+            "relative to this folder. Pass an empty string to disable best-run writes."
+        ),
+    )
     args, train_args = parser.parse_known_args()
     if train_args and train_args[0] == "--":
         train_args = train_args[1:]
@@ -136,7 +145,11 @@ def main() -> int:
     log_dir = exp_dir / "logs"
     summary_path = exp_dir / "summary.json"
     train_log = exp_dir / "train.log"
-    best_run_path = research_dir / "best_run.json"
+    best_run_path = (
+        _resolve_local_path(research_dir, args.best_run_path)
+        if args.best_run_path.strip()
+        else None
+    )
     cache_dir = exp_dir / ".cache"
     mplconfig_dir = exp_dir / ".mplconfig"
 
@@ -190,7 +203,7 @@ def main() -> int:
     else:
         status = "discard"
 
-    if status == "keep" and summary is not None:
+    if status == "keep" and summary is not None and best_run_path is not None:
         best_run = {
             "experiment": experiment_id,
             "best_eval_mean_shots": float(metric),
@@ -199,6 +212,7 @@ def main() -> int:
             "final_model_path": summary.get("final_model_path", ""),
             "summary_path": str(summary_path),
         }
+        best_run_path.parent.mkdir(parents=True, exist_ok=True)
         with best_run_path.open("w", encoding="utf-8") as f:
             json.dump(best_run, f, indent=2, sort_keys=True)
             f.write("\n")

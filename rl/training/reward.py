@@ -123,6 +123,49 @@ REWARD_PRESETS = {
         "reward_sonar_ship": 0.15,
         "reward_sonar_info_gain": 0.2,
     },
+    # Variant: keep information-gain sonar shaping but remove the flat
+    # ship-count bonus, so scans are rewarded only for uncovering new
+    # high-density areas rather than re-confirming already likely regions.
+    "efficiency_v2_infogain_pure": {
+        "reward_hit": 1.0,
+        "reward_sink": 3.0,
+        "reward_win": 10.0,
+        "reward_miss": -0.45,
+        "reward_repeat": -2.0,
+        "reward_step": -0.02,
+        "reward_sonar": -0.25,
+        "reward_adjacency": 0.0,
+        "reward_sonar_ship": 0.0,
+        "reward_sonar_info_gain": 0.2,
+    },
+    # Variant: slightly stronger information-gain shaping while keeping the
+    # flat ship-count bonus that proved useful in the original Phase 5b preset.
+    "efficiency_v2_infogain_025": {
+        "reward_hit": 1.0,
+        "reward_sink": 3.0,
+        "reward_win": 10.0,
+        "reward_miss": -0.45,
+        "reward_repeat": -2.0,
+        "reward_step": -0.02,
+        "reward_sonar": -0.25,
+        "reward_adjacency": 0.0,
+        "reward_sonar_ship": 0.15,
+        "reward_sonar_info_gain": 0.25,
+    },
+    # Variant: slightly stronger per-step pressure while keeping the
+    # best-performing Phase 5b info-gain structure unchanged otherwise.
+    "efficiency_v2_infogain_step0025": {
+        "reward_hit": 1.0,
+        "reward_sink": 3.0,
+        "reward_win": 10.0,
+        "reward_miss": -0.45,
+        "reward_repeat": -2.0,
+        "reward_step": -0.025,
+        "reward_sonar": -0.25,
+        "reward_adjacency": 0.0,
+        "reward_sonar_ship": 0.15,
+        "reward_sonar_info_gain": 0.2,
+    },
     # Stage 1 after BC: recover sonar/target behavior without rewarding
     # extra local misses around existing hits.
     "bc_restore": {

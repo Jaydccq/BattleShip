@@ -23,6 +23,7 @@ from training.callbacks import (
     EntropyCoefficientCallback,
     TimeBudgetCallback,
 )
+from training.policy import make_cnn_policy_kwargs
 from training.reward import REWARD_PRESETS
 
 
@@ -160,6 +161,19 @@ def _write_summary(summary_path: str, summary: dict) -> None:
 def _mask_fn(env: gym.Env) -> np.ndarray:
     return env.unwrapped.action_masks()
 
+
+def _pretrained_custom_objects() -> dict:
+    return {
+        "policy_kwargs": make_cnn_policy_kwargs(features_dim=256),
+        "observation_space": gym.spaces.Box(
+            low=0.0,
+            high=1.0,
+            shape=(11, 20, 10),
+            dtype=np.float32,
+        ),
+        "action_space": gym.spaces.Discrete(400),
+    }
+
 def make_env(seed, reward_kwargs, env_kwargs=None):
     env_kwargs = env_kwargs or {}
     def _init():
@@ -210,6 +224,7 @@ def train(
     max_wall_time_seconds: float = 0.0,
     summary_path: str = "",
     experiment_tag: str = "",
+    device: str = "auto",
 ) -> MaskablePPO:
     train_started_at = time.monotonic()
     os.makedirs(model_dir, exist_ok=True)
@@ -257,11 +272,7 @@ def train(
 
     policy_kwargs = {}
     if policy == "CnnPolicy":
-        policy_kwargs["features_extractor_class"] = BattleshipCNN
-        policy_kwargs["features_extractor_kwargs"] = {"features_dim": 256}
-        policy_kwargs["normalize_images"] = False
-        # Separate actor/critic MLPs after shared CNN features
-        policy_kwargs["net_arch"] = dict(pi=[128, 64], vf=[128, 64])
+        policy_kwargs = make_cnn_policy_kwargs(features_dim=256)
 
     if load_model:
         print(f"Loading pretrained model from: {load_model}")
@@ -280,12 +291,18 @@ def train(
             vf_coef=vf_coef,
             verbose=1,
             tensorboard_log=log_dir,
-            device="auto",
+            device=device,
             seed=seed,
             policy_kwargs=policy_kwargs,
         )
         # Transfer compatible weights from pretrained model
-        pretrained = MaskablePPO.load(load_model, device="auto")
+        # Load checkpoint weights on CPU first, then copy into the live model.
+        # This is more stable on Windows and avoids wasting GPU memory during init.
+        pretrained = MaskablePPO.load(
+            load_model,
+            device="cpu",
+            custom_objects=_pretrained_custom_objects(),
+        )
         new_state = model.policy.state_dict()
         pretrained_state = pretrained.policy.state_dict()
         transferred, skipped, partial = 0, 0, 0
@@ -355,7 +372,7 @@ def train(
             vf_coef=vf_coef,
             verbose=1,
             tensorboard_log=log_dir,
-            device="auto",
+            device=device,
             seed=seed,
             policy_kwargs=policy_kwargs,
         )
@@ -501,6 +518,7 @@ def train(
         "lr": float(lr),
         "batch_size": int(batch_size),
         "n_steps": int(n_steps),
+        "device": str(model.device),
     }
     _write_summary(summary_path, summary)
     print("Training summary:")
@@ -579,6 +597,9 @@ def parse_args():
                     help="Write a JSON training summary to this path")
     p.add_argument("--experiment_tag", type=str, default="",
                     help="Optional experiment label stored in the training summary")
+    p.add_argument("--device", type=str, default="auto",
+                    choices=["auto", "cpu", "cuda"],
+                    help="Torch device selection for PPO policy/value network")
     return p.parse_args()
 
 

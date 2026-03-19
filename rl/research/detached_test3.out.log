@@ -1,0 +1,11 @@
+=== RL Autoresearch Parallel Batch ===
+batch_tag    : detached-test3-10s
+baseline     : C:\Users\18050\Desktop\BattleShip\rl\research\mar18_phase5b_30min_runs\20260318-201503-mar18-phase5b-30min-nepoch1-entfinal0002\model\best_model\best_model
+workers (c)  : 1
+n_envs each  : 4
+n_epochs     : 1
+reward       : efficiency_v2_infogain
+device       : cuda
+master_tsv   : detached_test3_results.tsv
+
+launched     : w01 seed=42 job=1

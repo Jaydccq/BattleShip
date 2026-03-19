@@ -91,6 +91,9 @@ The repository now includes an `autoresearch`-inspired loop for Battleship PPO t
 - an experiment runner at `rl/research/run_experiment.py`
 - a reusable agent/human workflow in `rl/research_program.md`
 
+For this Windows workstation, prefer the local setup and runner documented in
+`rl/WINDOWS_AUTORESEARCH.md` instead of the legacy `AutoDL` shell scripts.
+
 Example baseline run:
 
 ```bash

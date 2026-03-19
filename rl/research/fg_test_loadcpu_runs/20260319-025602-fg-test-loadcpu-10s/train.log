@@ -1,0 +1,116 @@
+Reward preset: efficiency_v2_infogain
+Reward parameters: {'reward_hit': 1.0, 'reward_sink': 3.0, 'reward_win': 10.0, 'reward_miss': -0.45, 'reward_repeat': -2.0, 'reward_step': -0.02, 'reward_sonar': -0.25, 'reward_adjacency': 0.0, 'reward_sonar_ship': 0.15, 'reward_sonar_info_gain': 0.2}
+Enemy move: prob=0.02, max=3
+Fire only: False
+LR schedule: constant 1e-05
+Creating 4 environments (DummyVecEnv)...
+Reward normalization: ON (clip=10.0)
+Loading pretrained model from: C:\Users\18050\Desktop\BattleShip\rl\research\mar18_phase5b_30min_runs\20260318-201503-mar18-phase5b-30min-nepoch1-entfinal0002\model\best_model\best_model
+Using cuda device
+  Transferred 102, partial 0, skipped 0
+Pretrained weights loaded successfully.
+Wall-clock budget: 10.0s
+Start training...
+Device: cuda
+--------------------------------------------------
+Logging to C:\Users\18050\Desktop\BattleShip\rl\research\fg_test_loadcpu_runs\20260319-025602-fg-test-loadcpu-10s\logs\MaskablePPO_1
+---------------------------------
+| rollout/           |          |
+|    ep_len_mean     | 111      |
+|    ep_rew_mean     | 50.8     |
+| time/              |          |
+|    fps             | 219      |
+|    iterations      | 1        |
+|    time_elapsed    | 2        |
+|    total_timesteps | 512      |
+---------------------------------
+-----------------------------------------
+| rollout/                |             |
+|    ep_len_mean          | 120         |
+|    ep_rew_mean          | 45.9        |
+| time/                   |             |
+|    fps                  | 224         |
+|    iterations           | 2           |
+|    time_elapsed         | 4           |
+|    total_timesteps      | 1024        |
+| train/                  |             |
+|    approx_kl            | 0.020520436 |
+|    clip_fraction        | 0.678       |
+|    clip_range           | 0.05        |
+|    entropy_loss         | -2.09       |
+|    explained_variance   | 0.715       |
+|    learning_rate        | 1e-05       |
+|    loss                 | 0.43        |
+|    n_updates            | 1           |
+|    policy_gradient_loss | 0.0324      |
+|    value_loss           | 0.742       |
+-----------------------------------------
+-----------------------------------------
+| rollout/                |             |
+|    ep_len_mean          | 120         |
+|    ep_rew_mean          | 46          |
+| time/                   |             |
+|    fps                  | 242         |
+|    iterations           | 3           |
+|    time_elapsed         | 6           |
+|    total_timesteps      | 1536        |
+| train/                  |             |
+|    approx_kl            | 0.024837524 |
+|    clip_fraction        | 0.682       |
+|    clip_range           | 0.05        |
+|    entropy_loss         | -2.28       |
+|    explained_variance   | 0.909       |
+|    learning_rate        | 1e-05       |
+|    loss                 | 0.0917      |
+|    n_updates            | 2           |
+|    policy_gradient_loss | 0.0413      |
+|    value_loss           | 0.14        |
+-----------------------------------------
+-----------------------------------------
+| rollout/                |             |
+|    ep_len_mean          | 119         |
+|    ep_rew_mean          | 46.4        |
+| time/                   |             |
+|    fps                  | 246         |
+|    iterations           | 4           |
+|    time_elapsed         | 8           |
+|    total_timesteps      | 2048        |
+| train/                  |             |
+|    approx_kl            | 0.024666086 |
+|    clip_fraction        | 0.684       |
+|    clip_range           | 0.05        |
+|    entropy_loss         | -2.26       |
+|    explained_variance   | 0.895       |
+|    learning_rate        | 1e-05       |
+|    loss                 | 0.0894      |
+|    n_updates            | 3           |
+|    policy_gradient_loss | 0.0365      |
+|    value_loss           | 0.0893      |
+-----------------------------------------
+------------------------------------------
+| rollout/                |              |
+|    ep_len_mean          | 128          |
+|    ep_rew_mean          | 43           |
+| time/                   |              |
+|    fps                  | 250          |
+|    iterations           | 5            |
+|    time_elapsed         | 10           |
+|    total_timesteps      | 2560         |
+| train/                  |              |
+|    approx_kl            | 0.0133056175 |
+|    clip_fraction        | 0.635        |
+|    clip_range           | 0.05         |
+|    entropy_loss         | -2.16        |
+|    explained_variance   | 0.872        |
+|    learning_rate        | 1e-05        |
+|    loss                 | 0.0881       |
+|    n_updates            | 4            |
+|    policy_gradient_loss | 0.0177       |
+|    value_loss           | 0.155        |
+------------------------------------------
+Stopping training after 10.1s (budget: 10.0s)
+Training completed. Final model saved to: C:\Users\18050\Desktop\BattleShip\rl\research\fg_test_loadcpu_runs\20260319-025602-fg-test-loadcpu-10s\model\final_model
+VecNormalize stats saved to: C:\Users\18050\Desktop\BattleShip\rl\research\fg_test_loadcpu_runs\20260319-025602-fg-test-loadcpu-10s\model\vec_normalize.pkl
+Training summary:
+  completed_timesteps=2564, elapsed_seconds=10.1
+  summary_path=C:\Users\18050\Desktop\BattleShip\rl\research\fg_test_loadcpu_runs\20260319-025602-fg-test-loadcpu-10s\summary.json

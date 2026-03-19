@@ -1,0 +1,16 @@
+=== RL Autoresearch ===
+python       : C:\Users\18050\Desktop\BattleShip\rl\.venv\Scripts\python.exe
+tag          : detached-test4-10s
+baseline     : C:\Users\18050\Desktop\BattleShip\rl\research\mar18_phase5b_30min_runs\20260318-201503-mar18-phase5b-30min-nepoch1-entfinal0002\model\best_model\best_model
+time_budget  : 10 s
+reward       : efficiency_v2_infogain
+n_envs       : 4
+n_steps      : 128
+batch_size   : 128
+seed         : 42
+device       : cuda
+eval         : every 5000 steps x 5 episodes
+results_tsv  : detached_test4_results.tsv
+runs_dir     : detached_test4_runs
+best_run     : detached_test4_best.json
+
