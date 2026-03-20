@@ -7,10 +7,13 @@ For this workstation, use the local PowerShell flow below instead.
 ## What This Machine Looks Like
 
 - OS shell: PowerShell
+- Workstation: `ASUSTeK COMPUTER INC. ROG Zephyrus M15 GU502LV_GU502LV`
+- CPU: `Intel(R) Core(TM) i7-10875H CPU @ 2.30GHz` (`8` physical cores / `16` logical processors)
+- RAM: `39.8 GiB`
 - Default Python on PATH: `C:\Python314\python.exe` (`3.14.3`)
-- GPU: `NVIDIA GeForce RTX 2060` with `6144 MiB` VRAM
+- Discrete GPU: `NVIDIA GeForce RTX 2060` with `6144 MiB` VRAM
+- Integrated GPU: `Intel(R) UHD Graphics`
 - NVIDIA driver / CUDA runtime: `572.70` / `12.8`
-- Logical processors visible to PowerShell: `16`
 - `uv` and `conda` are not on `PATH`
 
 ## Why The New Local Scripts Exist
@@ -133,7 +136,7 @@ This script uses a PowerShell `for` loop to launch multiple independent training
 
 Why `c=2` here:
 
-- the machine has `16` logical CPU threads, so two Python trainers are safe
+- the machine has `8` physical CPU cores, `16` logical CPU threads, and `39.8 GiB` RAM, so two Python trainers are safe
 - the GPU is only `6 GB`, so `2` concurrent PPO jobs is a safer starting point than `3+`
 - this raises CPU and memory usage without relying on Windows subprocess vector-env plumbing
 

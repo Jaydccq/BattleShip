@@ -17,3 +17,12 @@ rl/.idea/
 /rl/.tmp/
 /rl/.hf-home/
 /rl/.env.local
+
+# RL research artifacts: keep lightweight summaries/logs, ignore bulky checkpoints.
+/rl/research/manual_runs/**
+!/rl/research/manual_runs/**/
+!/rl/research/manual_runs/**/summary.json
+/rl/research/strategy_search_runs/**
+!/rl/research/strategy_search_runs/**/
+!/rl/research/strategy_search_runs/**/summary.json
+!/rl/research/strategy_search_runs/**/train.log

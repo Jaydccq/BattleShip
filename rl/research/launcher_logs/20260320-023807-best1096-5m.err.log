@@ -1,0 +1,5 @@
+C:\Users\18050\Desktop\BattleShip\rl\run_autoresearch.ps1 : 无法处理对参数“UseSubproc”的参数转换。无法将值“System.St
+ring”转换为类型“System.Boolean”。布尔参数仅接受布尔值和数字，例如 $True、$False、1 或 0。
+    + CategoryInfo          : InvalidData: (:) [run_autoresearch.ps1]，ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : ParameterArgumentTransformationError,run_autoresearch.ps1
+ 
