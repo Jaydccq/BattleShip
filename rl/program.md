@@ -12,16 +12,21 @@ Before starting, work with the user to:
 1. **Agree on a run tag**: propose a tag based on today's date (e.g. `mar18`).
    The branch `autoresearch/<tag>` must not already exist.
 2. **Create the branch**: `git checkout -b autoresearch/<tag>` from current main.
-3. **Read context files** (do not modify these):
+3. **Review git history and prior attempts before planning anything new**:
+   - inspect the current branch plus relevant local and remote experiment branches
+   - read the existing experiment records (`results.tsv`, research summaries, and run logs)
+   - summarize which baselines, reward presets, hyperparameter sets, and continuation ideas already won, lost, or crashed
+   - do not rerun an already-losing path unless there is a concrete new reason
+4. **Read context files** (do not modify these):
    - `training/reward.py` — reward presets
    - `battleship_env/env.py` — environment, sonar/reward logic
    - `training/callbacks.py` — TimeBudgetCallback (controls run duration)
    - `training/train.py` — training entry point, argparse
-4. **Identify the baseline model**: the current best checkpoint to start from.
+5. **Identify the baseline model**: the current best checkpoint to start from.
    Default: `/root/autodl-tmp/battleship_models_phase5a/best_model/best_model`
    Confirm this path with the user before starting.
-5. **Initialize results.tsv**: create it with just the header row (see format below).
-6. **Confirm** setup looks good, then begin.
+6. **Initialize results.tsv**: create it with just the header row (see format below).
+7. **Confirm** setup looks good, then begin.
 
 ---
 
@@ -144,7 +149,7 @@ d4e5f6g	0.00	0.0	crash	reward_sonar_info_gain 2.0 caused NaN
 
 LOOP FOREVER:
 
-1. Check current git state and which model is the current baseline.
+1. Check current git state, git history, prior recorded attempts, and which model is the current baseline.
 2. Pick one experimental idea (see "Idea space" below).
 3. Modify `training/reward.py` and/or `run_autoresearch.sh`.
 4. `git commit -m "autoresearch: <short description>"`
