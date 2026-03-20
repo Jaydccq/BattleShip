@@ -152,6 +152,34 @@ REWARD_PRESETS = {
         "reward_sonar_ship": 0.15,
         "reward_sonar_info_gain": 0.25,
     },
+    # Candidate: weaker info-gain bonus in case 0.2 slightly over-commits the
+    # policy to early sonar-driven local search.
+    "efficiency_v2_infogain_015": {
+        "reward_hit": 1.0,
+        "reward_sink": 3.0,
+        "reward_win": 10.0,
+        "reward_miss": -0.45,
+        "reward_repeat": -2.0,
+        "reward_step": -0.02,
+        "reward_sonar": -0.25,
+        "reward_adjacency": 0.0,
+        "reward_sonar_ship": 0.15,
+        "reward_sonar_info_gain": 0.15,
+    },
+    # Candidate: slightly softer miss penalty to avoid becoming too conservative
+    # after sonar narrows the search region.
+    "efficiency_v2_infogain_miss040": {
+        "reward_hit": 1.0,
+        "reward_sink": 3.0,
+        "reward_win": 10.0,
+        "reward_miss": -0.40,
+        "reward_repeat": -2.0,
+        "reward_step": -0.02,
+        "reward_sonar": -0.25,
+        "reward_adjacency": 0.0,
+        "reward_sonar_ship": 0.15,
+        "reward_sonar_info_gain": 0.2,
+    },
     # Variant: slightly stronger per-step pressure while keeping the
     # best-performing Phase 5b info-gain structure unchanged otherwise.
     "efficiency_v2_infogain_step0025": {
@@ -162,6 +190,34 @@ REWARD_PRESETS = {
         "reward_repeat": -2.0,
         "reward_step": -0.025,
         "reward_sonar": -0.25,
+        "reward_adjacency": 0.0,
+        "reward_sonar_ship": 0.15,
+        "reward_sonar_info_gain": 0.2,
+    },
+    # Candidate: slightly weaker per-step pressure to reduce premature local
+    # commitment once all sonar scans have been used.
+    "efficiency_v2_infogain_step0015": {
+        "reward_hit": 1.0,
+        "reward_sink": 3.0,
+        "reward_win": 10.0,
+        "reward_miss": -0.45,
+        "reward_repeat": -2.0,
+        "reward_step": -0.015,
+        "reward_sonar": -0.25,
+        "reward_adjacency": 0.0,
+        "reward_sonar_ship": 0.15,
+        "reward_sonar_info_gain": 0.2,
+    },
+    # Candidate: slightly cheaper sonar to preserve aggressive exploration
+    # without removing the information-gain shaping.
+    "efficiency_v2_infogain_sonar020": {
+        "reward_hit": 1.0,
+        "reward_sink": 3.0,
+        "reward_win": 10.0,
+        "reward_miss": -0.45,
+        "reward_repeat": -2.0,
+        "reward_step": -0.02,
+        "reward_sonar": -0.20,
         "reward_adjacency": 0.0,
         "reward_sonar_ship": 0.15,
         "reward_sonar_info_gain": 0.2,
