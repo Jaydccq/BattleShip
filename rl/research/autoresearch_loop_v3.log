@@ -1,0 +1,6 @@
+=== autoresearch v3 pass 1 | best=109.60 | baseline=./research/mar18_phase5b_30min_runs/20260318-201503-mar18-phase5b-30min-nepoch1-entfinal0002/model/best_model/best_model ===
+=== N_ENVS=16 N_STEPS=512 BATCH=1024 DEVICE=cuda SubprocVecEnv=1 n_epochs=4 clip=0.1 ===
+--- [02:17:04Z] preparing: baseline preset n_epochs=4 clip=0.1 (sanity) ---
+[autoresearch/mar20 64a41e7] autoresearch: baseline preset n_epochs=4 clip=0.1 (sanity)
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+commit=64a41e7 tag=20260320-021704-efficiency_v2_infogain

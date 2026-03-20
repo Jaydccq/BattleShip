@@ -1,0 +1,20 @@
+=== RECOVERY: waiting for in-flight infogain_015 workers (pids: 65857 65858) ===
+=== RECOVERY: workers done — processing results ===
+  w1: shots=CRASH sonar=3.0  |  w2: shots=CRASH sonar=3.0
+  CRASH
+HEAD is now at 0363276 autoresearch: set REWARD_PRESET sentinel for loop diffing
+=== autoloop pass 1 | best=109.60 | 2026-03-20T02:56:45Z ===
+=== 2-worker N_ENVS=8+8 cuda n_epochs=4 clip=0.1 ===
+--- [02:56:45Z] info_gain 0.20->0.25 ---
+[autoresearch/mar20 a62db7d] autoresearch: info_gain 0.20->0.25
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+  commit=a62db7d
+  pids: 67868 67869
+  w1: shots=118.5500 sonar=3.0  |  w2: shots=116.4000 sonar=3.0
+  discard 116.40 >= 109.60
+HEAD is now at 0363276 autoresearch: set REWARD_PRESET sentinel for loop diffing
+--- [03:26:50Z] info_gain 0.20->0.30 ---
+[autoresearch/mar20 f418dd6] autoresearch: info_gain 0.20->0.30
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+  commit=f418dd6
+  pids: 71210 71211

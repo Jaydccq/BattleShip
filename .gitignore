@@ -17,3 +17,6 @@ rl/.idea/
 /rl/.tmp/
 /rl/.hf-home/
 /rl/.env.local
+/rl/research/autoresearch_runs/
+/rl/research/mar19_parallel_10m_runs/
+/rl/research/mar20_tmux_10m_runs/

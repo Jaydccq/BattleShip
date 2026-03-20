@@ -1,0 +1,2259 @@
+=== autoresearch v4 pass 1 | best=109.60 ===
+=== 2-worker parallel | N_ENVS=8×2 | CUDA | n_epochs=4 | clip=0.1 ===
+--- [02:30:09Z] sanity: nepoch=4 clip=0.1 2-worker ---
+[autoresearch/mar20 6d7368d] autoresearch: sanity: nepoch=4 clip=0.1 2-worker
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+commit=6d7368d
+workers: pid1=43044 pid2=43045
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:30:11Z] info_gain 0.20->0.15 ---
+[autoresearch/mar20 533bbac] autoresearch: info_gain 0.20->0.15
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=533bbac
+workers: pid1=43160 pid2=43161
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:30:12Z] info_gain 0.20->0.25 ---
+[autoresearch/mar20 99328a8] autoresearch: info_gain 0.20->0.25
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=99328a8
+workers: pid1=43249 pid2=43250
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:30:14Z] info_gain 0.20->0.30 ---
+[autoresearch/mar20 9e662be] autoresearch: info_gain 0.20->0.30
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=9e662be
+workers: pid1=43340 pid2=43341
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:30:16Z] miss -0.45->-0.40 ---
+[autoresearch/mar20 d95a638] autoresearch: miss -0.45->-0.40
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=d95a638
+workers: pid1=43448 pid2=43449
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:30:17Z] miss -0.45->-0.50 ---
+[autoresearch/mar20 8bd1cf7] autoresearch: miss -0.45->-0.50
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=8bd1cf7
+workers: pid1=43537 pid2=43538
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:30:19Z] step -0.02->-0.015 ---
+[autoresearch/mar20 316218a] autoresearch: step -0.02->-0.015
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=316218a
+workers: pid1=43627 pid2=43628
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:30:20Z] step -0.02->-0.025 ---
+[autoresearch/mar20 2dc53b8] autoresearch: step -0.02->-0.025
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=2dc53b8
+workers: pid1=43731 pid2=43732
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:30:22Z] sonar_cost -0.25->-0.20 ---
+[autoresearch/mar20 1e06084] autoresearch: sonar_cost -0.25->-0.20
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=1e06084
+workers: pid1=43820 pid2=43821
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:30:23Z] sonar_cost -0.25->-0.30 ---
+[autoresearch/mar20 f5e52b3] autoresearch: sonar_cost -0.25->-0.30
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=f5e52b3
+workers: pid1=43913 pid2=43914
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:30:25Z] sonar_ship 0.15->0 pure info-gain ---
+[autoresearch/mar20 5b01e84] autoresearch: sonar_ship 0.15->0 pure info-gain
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=5b01e84
+workers: pid1=44014 pid2=44015
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:30:27Z] lr ->5e-6 ---
+[autoresearch/mar20 c50b7e4] autoresearch: lr ->5e-6
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=c50b7e4
+workers: pid1=44112 pid2=44113
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:30:28Z] lr ->2e-5 ---
+[autoresearch/mar20 19e2955] autoresearch: lr ->2e-5
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=19e2955
+workers: pid1=44201 pid2=44202
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:30:30Z] n_epochs ->2 ---
+[autoresearch/mar20 90aaa9d] autoresearch: n_epochs ->2
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+commit=90aaa9d
+workers: pid1=44302 pid2=44303
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:30:31Z] n_epochs ->8 ---
+[autoresearch/mar20 a794dbb] autoresearch: n_epochs ->8
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+commit=a794dbb
+workers: pid1=44400 pid2=44401
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:30:33Z] clip ->0.05 ---
+[autoresearch/mar20 5d6bc98] autoresearch: clip ->0.05
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=5d6bc98
+workers: pid1=44489 pid2=44490
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:30:34Z] clip ->0.15 ---
+[autoresearch/mar20 5fef7c7] autoresearch: clip ->0.15
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=5fef7c7
+workers: pid1=44590 pid2=44591
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:30:36Z] ent_final ->0.001 ---
+[autoresearch/mar20 204e2bc] autoresearch: ent_final ->0.001
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=204e2bc
+workers: pid1=44688 pid2=44689
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:30:38Z] ent_final ->0.00005 ---
+[autoresearch/mar20 55fae25] autoresearch: ent_final ->0.00005
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=55fae25
+workers: pid1=44777 pid2=44778
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+=== pass 1 done | no improvement | restarting ===
+=== autoresearch v4 pass 2 | best=109.60 ===
+=== 2-worker parallel | N_ENVS=8×2 | CUDA | n_epochs=4 | clip=0.1 ===
+--- [02:30:42Z] sanity: nepoch=4 clip=0.1 2-worker ---
+[autoresearch/mar20 804cac0] autoresearch: sanity: nepoch=4 clip=0.1 2-worker
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+commit=804cac0
+workers: pid1=44892 pid2=44893
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:30:44Z] info_gain 0.20->0.15 ---
+[autoresearch/mar20 5e268fd] autoresearch: info_gain 0.20->0.15
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=5e268fd
+workers: pid1=44991 pid2=44992
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:30:46Z] info_gain 0.20->0.25 ---
+[autoresearch/mar20 84e8662] autoresearch: info_gain 0.20->0.25
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=84e8662
+workers: pid1=45095 pid2=45096
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:30:47Z] info_gain 0.20->0.30 ---
+[autoresearch/mar20 2695572] autoresearch: info_gain 0.20->0.30
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=2695572
+workers: pid1=45187 pid2=45188
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:30:49Z] miss -0.45->-0.40 ---
+[autoresearch/mar20 a01fb8c] autoresearch: miss -0.45->-0.40
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=a01fb8c
+workers: pid1=45276 pid2=45277
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:30:50Z] miss -0.45->-0.50 ---
+[autoresearch/mar20 8636642] autoresearch: miss -0.45->-0.50
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=8636642
+workers: pid1=45386 pid2=45387
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:30:52Z] step -0.02->-0.015 ---
+[autoresearch/mar20 8f371fc] autoresearch: step -0.02->-0.015
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=8f371fc
+workers: pid1=45475 pid2=45476
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:30:54Z] step -0.02->-0.025 ---
+[autoresearch/mar20 35d391b] autoresearch: step -0.02->-0.025
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=35d391b
+workers: pid1=45564 pid2=45565
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:30:55Z] sonar_cost -0.25->-0.20 ---
+[autoresearch/mar20 e922d85] autoresearch: sonar_cost -0.25->-0.20
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=e922d85
+workers: pid1=45675 pid2=45676
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:30:57Z] sonar_cost -0.25->-0.30 ---
+[autoresearch/mar20 ea8f8c6] autoresearch: sonar_cost -0.25->-0.30
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=ea8f8c6
+workers: pid1=45779 pid2=45780
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:30:58Z] sonar_ship 0.15->0 pure info-gain ---
+[autoresearch/mar20 0426aad] autoresearch: sonar_ship 0.15->0 pure info-gain
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=0426aad
+workers: pid1=45868 pid2=45869
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:31:00Z] lr ->5e-6 ---
+[autoresearch/mar20 132aba8] autoresearch: lr ->5e-6
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=132aba8
+workers: pid1=45970 pid2=45971
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:31:02Z] lr ->2e-5 ---
+[autoresearch/mar20 4fe7a8c] autoresearch: lr ->2e-5
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=4fe7a8c
+workers: pid1=46067 pid2=46068
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:31:03Z] n_epochs ->2 ---
+[autoresearch/mar20 d1df341] autoresearch: n_epochs ->2
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+commit=d1df341
+workers: pid1=46156 pid2=46157
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:31:05Z] n_epochs ->8 ---
+[autoresearch/mar20 8e6429f] autoresearch: n_epochs ->8
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+commit=8e6429f
+workers: pid1=46257 pid2=46258
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:31:06Z] clip ->0.05 ---
+[autoresearch/mar20 59c730c] autoresearch: clip ->0.05
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=59c730c
+workers: pid1=46355 pid2=46356
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:31:08Z] clip ->0.15 ---
+[autoresearch/mar20 1e16deb] autoresearch: clip ->0.15
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=1e16deb
+workers: pid1=46445 pid2=46446
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:31:10Z] ent_final ->0.001 ---
+[autoresearch/mar20 4795a3a] autoresearch: ent_final ->0.001
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=4795a3a
+workers: pid1=46548 pid2=46549
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:31:11Z] ent_final ->0.00005 ---
+[autoresearch/mar20 31c2b87] autoresearch: ent_final ->0.00005
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=31c2b87
+workers: pid1=46646 pid2=46647
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+=== pass 2 done | no improvement | restarting ===
+=== autoresearch v4 pass 3 | best=109.60 ===
+=== 2-worker parallel | N_ENVS=8×2 | CUDA | n_epochs=4 | clip=0.1 ===
+--- [02:31:16Z] sanity: nepoch=4 clip=0.1 2-worker ---
+[autoresearch/mar20 e6c4d93] autoresearch: sanity: nepoch=4 clip=0.1 2-worker
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+commit=e6c4d93
+workers: pid1=46763 pid2=46764
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:31:17Z] info_gain 0.20->0.15 ---
+[autoresearch/mar20 ee934a4] autoresearch: info_gain 0.20->0.15
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=ee934a4
+workers: pid1=46852 pid2=46853
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:31:19Z] info_gain 0.20->0.25 ---
+[autoresearch/mar20 2a849fd] autoresearch: info_gain 0.20->0.25
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=2a849fd
+workers: pid1=46941 pid2=46942
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:31:21Z] info_gain 0.20->0.30 ---
+[autoresearch/mar20 a0f6110] autoresearch: info_gain 0.20->0.30
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=a0f6110
+workers: pid1=47051 pid2=47052
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:31:22Z] miss -0.45->-0.40 ---
+[autoresearch/mar20 f0b9476] autoresearch: miss -0.45->-0.40
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=f0b9476
+workers: pid1=47142 pid2=47143
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:31:24Z] miss -0.45->-0.50 ---
+[autoresearch/mar20 932e4ee] autoresearch: miss -0.45->-0.50
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=932e4ee
+workers: pid1=47231 pid2=47232
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:31:25Z] step -0.02->-0.015 ---
+[autoresearch/mar20 00abbaa] autoresearch: step -0.02->-0.015
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=00abbaa
+workers: pid1=47341 pid2=47342
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:31:27Z] step -0.02->-0.025 ---
+[autoresearch/mar20 33da2c7] autoresearch: step -0.02->-0.025
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=33da2c7
+workers: pid1=47430 pid2=47431
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:31:28Z] sonar_cost -0.25->-0.20 ---
+[autoresearch/mar20 35352f2] autoresearch: sonar_cost -0.25->-0.20
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=35352f2
+workers: pid1=47522 pid2=47523
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:31:30Z] sonar_cost -0.25->-0.30 ---
+[autoresearch/mar20 25a85c3] autoresearch: sonar_cost -0.25->-0.30
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=25a85c3
+workers: pid1=47630 pid2=47631
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:31:32Z] sonar_ship 0.15->0 pure info-gain ---
+[autoresearch/mar20 62b56d7] autoresearch: sonar_ship 0.15->0 pure info-gain
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=62b56d7
+workers: pid1=47719 pid2=47720
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:31:33Z] lr ->5e-6 ---
+[autoresearch/mar20 3d93360] autoresearch: lr ->5e-6
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=3d93360
+workers: pid1=47808 pid2=47809
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:31:35Z] lr ->2e-5 ---
+[autoresearch/mar20 5d5c435] autoresearch: lr ->2e-5
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=5d5c435
+workers: pid1=47907 pid2=47908
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:31:36Z] n_epochs ->2 ---
+[autoresearch/mar20 409e95a] autoresearch: n_epochs ->2
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+commit=409e95a
+workers: pid1=48001 pid2=48002
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:31:38Z] n_epochs ->8 ---
+[autoresearch/mar20 9b7d55d] autoresearch: n_epochs ->8
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+commit=9b7d55d
+workers: pid1=48090 pid2=48091
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:31:40Z] clip ->0.05 ---
+[autoresearch/mar20 c0b6178] autoresearch: clip ->0.05
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=c0b6178
+workers: pid1=48191 pid2=48192
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:31:41Z] clip ->0.15 ---
+[autoresearch/mar20 1b3c915] autoresearch: clip ->0.15
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=1b3c915
+workers: pid1=48285 pid2=48286
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:31:43Z] ent_final ->0.001 ---
+[autoresearch/mar20 421488b] autoresearch: ent_final ->0.001
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=421488b
+workers: pid1=48375 pid2=48376
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:31:44Z] ent_final ->0.00005 ---
+[autoresearch/mar20 fb4a1ed] autoresearch: ent_final ->0.00005
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=fb4a1ed
+workers: pid1=48474 pid2=48475
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+=== pass 3 done | no improvement | restarting ===
+=== autoresearch v4 pass 4 | best=109.60 ===
+=== 2-worker parallel | N_ENVS=8×2 | CUDA | n_epochs=4 | clip=0.1 ===
+--- [02:31:49Z] sanity: nepoch=4 clip=0.1 2-worker ---
+[autoresearch/mar20 eee8623] autoresearch: sanity: nepoch=4 clip=0.1 2-worker
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+commit=eee8623
+workers: pid1=48569 pid2=48570
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:31:50Z] info_gain 0.20->0.15 ---
+[autoresearch/mar20 5420815] autoresearch: info_gain 0.20->0.15
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=5420815
+workers: pid1=48673 pid2=48674
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:31:52Z] info_gain 0.20->0.25 ---
+[autoresearch/mar20 0e36acb] autoresearch: info_gain 0.20->0.25
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=0e36acb
+workers: pid1=48762 pid2=48763
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:31:54Z] info_gain 0.20->0.30 ---
+[autoresearch/mar20 9742901] autoresearch: info_gain 0.20->0.30
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=9742901
+workers: pid1=48851 pid2=48852
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:31:55Z] miss -0.45->-0.40 ---
+[autoresearch/mar20 4916439] autoresearch: miss -0.45->-0.40
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=4916439
+workers: pid1=48940 pid2=48941
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:31:57Z] miss -0.45->-0.50 ---
+[autoresearch/mar20 dff9932] autoresearch: miss -0.45->-0.50
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=dff9932
+workers: pid1=49029 pid2=49030
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:31:58Z] step -0.02->-0.015 ---
+[autoresearch/mar20 9f7d928] autoresearch: step -0.02->-0.015
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=9f7d928
+workers: pid1=49119 pid2=49120
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:32:00Z] step -0.02->-0.025 ---
+[autoresearch/mar20 68f9435] autoresearch: step -0.02->-0.025
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=68f9435
+workers: pid1=49208 pid2=49209
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:32:01Z] sonar_cost -0.25->-0.20 ---
+[autoresearch/mar20 9b70e11] autoresearch: sonar_cost -0.25->-0.20
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=9b70e11
+workers: pid1=49297 pid2=49298
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:32:03Z] sonar_cost -0.25->-0.30 ---
+[autoresearch/mar20 ddf87fb] autoresearch: sonar_cost -0.25->-0.30
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=ddf87fb
+workers: pid1=49386 pid2=49387
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:32:04Z] sonar_ship 0.15->0 pure info-gain ---
+[autoresearch/mar20 9ef2bf0] autoresearch: sonar_ship 0.15->0 pure info-gain
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=9ef2bf0
+workers: pid1=49477 pid2=49478
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:32:06Z] lr ->5e-6 ---
+[autoresearch/mar20 91362ea] autoresearch: lr ->5e-6
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=91362ea
+workers: pid1=49566 pid2=49567
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:32:07Z] lr ->2e-5 ---
+[autoresearch/mar20 1d2f7f9] autoresearch: lr ->2e-5
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=1d2f7f9
+workers: pid1=49655 pid2=49656
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:32:09Z] n_epochs ->2 ---
+[autoresearch/mar20 65e1098] autoresearch: n_epochs ->2
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+commit=65e1098
+workers: pid1=49746 pid2=49747
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:32:10Z] n_epochs ->8 ---
+[autoresearch/mar20 f65ce86] autoresearch: n_epochs ->8
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+commit=f65ce86
+workers: pid1=49835 pid2=49836
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:32:12Z] clip ->0.05 ---
+[autoresearch/mar20 e16f220] autoresearch: clip ->0.05
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=e16f220
+workers: pid1=49924 pid2=49925
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:32:13Z] clip ->0.15 ---
+[autoresearch/mar20 8d5147c] autoresearch: clip ->0.15
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=8d5147c
+workers: pid1=50013 pid2=50014
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:32:15Z] ent_final ->0.001 ---
+[autoresearch/mar20 38718ef] autoresearch: ent_final ->0.001
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=38718ef
+workers: pid1=50106 pid2=50107
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:32:17Z] ent_final ->0.00005 ---
+[autoresearch/mar20 9d7f7e9] autoresearch: ent_final ->0.00005
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=9d7f7e9
+workers: pid1=50206 pid2=50207
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+=== pass 4 done | no improvement | restarting ===
+=== autoresearch v4 pass 5 | best=109.60 ===
+=== 2-worker parallel | N_ENVS=8×2 | CUDA | n_epochs=4 | clip=0.1 ===
+--- [02:32:21Z] sanity: nepoch=4 clip=0.1 2-worker ---
+[autoresearch/mar20 165c95b] autoresearch: sanity: nepoch=4 clip=0.1 2-worker
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+commit=165c95b
+workers: pid1=50296 pid2=50297
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:32:23Z] info_gain 0.20->0.15 ---
+[autoresearch/mar20 3131b57] autoresearch: info_gain 0.20->0.15
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=3131b57
+workers: pid1=50385 pid2=50386
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:32:24Z] info_gain 0.20->0.25 ---
+[autoresearch/mar20 8809426] autoresearch: info_gain 0.20->0.25
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=8809426
+workers: pid1=50474 pid2=50475
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:32:26Z] info_gain 0.20->0.30 ---
+[autoresearch/mar20 6f1d152] autoresearch: info_gain 0.20->0.30
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=6f1d152
+workers: pid1=50563 pid2=50564
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:32:27Z] miss -0.45->-0.40 ---
+[autoresearch/mar20 cf0578b] autoresearch: miss -0.45->-0.40
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=cf0578b
+workers: pid1=50653 pid2=50654
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:32:29Z] miss -0.45->-0.50 ---
+[autoresearch/mar20 6356536] autoresearch: miss -0.45->-0.50
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=6356536
+workers: pid1=50742 pid2=50743
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:32:30Z] step -0.02->-0.015 ---
+[autoresearch/mar20 7d06629] autoresearch: step -0.02->-0.015
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=7d06629
+workers: pid1=50831 pid2=50832
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:32:32Z] step -0.02->-0.025 ---
+[autoresearch/mar20 48f7c23] autoresearch: step -0.02->-0.025
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=48f7c23
+workers: pid1=50920 pid2=50921
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:32:33Z] sonar_cost -0.25->-0.20 ---
+[autoresearch/mar20 0015486] autoresearch: sonar_cost -0.25->-0.20
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=0015486
+workers: pid1=51009 pid2=51010
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:32:35Z] sonar_cost -0.25->-0.30 ---
+[autoresearch/mar20 4e1654e] autoresearch: sonar_cost -0.25->-0.30
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=4e1654e
+workers: pid1=51098 pid2=51099
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:32:36Z] sonar_ship 0.15->0 pure info-gain ---
+[autoresearch/mar20 528fa2e] autoresearch: sonar_ship 0.15->0 pure info-gain
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=528fa2e
+workers: pid1=51187 pid2=51188
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:32:38Z] lr ->5e-6 ---
+[autoresearch/mar20 520a124] autoresearch: lr ->5e-6
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=520a124
+workers: pid1=51276 pid2=51277
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:32:40Z] lr ->2e-5 ---
+[autoresearch/mar20 693edd4] autoresearch: lr ->2e-5
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=693edd4
+workers: pid1=51367 pid2=51368
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:32:41Z] n_epochs ->2 ---
+[autoresearch/mar20 cbfacf4] autoresearch: n_epochs ->2
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+commit=cbfacf4
+workers: pid1=51456 pid2=51457
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:32:43Z] n_epochs ->8 ---
+[autoresearch/mar20 edde69b] autoresearch: n_epochs ->8
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+commit=edde69b
+workers: pid1=51545 pid2=51546
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:32:44Z] clip ->0.05 ---
+[autoresearch/mar20 6a792b1] autoresearch: clip ->0.05
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=6a792b1
+workers: pid1=51634 pid2=51635
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:32:46Z] clip ->0.15 ---
+[autoresearch/mar20 bb1c6cf] autoresearch: clip ->0.15
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=bb1c6cf
+workers: pid1=51723 pid2=51724
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:32:47Z] ent_final ->0.001 ---
+[autoresearch/mar20 5cf9c1a] autoresearch: ent_final ->0.001
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=5cf9c1a
+workers: pid1=51812 pid2=51813
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:32:49Z] ent_final ->0.00005 ---
+[autoresearch/mar20 7130efe] autoresearch: ent_final ->0.00005
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=7130efe
+workers: pid1=51901 pid2=51902
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+=== pass 5 done | no improvement | restarting ===
+=== autoresearch v4 pass 6 | best=109.60 ===
+=== 2-worker parallel | N_ENVS=8×2 | CUDA | n_epochs=4 | clip=0.1 ===
+--- [02:32:53Z] sanity: nepoch=4 clip=0.1 2-worker ---
+[autoresearch/mar20 32f8fbb] autoresearch: sanity: nepoch=4 clip=0.1 2-worker
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+commit=32f8fbb
+workers: pid1=51991 pid2=51992
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:32:55Z] info_gain 0.20->0.15 ---
+[autoresearch/mar20 7727b48] autoresearch: info_gain 0.20->0.15
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=7727b48
+workers: pid1=52080 pid2=52081
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:32:56Z] info_gain 0.20->0.25 ---
+[autoresearch/mar20 f138ca9] autoresearch: info_gain 0.20->0.25
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=f138ca9
+workers: pid1=52169 pid2=52170
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:32:58Z] info_gain 0.20->0.30 ---
+[autoresearch/mar20 8c3a8bc] autoresearch: info_gain 0.20->0.30
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=8c3a8bc
+workers: pid1=52258 pid2=52259
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:33:00Z] miss -0.45->-0.40 ---
+[autoresearch/mar20 c247cd9] autoresearch: miss -0.45->-0.40
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=c247cd9
+workers: pid1=52347 pid2=52348
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:33:01Z] miss -0.45->-0.50 ---
+[autoresearch/mar20 c8694d5] autoresearch: miss -0.45->-0.50
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=c8694d5
+workers: pid1=52436 pid2=52437
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:33:03Z] step -0.02->-0.015 ---
+[autoresearch/mar20 1a74b8b] autoresearch: step -0.02->-0.015
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=1a74b8b
+workers: pid1=52525 pid2=52526
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:33:04Z] step -0.02->-0.025 ---
+[autoresearch/mar20 c5700ce] autoresearch: step -0.02->-0.025
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=c5700ce
+workers: pid1=52614 pid2=52615
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:33:06Z] sonar_cost -0.25->-0.20 ---
+[autoresearch/mar20 6f10097] autoresearch: sonar_cost -0.25->-0.20
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=6f10097
+workers: pid1=52703 pid2=52704
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:33:07Z] sonar_cost -0.25->-0.30 ---
+[autoresearch/mar20 0fba17c] autoresearch: sonar_cost -0.25->-0.30
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=0fba17c
+workers: pid1=52792 pid2=52793
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:33:09Z] sonar_ship 0.15->0 pure info-gain ---
+[autoresearch/mar20 1f1eb29] autoresearch: sonar_ship 0.15->0 pure info-gain
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=1f1eb29
+workers: pid1=52881 pid2=52882
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:33:10Z] lr ->5e-6 ---
+[autoresearch/mar20 65dd245] autoresearch: lr ->5e-6
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=65dd245
+workers: pid1=52972 pid2=52973
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:33:12Z] lr ->2e-5 ---
+[autoresearch/mar20 9936d38] autoresearch: lr ->2e-5
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=9936d38
+workers: pid1=53077 pid2=53078
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:33:13Z] n_epochs ->2 ---
+[autoresearch/mar20 a3c4b30] autoresearch: n_epochs ->2
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+commit=a3c4b30
+workers: pid1=53176 pid2=53177
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:33:15Z] n_epochs ->8 ---
+[autoresearch/mar20 791837e] autoresearch: n_epochs ->8
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+commit=791837e
+workers: pid1=53274 pid2=53275
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:33:16Z] clip ->0.05 ---
+[autoresearch/mar20 d4f352f] autoresearch: clip ->0.05
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=d4f352f
+workers: pid1=53363 pid2=53364
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:33:18Z] clip ->0.15 ---
+[autoresearch/mar20 6554f82] autoresearch: clip ->0.15
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=6554f82
+workers: pid1=53462 pid2=53463
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:33:20Z] ent_final ->0.001 ---
+[autoresearch/mar20 8cff386] autoresearch: ent_final ->0.001
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=8cff386
+workers: pid1=53556 pid2=53557
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:33:21Z] ent_final ->0.00005 ---
+[autoresearch/mar20 5ae5fad] autoresearch: ent_final ->0.00005
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=5ae5fad
+workers: pid1=53645 pid2=53646
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+=== pass 6 done | no improvement | restarting ===
+=== autoresearch v4 pass 7 | best=109.60 ===
+=== 2-worker parallel | N_ENVS=8×2 | CUDA | n_epochs=4 | clip=0.1 ===
+--- [02:33:26Z] sanity: nepoch=4 clip=0.1 2-worker ---
+[autoresearch/mar20 1f39df1] autoresearch: sanity: nepoch=4 clip=0.1 2-worker
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+commit=1f39df1
+workers: pid1=53750 pid2=53751
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:33:27Z] info_gain 0.20->0.15 ---
+[autoresearch/mar20 af4d446] autoresearch: info_gain 0.20->0.15
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=af4d446
+workers: pid1=53839 pid2=53840
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:33:29Z] info_gain 0.20->0.25 ---
+[autoresearch/mar20 733a13d] autoresearch: info_gain 0.20->0.25
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=733a13d
+workers: pid1=53943 pid2=53944
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:33:30Z] info_gain 0.20->0.30 ---
+[autoresearch/mar20 be51f88] autoresearch: info_gain 0.20->0.30
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=be51f88
+workers: pid1=54032 pid2=54033
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:33:32Z] miss -0.45->-0.40 ---
+[autoresearch/mar20 9d46ab8] autoresearch: miss -0.45->-0.40
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=9d46ab8
+workers: pid1=54122 pid2=54123
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:33:33Z] miss -0.45->-0.50 ---
+[autoresearch/mar20 ad56626] autoresearch: miss -0.45->-0.50
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=ad56626
+workers: pid1=54226 pid2=54227
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:33:35Z] step -0.02->-0.015 ---
+[autoresearch/mar20 dc69fcf] autoresearch: step -0.02->-0.015
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=dc69fcf
+workers: pid1=54315 pid2=54316
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:33:37Z] step -0.02->-0.025 ---
+[autoresearch/mar20 d6c5ddb] autoresearch: step -0.02->-0.025
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=d6c5ddb
+workers: pid1=54404 pid2=54405
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:33:38Z] sonar_cost -0.25->-0.20 ---
+[autoresearch/mar20 78b931b] autoresearch: sonar_cost -0.25->-0.20
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=78b931b
+workers: pid1=54503 pid2=54504
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:33:40Z] sonar_cost -0.25->-0.30 ---
+[autoresearch/mar20 8b0d5aa] autoresearch: sonar_cost -0.25->-0.30
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=8b0d5aa
+workers: pid1=54603 pid2=54604
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:33:41Z] sonar_ship 0.15->0 pure info-gain ---
+[autoresearch/mar20 3ece7dd] autoresearch: sonar_ship 0.15->0 pure info-gain
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=3ece7dd
+workers: pid1=54693 pid2=54694
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:33:43Z] lr ->5e-6 ---
+[autoresearch/mar20 5c78715] autoresearch: lr ->5e-6
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=5c78715
+workers: pid1=54792 pid2=54793
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:33:44Z] lr ->2e-5 ---
+[autoresearch/mar20 1f50eab] autoresearch: lr ->2e-5
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=1f50eab
+workers: pid1=54886 pid2=54887
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:33:46Z] n_epochs ->2 ---
+[autoresearch/mar20 a92f165] autoresearch: n_epochs ->2
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+commit=a92f165
+workers: pid1=54975 pid2=54976
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:33:48Z] n_epochs ->8 ---
+[autoresearch/mar20 6d7108d] autoresearch: n_epochs ->8
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+commit=6d7108d
+workers: pid1=55074 pid2=55075
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:33:49Z] clip ->0.05 ---
+[autoresearch/mar20 45ac910] autoresearch: clip ->0.05
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=45ac910
+workers: pid1=55168 pid2=55169
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:33:51Z] clip ->0.15 ---
+[autoresearch/mar20 18ef984] autoresearch: clip ->0.15
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=18ef984
+workers: pid1=55257 pid2=55258
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:33:52Z] ent_final ->0.001 ---
+[autoresearch/mar20 7960d70] autoresearch: ent_final ->0.001
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=7960d70
+workers: pid1=55346 pid2=55347
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:33:54Z] ent_final ->0.00005 ---
+[autoresearch/mar20 3754e6b] autoresearch: ent_final ->0.00005
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=3754e6b
+workers: pid1=55450 pid2=55451
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+=== pass 7 done | no improvement | restarting ===
+=== autoresearch v4 pass 8 | best=109.60 ===
+=== 2-worker parallel | N_ENVS=8×2 | CUDA | n_epochs=4 | clip=0.1 ===
+--- [02:33:58Z] sanity: nepoch=4 clip=0.1 2-worker ---
+[autoresearch/mar20 c10afc4] autoresearch: sanity: nepoch=4 clip=0.1 2-worker
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+commit=c10afc4
+workers: pid1=55540 pid2=55541
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:34:00Z] info_gain 0.20->0.15 ---
+[autoresearch/mar20 0a13d72] autoresearch: info_gain 0.20->0.15
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=0a13d72
+workers: pid1=55629 pid2=55630
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:34:01Z] info_gain 0.20->0.25 ---
+[autoresearch/mar20 bb969f1] autoresearch: info_gain 0.20->0.25
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=bb969f1
+workers: pid1=55718 pid2=55719
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:34:03Z] info_gain 0.20->0.30 ---
+[autoresearch/mar20 7f889a1] autoresearch: info_gain 0.20->0.30
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=7f889a1
+workers: pid1=55807 pid2=55808
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:34:05Z] miss -0.45->-0.40 ---
+[autoresearch/mar20 bf64f3e] autoresearch: miss -0.45->-0.40
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=bf64f3e
+workers: pid1=55896 pid2=55897
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:34:06Z] miss -0.45->-0.50 ---
+[autoresearch/mar20 6c29f0c] autoresearch: miss -0.45->-0.50
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=6c29f0c
+workers: pid1=55986 pid2=55987
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:34:08Z] step -0.02->-0.015 ---
+[autoresearch/mar20 51e27e2] autoresearch: step -0.02->-0.015
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=51e27e2
+workers: pid1=56075 pid2=56076
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:34:09Z] step -0.02->-0.025 ---
+[autoresearch/mar20 1d6118e] autoresearch: step -0.02->-0.025
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=1d6118e
+workers: pid1=56166 pid2=56167
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:34:11Z] sonar_cost -0.25->-0.20 ---
+[autoresearch/mar20 5e5d05e] autoresearch: sonar_cost -0.25->-0.20
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=5e5d05e
+workers: pid1=56255 pid2=56256
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:34:12Z] sonar_cost -0.25->-0.30 ---
+[autoresearch/mar20 441b7b3] autoresearch: sonar_cost -0.25->-0.30
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=441b7b3
+workers: pid1=56344 pid2=56345
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:34:14Z] sonar_ship 0.15->0 pure info-gain ---
+[autoresearch/mar20 466f76e] autoresearch: sonar_ship 0.15->0 pure info-gain
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=466f76e
+workers: pid1=56433 pid2=56434
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:34:15Z] lr ->5e-6 ---
+[autoresearch/mar20 f3fddb5] autoresearch: lr ->5e-6
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=f3fddb5
+workers: pid1=56526 pid2=56527
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:34:17Z] lr ->2e-5 ---
+[autoresearch/mar20 aef3649] autoresearch: lr ->2e-5
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=aef3649
+workers: pid1=56615 pid2=56616
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:34:18Z] n_epochs ->2 ---
+[autoresearch/mar20 600bc2b] autoresearch: n_epochs ->2
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+commit=600bc2b
+workers: pid1=56704 pid2=56705
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:34:20Z] n_epochs ->8 ---
+[autoresearch/mar20 1dabda9] autoresearch: n_epochs ->8
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+commit=1dabda9
+workers: pid1=56793 pid2=56794
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:34:21Z] clip ->0.05 ---
+[autoresearch/mar20 c548cec] autoresearch: clip ->0.05
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=c548cec
+workers: pid1=56882 pid2=56883
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:34:23Z] clip ->0.15 ---
+[autoresearch/mar20 bb51b48] autoresearch: clip ->0.15
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=bb51b48
+workers: pid1=56971 pid2=56972
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:34:24Z] ent_final ->0.001 ---
+[autoresearch/mar20 109ac72] autoresearch: ent_final ->0.001
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=109ac72
+workers: pid1=57060 pid2=57061
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:34:26Z] ent_final ->0.00005 ---
+[autoresearch/mar20 0a3dee4] autoresearch: ent_final ->0.00005
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=0a3dee4
+workers: pid1=57149 pid2=57150
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+=== pass 8 done | no improvement | restarting ===
+=== autoresearch v4 pass 9 | best=109.60 ===
+=== 2-worker parallel | N_ENVS=8×2 | CUDA | n_epochs=4 | clip=0.1 ===
+--- [02:34:31Z] sanity: nepoch=4 clip=0.1 2-worker ---
+[autoresearch/mar20 e075c65] autoresearch: sanity: nepoch=4 clip=0.1 2-worker
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+commit=e075c65
+workers: pid1=57239 pid2=57240
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:34:32Z] info_gain 0.20->0.15 ---
+[autoresearch/mar20 b9a7d66] autoresearch: info_gain 0.20->0.15
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=b9a7d66
+workers: pid1=57328 pid2=57329
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:34:34Z] info_gain 0.20->0.25 ---
+[autoresearch/mar20 ce08f07] autoresearch: info_gain 0.20->0.25
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=ce08f07
+workers: pid1=57417 pid2=57418
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:34:35Z] info_gain 0.20->0.30 ---
+[autoresearch/mar20 e32f1a1] autoresearch: info_gain 0.20->0.30
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=e32f1a1
+workers: pid1=57506 pid2=57507
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:34:37Z] miss -0.45->-0.40 ---
+[autoresearch/mar20 fb76ba1] autoresearch: miss -0.45->-0.40
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=fb76ba1
+workers: pid1=57595 pid2=57596
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:34:38Z] miss -0.45->-0.50 ---
+[autoresearch/mar20 2af64c5] autoresearch: miss -0.45->-0.50
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=2af64c5
+workers: pid1=57684 pid2=57685
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:34:40Z] step -0.02->-0.015 ---
+[autoresearch/mar20 f9b3759] autoresearch: step -0.02->-0.015
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=f9b3759
+workers: pid1=57775 pid2=57776
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:34:41Z] step -0.02->-0.025 ---
+[autoresearch/mar20 c907bc2] autoresearch: step -0.02->-0.025
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=c907bc2
+workers: pid1=57864 pid2=57865
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:34:43Z] sonar_cost -0.25->-0.20 ---
+[autoresearch/mar20 abcaaa9] autoresearch: sonar_cost -0.25->-0.20
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=abcaaa9
+workers: pid1=57953 pid2=57954
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:34:44Z] sonar_cost -0.25->-0.30 ---
+[autoresearch/mar20 28dac50] autoresearch: sonar_cost -0.25->-0.30
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=28dac50
+workers: pid1=58042 pid2=58043
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:34:46Z] sonar_ship 0.15->0 pure info-gain ---
+[autoresearch/mar20 65ed1eb] autoresearch: sonar_ship 0.15->0 pure info-gain
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=65ed1eb
+workers: pid1=58131 pid2=58132
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:34:47Z] lr ->5e-6 ---
+[autoresearch/mar20 2c3ad63] autoresearch: lr ->5e-6
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=2c3ad63
+workers: pid1=58220 pid2=58221
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:34:49Z] lr ->2e-5 ---
+[autoresearch/mar20 0431ade] autoresearch: lr ->2e-5
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=0431ade
+workers: pid1=58309 pid2=58310
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:34:50Z] n_epochs ->2 ---
+[autoresearch/mar20 0e1c645] autoresearch: n_epochs ->2
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+commit=0e1c645
+workers: pid1=58398 pid2=58399
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:34:52Z] n_epochs ->8 ---
+[autoresearch/mar20 5efedef] autoresearch: n_epochs ->8
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+commit=5efedef
+workers: pid1=58487 pid2=58488
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:34:54Z] clip ->0.05 ---
+[autoresearch/mar20 b465542] autoresearch: clip ->0.05
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=b465542
+workers: pid1=58576 pid2=58577
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:34:55Z] clip ->0.15 ---
+[autoresearch/mar20 a1fbd07] autoresearch: clip ->0.15
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=a1fbd07
+workers: pid1=58665 pid2=58666
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:34:57Z] ent_final ->0.001 ---
+[autoresearch/mar20 74fc8ff] autoresearch: ent_final ->0.001
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=74fc8ff
+workers: pid1=58754 pid2=58755
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:34:58Z] ent_final ->0.00005 ---
+[autoresearch/mar20 bef4b98] autoresearch: ent_final ->0.00005
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=bef4b98
+workers: pid1=58843 pid2=58844
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+=== pass 9 done | no improvement | restarting ===
+=== autoresearch v4 pass 10 | best=109.60 ===
+=== 2-worker parallel | N_ENVS=8×2 | CUDA | n_epochs=4 | clip=0.1 ===
+--- [02:35:03Z] sanity: nepoch=4 clip=0.1 2-worker ---
+[autoresearch/mar20 4ac2742] autoresearch: sanity: nepoch=4 clip=0.1 2-worker
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+commit=4ac2742
+workers: pid1=58940 pid2=58941
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:35:04Z] info_gain 0.20->0.15 ---
+[autoresearch/mar20 be1242a] autoresearch: info_gain 0.20->0.15
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=be1242a
+workers: pid1=59029 pid2=59030
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:35:06Z] info_gain 0.20->0.25 ---
+[autoresearch/mar20 0cba6dc] autoresearch: info_gain 0.20->0.25
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=0cba6dc
+workers: pid1=59118 pid2=59119
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:35:07Z] info_gain 0.20->0.30 ---
+[autoresearch/mar20 770c084] autoresearch: info_gain 0.20->0.30
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=770c084
+workers: pid1=59207 pid2=59208
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:35:09Z] miss -0.45->-0.40 ---
+[autoresearch/mar20 ca8a614] autoresearch: miss -0.45->-0.40
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=ca8a614
+workers: pid1=59298 pid2=59299
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:35:11Z] miss -0.45->-0.50 ---
+[autoresearch/mar20 9f353ea] autoresearch: miss -0.45->-0.50
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=9f353ea
+workers: pid1=59387 pid2=59388
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:35:12Z] step -0.02->-0.015 ---
+[autoresearch/mar20 a4ffa93] autoresearch: step -0.02->-0.015
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=a4ffa93
+workers: pid1=59476 pid2=59477
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:35:14Z] step -0.02->-0.025 ---
+[autoresearch/mar20 a80be14] autoresearch: step -0.02->-0.025
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=a80be14
+workers: pid1=59565 pid2=59566
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:35:15Z] sonar_cost -0.25->-0.20 ---
+[autoresearch/mar20 e4b9bd3] autoresearch: sonar_cost -0.25->-0.20
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=e4b9bd3
+workers: pid1=59658 pid2=59659
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:35:17Z] sonar_cost -0.25->-0.30 ---
+[autoresearch/mar20 c301898] autoresearch: sonar_cost -0.25->-0.30
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=c301898
+workers: pid1=59747 pid2=59748
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:35:18Z] sonar_ship 0.15->0 pure info-gain ---
+[autoresearch/mar20 955bb3c] autoresearch: sonar_ship 0.15->0 pure info-gain
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=955bb3c
+workers: pid1=59836 pid2=59837
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:35:20Z] lr ->5e-6 ---
+[autoresearch/mar20 544f67a] autoresearch: lr ->5e-6
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=544f67a
+workers: pid1=59925 pid2=59926
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:35:21Z] lr ->2e-5 ---
+[autoresearch/mar20 bb6ade5] autoresearch: lr ->2e-5
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=bb6ade5
+workers: pid1=60014 pid2=60015
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:35:23Z] n_epochs ->2 ---
+[autoresearch/mar20 c393c05] autoresearch: n_epochs ->2
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+commit=c393c05
+workers: pid1=60103 pid2=60104
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:35:24Z] n_epochs ->8 ---
+[autoresearch/mar20 1089da4] autoresearch: n_epochs ->8
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+commit=1089da4
+workers: pid1=60192 pid2=60193
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:35:26Z] clip ->0.05 ---
+[autoresearch/mar20 f4ec29b] autoresearch: clip ->0.05
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=f4ec29b
+workers: pid1=60281 pid2=60282
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:35:27Z] clip ->0.15 ---
+[autoresearch/mar20 d9bcf7a] autoresearch: clip ->0.15
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=d9bcf7a
+workers: pid1=60371 pid2=60372
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:35:29Z] ent_final ->0.001 ---
+[autoresearch/mar20 cdce67d] autoresearch: ent_final ->0.001
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=cdce67d
+workers: pid1=60460 pid2=60461
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:35:31Z] ent_final ->0.00005 ---
+[autoresearch/mar20 5984aff] autoresearch: ent_final ->0.00005
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=5984aff
+workers: pid1=60549 pid2=60550
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+=== pass 10 done | no improvement | restarting ===
+=== autoresearch v4 pass 11 | best=109.60 ===
+=== 2-worker parallel | N_ENVS=8×2 | CUDA | n_epochs=4 | clip=0.1 ===
+--- [02:35:35Z] sanity: nepoch=4 clip=0.1 2-worker ---
+[autoresearch/mar20 5e8d425] autoresearch: sanity: nepoch=4 clip=0.1 2-worker
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+commit=5e8d425
+workers: pid1=60639 pid2=60640
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:35:37Z] info_gain 0.20->0.15 ---
+[autoresearch/mar20 9e957a9] autoresearch: info_gain 0.20->0.15
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=9e957a9
+workers: pid1=60728 pid2=60729
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:35:38Z] info_gain 0.20->0.25 ---
+[autoresearch/mar20 216a412] autoresearch: info_gain 0.20->0.25
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=216a412
+workers: pid1=60817 pid2=60818
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:35:40Z] info_gain 0.20->0.30 ---
+[autoresearch/mar20 489b4e4] autoresearch: info_gain 0.20->0.30
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=489b4e4
+workers: pid1=60908 pid2=60909
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:35:41Z] miss -0.45->-0.40 ---
+[autoresearch/mar20 dccf480] autoresearch: miss -0.45->-0.40
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=dccf480
+workers: pid1=60997 pid2=60998
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:35:43Z] miss -0.45->-0.50 ---
+[autoresearch/mar20 1f7e5ac] autoresearch: miss -0.45->-0.50
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=1f7e5ac
+workers: pid1=61086 pid2=61087
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:35:44Z] step -0.02->-0.015 ---
+[autoresearch/mar20 06014cd] autoresearch: step -0.02->-0.015
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=06014cd
+workers: pid1=61175 pid2=61176
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:35:46Z] step -0.02->-0.025 ---
+[autoresearch/mar20 be5edc8] autoresearch: step -0.02->-0.025
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=be5edc8
+workers: pid1=61264 pid2=61265
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:35:47Z] sonar_cost -0.25->-0.20 ---
+[autoresearch/mar20 516c429] autoresearch: sonar_cost -0.25->-0.20
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=516c429
+workers: pid1=61353 pid2=61354
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:35:49Z] sonar_cost -0.25->-0.30 ---
+[autoresearch/mar20 d3d79dd] autoresearch: sonar_cost -0.25->-0.30
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=d3d79dd
+workers: pid1=61442 pid2=61443
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:35:50Z] sonar_ship 0.15->0 pure info-gain ---
+[autoresearch/mar20 49c0871] autoresearch: sonar_ship 0.15->0 pure info-gain
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=49c0871
+workers: pid1=61531 pid2=61532
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:35:52Z] lr ->5e-6 ---
+[autoresearch/mar20 73fb5e2] autoresearch: lr ->5e-6
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=73fb5e2
+workers: pid1=61620 pid2=61621
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:35:53Z] lr ->2e-5 ---
+[autoresearch/mar20 aa55442] autoresearch: lr ->2e-5
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=aa55442
+workers: pid1=61709 pid2=61710
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:35:55Z] n_epochs ->2 ---
+[autoresearch/mar20 f9b7fa9] autoresearch: n_epochs ->2
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+commit=f9b7fa9
+workers: pid1=61798 pid2=61799
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:35:57Z] n_epochs ->8 ---
+[autoresearch/mar20 27485e9] autoresearch: n_epochs ->8
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+commit=27485e9
+workers: pid1=61887 pid2=61888
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:35:58Z] clip ->0.05 ---
+[autoresearch/mar20 18bc045] autoresearch: clip ->0.05
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=18bc045
+workers: pid1=61976 pid2=61977
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:36:00Z] clip ->0.15 ---
+[autoresearch/mar20 7058f58] autoresearch: clip ->0.15
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=7058f58
+workers: pid1=62065 pid2=62066
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:36:01Z] ent_final ->0.001 ---
+[autoresearch/mar20 39c952a] autoresearch: ent_final ->0.001
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=39c952a
+workers: pid1=62154 pid2=62155
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:36:03Z] ent_final ->0.00005 ---
+[autoresearch/mar20 819dc86] autoresearch: ent_final ->0.00005
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=819dc86
+workers: pid1=62243 pid2=62244
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+=== pass 11 done | no improvement | restarting ===
+=== autoresearch v4 pass 12 | best=109.60 ===
+=== 2-worker parallel | N_ENVS=8×2 | CUDA | n_epochs=4 | clip=0.1 ===
+--- [02:36:07Z] sanity: nepoch=4 clip=0.1 2-worker ---
+[autoresearch/mar20 9235b7c] autoresearch: sanity: nepoch=4 clip=0.1 2-worker
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+commit=9235b7c
+workers: pid1=62333 pid2=62334
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:36:09Z] info_gain 0.20->0.15 ---
+[autoresearch/mar20 3c77848] autoresearch: info_gain 0.20->0.15
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=3c77848
+workers: pid1=62424 pid2=62425
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:36:10Z] info_gain 0.20->0.25 ---
+[autoresearch/mar20 e1213cd] autoresearch: info_gain 0.20->0.25
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=e1213cd
+workers: pid1=62513 pid2=62514
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:36:12Z] info_gain 0.20->0.30 ---
+[autoresearch/mar20 1b9bfde] autoresearch: info_gain 0.20->0.30
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=1b9bfde
+workers: pid1=62602 pid2=62603
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:36:14Z] miss -0.45->-0.40 ---
+[autoresearch/mar20 c36ebd8] autoresearch: miss -0.45->-0.40
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=c36ebd8
+workers: pid1=62691 pid2=62692
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:36:15Z] miss -0.45->-0.50 ---
+[autoresearch/mar20 9ed89e2] autoresearch: miss -0.45->-0.50
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=9ed89e2
+workers: pid1=62784 pid2=62785
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:36:17Z] step -0.02->-0.015 ---
+[autoresearch/mar20 5ab98d4] autoresearch: step -0.02->-0.015
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=5ab98d4
+workers: pid1=62873 pid2=62874
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:36:18Z] step -0.02->-0.025 ---
+[autoresearch/mar20 04c0f3f] autoresearch: step -0.02->-0.025
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=04c0f3f
+workers: pid1=62962 pid2=62963
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:36:20Z] sonar_cost -0.25->-0.20 ---
+[autoresearch/mar20 243a673] autoresearch: sonar_cost -0.25->-0.20
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=243a673
+workers: pid1=63051 pid2=63052
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:36:21Z] sonar_cost -0.25->-0.30 ---
+[autoresearch/mar20 38b9c9c] autoresearch: sonar_cost -0.25->-0.30
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=38b9c9c
+workers: pid1=63140 pid2=63141
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:36:23Z] sonar_ship 0.15->0 pure info-gain ---
+[autoresearch/mar20 dc5c70c] autoresearch: sonar_ship 0.15->0 pure info-gain
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=dc5c70c
+workers: pid1=63229 pid2=63230
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:36:24Z] lr ->5e-6 ---
+[autoresearch/mar20 0276f30] autoresearch: lr ->5e-6
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=0276f30
+workers: pid1=63318 pid2=63319
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:36:26Z] lr ->2e-5 ---
+[autoresearch/mar20 3a0a962] autoresearch: lr ->2e-5
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=3a0a962
+workers: pid1=63407 pid2=63408
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at a90c5c1 autoresearch: n_epochs=4 clip=0.1 for higher GPU utilization
+--- [02:36:27Z] n_epochs ->2 ---
+[autoresearch/mar20 3392930] autoresearch: n_epochs ->2
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+commit=3392930
+workers: pid1=63517 pid2=63518
+=== autoresearch v4 pass 1 | best=109.60 ===
+=== 2-worker parallel | N_ENVS=8×2 | CUDA | n_epochs=4 | clip=0.1 ===
+--- [02:36:39Z] sanity: nepoch=4 clip=0.1 2-worker ---
+[autoresearch/mar20 f6f761b] autoresearch: sanity: nepoch=4 clip=0.1 2-worker
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=f6f761b
+workers: pid1=63626 pid2=63627
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at 55d8888 autoresearch: upgrade to CUDA settings N_ENVS=16 N_STEPS=512 BATCH=1024 SubprocVecEnv
+--- [02:36:40Z] info_gain 0.20->0.15 ---
+[autoresearch/mar20 903a9b9] autoresearch: info_gain 0.20->0.15
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+commit=903a9b9
+workers: pid1=63737 pid2=63738
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at 55d8888 autoresearch: upgrade to CUDA settings N_ENVS=16 N_STEPS=512 BATCH=1024 SubprocVecEnv
+--- [02:36:42Z] info_gain 0.20->0.25 ---
+[autoresearch/mar20 c5e6a0c] autoresearch: info_gain 0.20->0.25
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+commit=c5e6a0c
+workers: pid1=63831 pid2=63832
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at 55d8888 autoresearch: upgrade to CUDA settings N_ENVS=16 N_STEPS=512 BATCH=1024 SubprocVecEnv
+--- [02:36:44Z] info_gain 0.20->0.30 ---
+[autoresearch/mar20 74039ce] autoresearch: info_gain 0.20->0.30
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+commit=74039ce
+workers: pid1=63931 pid2=63932
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at 55d8888 autoresearch: upgrade to CUDA settings N_ENVS=16 N_STEPS=512 BATCH=1024 SubprocVecEnv
+--- [02:36:45Z] miss -0.45->-0.40 ---
+[autoresearch/mar20 99bfc09] autoresearch: miss -0.45->-0.40
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+commit=99bfc09
+workers: pid1=64025 pid2=64026
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at 55d8888 autoresearch: upgrade to CUDA settings N_ENVS=16 N_STEPS=512 BATCH=1024 SubprocVecEnv
+--- [02:36:47Z] miss -0.45->-0.50 ---
+[autoresearch/mar20 85f94f0] autoresearch: miss -0.45->-0.50
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+commit=85f94f0
+workers: pid1=64114 pid2=64115
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at 55d8888 autoresearch: upgrade to CUDA settings N_ENVS=16 N_STEPS=512 BATCH=1024 SubprocVecEnv
+--- [02:36:48Z] step -0.02->-0.015 ---
+[autoresearch/mar20 2b7ded0] autoresearch: step -0.02->-0.015
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+commit=2b7ded0
+workers: pid1=64203 pid2=64204
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at 55d8888 autoresearch: upgrade to CUDA settings N_ENVS=16 N_STEPS=512 BATCH=1024 SubprocVecEnv
+--- [02:36:50Z] step -0.02->-0.025 ---
+[autoresearch/mar20 3d7eb08] autoresearch: step -0.02->-0.025
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+commit=3d7eb08
+workers: pid1=64292 pid2=64293
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at 55d8888 autoresearch: upgrade to CUDA settings N_ENVS=16 N_STEPS=512 BATCH=1024 SubprocVecEnv
+--- [02:36:51Z] sonar_cost -0.25->-0.20 ---
+[autoresearch/mar20 7e88a37] autoresearch: sonar_cost -0.25->-0.20
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+commit=7e88a37
+workers: pid1=64381 pid2=64382
+worker1: shots= sonar=
+worker2: shots= sonar=
+BOTH CRASHED — reverting
+HEAD is now at 55d8888 autoresearch: upgrade to CUDA settings N_ENVS=16 N_STEPS=512 BATCH=1024 SubprocVecEnv
+--- [02:36:53Z] sonar_cost -0.25->-0.30 ---
+[autoresearch/mar20 528a88c] autoresearch: sonar_cost -0.25->-0.30
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+commit=528a88c
+workers: pid1=64470 pid2=64471
+=== autoresearch v4 pass 1 | best=109.60 ===
+=== 2-worker parallel | N_ENVS=8×2 | cuda | n_epochs=4 | clip=0.1 ===
+--- [02:40:46Z] baseline-preset nepoch4 clip0.1 sanity ---
+On branch autoresearch/mar20
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	CLAUDE.md
+	research/autoresearch_loop.log
+	research/autoresearch_loop_v2.log
+	research/autoresearch_loop_v3.log
+	research/autoresearch_loop_v4.log
+	research/autoresearch_runs/
+	research/autoresearch_watchdog.log
+	research/autoresearch_watchdog_v2.log
+	research/autoresearch_watchdog_v3.log
+	research/mar19_parallel_10m_runs/
+	research/mar20_tmux_10m_runs/
+	research/watchdog_v4.log
+	results.tsv
+
+nothing added to commit but untracked files present (use "git add" to track)
+=== autoresearch v4 pass 1 | best=109.60 ===
+=== 2-worker parallel | N_ENVS=8×2 | cuda | n_epochs=4 | clip=0.1 ===
+--- [02:41:16Z] baseline-preset nepoch4 clip0.1 sanity ---
+On branch autoresearch/mar20
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	CLAUDE.md
+	research/autoresearch_loop.log
+	research/autoresearch_loop_v2.log
+	research/autoresearch_loop_v3.log
+	research/autoresearch_loop_v4.log
+	research/autoresearch_runs/
+	research/autoresearch_watchdog.log
+	research/autoresearch_watchdog_v2.log
+	research/autoresearch_watchdog_v3.log
+	research/mar19_parallel_10m_runs/
+	research/mar20_tmux_10m_runs/
+	research/watchdog_v4.log
+	results.tsv
+
+nothing added to commit but untracked files present (use "git add" to track)
+=== autoresearch v4 pass 1 | best=109.60 ===
+=== 2-worker parallel | N_ENVS=8×2 | cuda | n_epochs=4 | clip=0.1 ===
+--- [02:41:46Z] baseline-preset nepoch4 clip0.1 sanity ---
+On branch autoresearch/mar20
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	CLAUDE.md
+	research/autoresearch_loop.log
+	research/autoresearch_loop_v2.log
+	research/autoresearch_loop_v3.log
+	research/autoresearch_loop_v4.log
+	research/autoresearch_runs/
+	research/autoresearch_watchdog.log
+	research/autoresearch_watchdog_v2.log
+	research/autoresearch_watchdog_v3.log
+	research/mar19_parallel_10m_runs/
+	research/mar20_tmux_10m_runs/
+	research/watchdog_v4.log
+	results.tsv
+
+nothing added to commit but untracked files present (use "git add" to track)
+=== autoresearch v4 pass 1 | best=109.60 ===
+=== 2-worker parallel | N_ENVS=8×2 | cuda | n_epochs=4 | clip=0.1 ===
+--- [02:42:16Z] baseline-preset nepoch4 clip0.1 sanity ---
+On branch autoresearch/mar20
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	CLAUDE.md
+	research/autoresearch_loop.log
+	research/autoresearch_loop_v2.log
+	research/autoresearch_loop_v3.log
+	research/autoresearch_loop_v4.log
+	research/autoresearch_runs/
+	research/autoresearch_watchdog.log
+	research/autoresearch_watchdog_v2.log
+	research/autoresearch_watchdog_v3.log
+	research/mar19_parallel_10m_runs/
+	research/mar20_tmux_10m_runs/
+	research/watchdog_v4.log
+	results.tsv
+
+nothing added to commit but untracked files present (use "git add" to track)
+=== autoresearch v4 pass 1 | best=109.60 ===
+=== 2-worker parallel | N_ENVS=8×2 | cuda | n_epochs=4 | clip=0.1 ===
+--- [02:42:46Z] baseline-preset nepoch4 clip0.1 sanity ---
+On branch autoresearch/mar20
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	CLAUDE.md
+	research/autoresearch_loop.log
+	research/autoresearch_loop_v2.log
+	research/autoresearch_loop_v3.log
+	research/autoresearch_loop_v4.log
+	research/autoresearch_runs/
+	research/autoresearch_watchdog.log
+	research/autoresearch_watchdog_v2.log
+	research/autoresearch_watchdog_v3.log
+	research/mar19_parallel_10m_runs/
+	research/mar20_tmux_10m_runs/
+	research/watchdog_v4.log
+	results.tsv
+
+nothing added to commit but untracked files present (use "git add" to track)
+=== autoresearch v4 pass 1 | best=109.60 ===
+=== 2-worker parallel | N_ENVS=8×2 | cuda | n_epochs=4 | clip=0.1 ===
+--- [02:43:16Z] baseline-preset nepoch4 clip0.1 sanity ---
+On branch autoresearch/mar20
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	CLAUDE.md
+	research/autoresearch_loop.log
+	research/autoresearch_loop_v2.log
+	research/autoresearch_loop_v3.log
+	research/autoresearch_loop_v4.log
+	research/autoresearch_runs/
+	research/autoresearch_watchdog.log
+	research/autoresearch_watchdog_v2.log
+	research/autoresearch_watchdog_v3.log
+	research/mar19_parallel_10m_runs/
+	research/mar20_tmux_10m_runs/
+	research/watchdog_v4.log
+	results.tsv
+
+nothing added to commit but untracked files present (use "git add" to track)
+=== v4 pass 1 | best=109.60 | 2026-03-20T02:47:59Z ===
+=== 2-worker | N_ENVS=8+8 | cuda | n_epochs=4 | clip=0.1 ===
+--- [02:47:59Z] info_gain 0.20->0.15 ---
+[autoresearch/mar20 a9386ff] autoresearch: info_gain 0.20->0.15
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=a9386ff
+pids: 65853 65854

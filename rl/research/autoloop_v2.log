@@ -1,0 +1,37 @@
+=== autoloop v2 pass 1 | best=109.60 | 2026-03-20T03:44:37Z ===
+=== 2-worker N_ENVS=8x2 | n_epochs=1 | eval_freq=30k | n_eval=50 ===
+--- [03:44:37Z] same preset lr=5e-6 (conservative) (budget=1800s) ---
+[autoresearch/mar20 171d70a] autoresearch: same preset lr=5e-6 (conservative)
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+  commit=171d70a tags=20260320-034437-w1-efficiency_v2_infogain
+  pids: 74931 74932
+  w1: shots=121.4400 sonar=3.0  |  w2: shots=120.9800 sonar=3.0
+  discard 120.98 >= 109.60
+HEAD is now at 0363276 autoresearch: set REWARD_PRESET sentinel for loop diffing
+--- [04:15:19Z] same preset lr=3e-6 (ultra-conservative) (budget=1800s) ---
+[autoresearch/mar20 940e9da] autoresearch: same preset lr=3e-6 (ultra-conservative)
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+  commit=940e9da tags=20260320-041519-w1-efficiency_v2_infogain
+  pids: 76899 76901
+  w1: shots=119.4000 sonar=3.0  |  w2: shots=119.1400 sonar=3.0
+  discard 119.14 >= 109.60
+HEAD is now at 0363276 autoresearch: set REWARD_PRESET sentinel for loop diffing
+--- [04:45:32Z] same preset lr=1e-5 10min (budget=600s) ---
+[autoresearch/mar20 146a199] autoresearch: same preset lr=1e-5 10min
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+  commit=146a199 tags=20260320-044532-w1-efficiency_v2_infogain
+  pids: 80721 80722
+=== autoloop v2 pass 1 | best=109.60 | 2026-03-20T04:51:08Z ===
+=== 2-worker N_ENVS=8x2 | n_epochs=1 | eval_freq=30k | n_eval=50 ===
+--- [04:51:08Z] same preset lr=5e-6 (conservative) (budget=1800s) ---
+[autoresearch/mar20 4784266] autoresearch: same preset lr=5e-6 (conservative)
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+  commit=4784266 tags=20260320-045108-w1-efficiency_v2_infogain
+  pids: 81489 81490
+=== autoloop v2 pass 1 | best=119.14 | 2026-03-20T04:56:17Z ===
+=== 2-worker N_ENVS=8x2 | n_epochs=1 | eval_freq=30k | n_eval=50 ===
+--- [04:56:17Z] same preset lr=5e-6 (conservative) (budget=1800s) ---
+[autoresearch/mar20 2514435] autoresearch: same preset lr=5e-6 (conservative)
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+  commit=2514435 tags=20260320-045617-w1-efficiency_v2_infogain
+  pids: 82577 82578

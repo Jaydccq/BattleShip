@@ -1,0 +1,22 @@
+=== autoresearch pass 1 starting; current best=109.60; baseline=./research/mar18_phase5b_30min_runs/20260318-201503-mar18-phase5b-30min-nepoch1-entfinal0002/model/best_model/best_model ===
+--- preparing experiment: reward_sonar -0.25 to -0.20 ---
+[autoresearch/mar20 eba2867] autoresearch: reward_sonar -0.25 to -0.20
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=eba2867 tag=20260320-002102-efficiency_v2_infogain_sonar020
+discarding non-improvement: best=113.70, current_best=109.60
+HEAD is now at d9ffeaf autoresearch: prepare mar20 fixed-budget loop
+--- preparing experiment: reward_sonar_info_gain 0.20 to 0.15 ---
+[autoresearch/mar20 d5acb56] autoresearch: reward_sonar_info_gain 0.20 to 0.15
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=d5acb56 tag=20260320-005104-efficiency_v2_infogain_015
+discarding non-improvement: best=111.50, current_best=109.60
+HEAD is now at d9ffeaf autoresearch: prepare mar20 fixed-budget loop
+--- preparing experiment: reward_miss -0.45 to -0.40 ---
+[autoresearch/mar20 4f0643d] autoresearch: reward_miss -0.45 to -0.40
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit=4f0643d tag=20260320-012107-efficiency_v2_infogain_miss040
+=== autoresearch pass 1 starting; current best=109.60; baseline=./research/mar18_phase5b_30min_runs/20260318-201503-mar18-phase5b-30min-nepoch1-entfinal0002/model/best_model/best_model ===
+--- preparing experiment: reward_sonar -0.25 to -0.20 ---
+[autoresearch/mar20 cd4a47c] autoresearch: reward_sonar -0.25 to -0.20
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+commit=cd4a47c tag=20260320-013347-efficiency_v2_infogain_sonar020
