@@ -152,6 +152,90 @@ REWARD_PRESETS = {
         "reward_sonar_ship": 0.15,
         "reward_sonar_info_gain": 0.25,
     },
+    # Mar 20 loop candidate: slightly weaker info-gain shaping to see whether
+    # the 0.25 variant overshot while 0.2 remained slightly underpowered.
+    "efficiency_v2_infogain_015": {
+        "reward_hit": 1.0,
+        "reward_sink": 3.0,
+        "reward_win": 10.0,
+        "reward_miss": -0.45,
+        "reward_repeat": -2.0,
+        "reward_step": -0.02,
+        "reward_sonar": -0.25,
+        "reward_adjacency": 0.0,
+        "reward_sonar_ship": 0.15,
+        "reward_sonar_info_gain": 0.15,
+    },
+    # Mar 20 loop candidate: stronger info-gain bonus while keeping the rest
+    # of the best 109.6 preset unchanged.
+    "efficiency_v2_infogain_030": {
+        "reward_hit": 1.0,
+        "reward_sink": 3.0,
+        "reward_win": 10.0,
+        "reward_miss": -0.45,
+        "reward_repeat": -2.0,
+        "reward_step": -0.02,
+        "reward_sonar": -0.25,
+        "reward_adjacency": 0.0,
+        "reward_sonar_ship": 0.15,
+        "reward_sonar_info_gain": 0.30,
+    },
+    # Mar 20 loop candidate: slightly cheaper sonar to preserve all 3 scans
+    # while making exploration less costly in the early game.
+    "efficiency_v2_infogain_sonar020": {
+        "reward_hit": 1.0,
+        "reward_sink": 3.0,
+        "reward_win": 10.0,
+        "reward_miss": -0.45,
+        "reward_repeat": -2.0,
+        "reward_step": -0.02,
+        "reward_sonar": -0.20,
+        "reward_adjacency": 0.0,
+        "reward_sonar_ship": 0.15,
+        "reward_sonar_info_gain": 0.20,
+    },
+    # Mar 20 loop candidate: slightly more expensive sonar to test whether the
+    # current policy is over-scanning low-value regions despite using all 3.
+    "efficiency_v2_infogain_sonar030": {
+        "reward_hit": 1.0,
+        "reward_sink": 3.0,
+        "reward_win": 10.0,
+        "reward_miss": -0.45,
+        "reward_repeat": -2.0,
+        "reward_step": -0.02,
+        "reward_sonar": -0.30,
+        "reward_adjacency": 0.0,
+        "reward_sonar_ship": 0.15,
+        "reward_sonar_info_gain": 0.20,
+    },
+    # Mar 20 loop candidate: slightly softer miss penalty to avoid overfitting
+    # to conservative local probes after sonar narrows the board.
+    "efficiency_v2_infogain_miss040": {
+        "reward_hit": 1.0,
+        "reward_sink": 3.0,
+        "reward_win": 10.0,
+        "reward_miss": -0.40,
+        "reward_repeat": -2.0,
+        "reward_step": -0.02,
+        "reward_sonar": -0.25,
+        "reward_adjacency": 0.0,
+        "reward_sonar_ship": 0.15,
+        "reward_sonar_info_gain": 0.20,
+    },
+    # Mar 20 loop candidate: slightly harsher miss penalty to push sharper shot
+    # selection after the current best model's search narrows the target region.
+    "efficiency_v2_infogain_miss050": {
+        "reward_hit": 1.0,
+        "reward_sink": 3.0,
+        "reward_win": 10.0,
+        "reward_miss": -0.50,
+        "reward_repeat": -2.0,
+        "reward_step": -0.02,
+        "reward_sonar": -0.25,
+        "reward_adjacency": 0.0,
+        "reward_sonar_ship": 0.15,
+        "reward_sonar_info_gain": 0.20,
+    },
     # Variant: slightly stronger per-step pressure while keeping the
     # best-performing Phase 5b info-gain structure unchanged otherwise.
     "efficiency_v2_infogain_step0025": {
@@ -161,6 +245,20 @@ REWARD_PRESETS = {
         "reward_miss": -0.45,
         "reward_repeat": -2.0,
         "reward_step": -0.025,
+        "reward_sonar": -0.25,
+        "reward_adjacency": 0.0,
+        "reward_sonar_ship": 0.15,
+        "reward_sonar_info_gain": 0.2,
+    },
+    # Mar 20 loop candidate: slightly weaker per-step pressure than the 109.6
+    # preset to reduce premature local commitment after the three sonar scans.
+    "efficiency_v2_infogain_step0015": {
+        "reward_hit": 1.0,
+        "reward_sink": 3.0,
+        "reward_win": 10.0,
+        "reward_miss": -0.45,
+        "reward_repeat": -2.0,
+        "reward_step": -0.015,
         "reward_sonar": -0.25,
         "reward_adjacency": 0.0,
         "reward_sonar_ship": 0.15,
