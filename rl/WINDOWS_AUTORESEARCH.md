@@ -1,72 +1,73 @@
-# RL Autoresearch On This Windows Machine
+# RL Autoresearch On This Windows/WSL2 Machine
 
-This repository already contains an `autoresearch`-style loop for the RL stack, but the original shell scripts assume a Linux `AutoDL` box and paths like `/root/autodl-tmp/...`.
+This repo previously had a local workflow documented for a Windows-native PowerShell box with an RTX 2060. That is no longer the active machine.
 
-For this workstation, use the local PowerShell flow below instead.
+The current workstation is a Windows host running the RL stack inside WSL2, so the safest local path is now the checked-in bash launcher plus the project virtualenv under `rl/.venv`.
 
 ## What This Machine Looks Like
 
-- OS shell: PowerShell
-- Default Python on PATH: `C:\Python314\python.exe` (`3.14.3`)
-- GPU: `NVIDIA GeForce RTX 2060` with `6144 MiB` VRAM
-- NVIDIA driver / CUDA runtime: `572.70` / `12.8`
-- Logical processors visible to PowerShell: `16`
+- Host/runtime used for local training: `WSL2` (`Linux 6.6.87.2-microsoft-standard-WSL2`)
+- Shell used for the validated local flow: `bash`
+- CPU: `AMD Ryzen 7 9700X 8-Core Processor`
+- Logical CPUs visible inside WSL: `16`
+- RAM visible inside WSL: about `15 GiB`
+- System Python on PATH: `python3` -> `3.10.12`
+- Project virtualenv Python: `rl/.venv/bin/python` -> `3.10.12`
+- PyTorch inside the project env: `2.10.0+cu128`
+- GPU visible to PyTorch: `NVIDIA GeForce RTX 5070 Ti`
+- GPU memory reported by `nvidia-smi`: `16303 MiB`
+- NVIDIA driver / CUDA runtime reported by `nvidia-smi`: `595.79` / `13.2`
 - `uv` and `conda` are not on `PATH`
 
-## Why The New Local Scripts Exist
+## Which Launcher To Use Now
 
-The existing `rl/run_autoresearch.sh` is tuned for a larger Linux machine:
+Use `rl/run_autoresearch.sh` from WSL2 for the primary local workflow.
 
-- it assumes bash
-- it writes to `/root/autodl-tmp`
-- it defaults to `n_envs=64`
-- it assumes an existing Phase 5 baseline checkpoint on disk
+The shell wrapper is now aligned to this machine:
 
-That is not a safe default for this machine. The local PowerShell wrapper keeps the same experiment loop, but switches to:
+- prefers `rl/.venv/bin/python`
+- writes to local `rl/research/...` paths
+- uses `research/run_experiment.py` for `results.tsv` logging
+- auto-reuses `research/best_run.json` when it exists
+- defaults to the current best-known 30-minute PPO shape for this repo
+- keeps `DummyVecEnv` as the default
 
-- local Windows paths
-- the project virtual environment under `rl/.venv`
-- `research/run_experiment.py` for automatic `results.tsv` logging
-- conservative defaults for a 6 GB GPU
-- `DummyVecEnv` by default, because Windows pipe-based subprocess envs are less robust in this local tooling setup
+The PowerShell wrappers still exist, but the validated path on this machine is the WSL2 bash flow.
 
-## One-Time Environment Setup
+## Environment Status
 
-From the repository root:
+This repository already has a working `rl/.venv` on the current machine.
 
-```powershell
-cd .\rl
-.\setup_windows_env.ps1
-```
+The environment checks performed on March 20, 2026 succeeded:
 
-This creates `rl/.venv`, installs PyTorch with CUDA 12.8 wheels, installs the RL Python stack, and verifies that CUDA is visible from PyTorch.
+- `rl/.venv/bin/python` reports `Python 3.10.12`
+- `torch.cuda.is_available()` is `True`
+- the detected CUDA device is `NVIDIA GeForce RTX 5070 Ti`
+- `pytest battleship_env/test_env.py agents/test_agents.py -q` passed (`26` tests)
 
-If you want to rebuild the environment:
+If you need to reactivate the env:
 
-```powershell
-.\setup_windows_env.ps1 -ForceRecreate
+```bash
+cd ./rl
+source .venv/bin/activate
 ```
 
 ## Smoke Test
 
-Activate the environment:
+From `rl/`:
 
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
-
-Then run:
-
-```powershell
+```bash
+source .venv/bin/activate
 python -m pytest battleship_env/test_env.py agents/test_agents.py -q
 ```
 
 ## Running A Local Baseline Experiment
 
-If you do not yet have a pretrained RL checkpoint on this machine, start from scratch:
+If you do not yet have a promoted `research/best_run.json` on this machine, start from scratch:
 
-```powershell
-.\run_autoresearch.ps1 -Tag baseline-local
+```bash
+cd ./rl
+TAG=baseline-local bash ./run_autoresearch.sh
 ```
 
 This writes outputs under `rl/research/`:
@@ -74,74 +75,49 @@ This writes outputs under `rl/research/`:
 - `research/results.tsv`
 - `research/runs/<experiment-id>/train.log`
 - `research/runs/<experiment-id>/summary.json`
-- `research/best_run.json`
+- `research/best_run.json` when a run improves its ledger best
 
 ## Fine-Tuning From An Existing Baseline
 
-If you already have a `best_model` checkpoint, pass the path without changing Python code:
+If you already have a `best_model` checkpoint, pass it directly:
 
-```powershell
-.\run_autoresearch.ps1 `
-  -Tag phase5a-local `
-  -BaselineModel "D:\models\battleship_models_phase5a\best_model\best_model"
+```bash
+cd ./rl
+TAG=phase5a-local \
+BASELINE_MODEL=/absolute/path/to/best_model \
+bash ./run_autoresearch.sh
 ```
 
 ## Fine-Tuning Directly From Hugging Face Hub
 
-Your repo already exposes helper usage like:
+The bash launcher accepts the repo id directly:
 
-```python
-from training.hub import load_model_from_hub
-
-model = load_model_from_hub("Hanks1234/battleship-ppo-phase5a")
-```
-
-The local PowerShell runner now accepts the repo id directly, so you do not need a manual pre-download step:
-
-```powershell
-.\run_autoresearch.ps1 `
-  -Tag phase5a-hub `
-  -BaselineRepoId "Hanks1234/battleship-ppo-phase5a"
+```bash
+cd ./rl
+TAG=phase5a-hub \
+BASELINE_REPO_ID=Hanks1234/battleship-ppo-phase5a \
+bash ./run_autoresearch.sh
 ```
 
 Or for the newer checkpoint:
 
-```powershell
-.\run_autoresearch.ps1 `
-  -Tag phase5b-hub `
-  -BaselineRepoId "Hanks1234/battleship-ppo-phase5b"
+```bash
+cd ./rl
+TAG=phase5b-hub \
+BASELINE_REPO_ID=Hanks1234/battleship-ppo-phase5b \
+bash ./run_autoresearch.sh
 ```
 
-If the Hub repo stores a different filename, override it with `-BaselineFilename`.
+If the Hub repo stores a different filename, override it with `BASELINE_FILENAME=...`.
 
-The wrapper will also reuse `research/best_run.json` automatically when it exists.
+## Current Best Known Configuration
 
-## Parallel For-Loop Training On This Machine
+The best checked-in score is still `109.6` mean shots from:
 
-If you want higher CPU and RAM utilization than a single local `DummyVecEnv` run can provide, use the parallel PowerShell launcher:
+- `research/mar18_phase5b_30min_results.tsv`
+- run id: `20260318-201503-mar18-phase5b-30min-nepoch1-entfinal0002`
 
-```powershell
-.\run_autoresearch_parallel.ps1
-```
-
-This script uses a PowerShell `for` loop to launch multiple independent training workers from the same baseline. On this workstation the conservative default is:
-
-- `c=2` workers
-- current best local baseline from `research/best_run.json`
-- one worker-local ledger and one worker-local runs directory per worker
-- append the finished rows back into the main `research/mar18_phase5b_30min_results.tsv`
-
-Why `c=2` here:
-
-- the machine has `16` logical CPU threads, so two Python trainers are safe
-- the GPU is only `6 GB`, so `2` concurrent PPO jobs is a safer starting point than `3+`
-- this raises CPU and memory usage without relying on Windows subprocess vector-env plumbing
-
-Use this mode for search throughput, not for one best-score long run. If the goal is to push the lowest possible `eval/mean_shots` from the strongest current checkpoint, prefer a single worker so one PPO job owns the whole GPU.
-
-## Current Best Local Configuration
-
-The current best result on this machine is `109.6` mean shots. That run used:
+That best-known configuration remains:
 
 - `reward_preset=efficiency_v2_infogain`
 - `n_envs=4`
@@ -153,82 +129,92 @@ The current best result on this machine is `109.6` mean shots. That run used:
 - `clip_range=0.05`
 - `ent_coef=0.002`
 - `ent_coef_final=0.0002`
-- `time_budget=1800s` for the comparable 30-minute series
+- `time_budget=1800s`
 - `eval_freq=10000`
 - `n_eval_episodes=10`
 - `use_subproc=false`
 
-For this Windows workstation, this configuration has outperformed nearby changes such as lower `lr`, lower `clip_range`, larger rollout sizes, and several reward variants.
+Recent WSL2 runs on the RTX 5070 Ti are faster but do not justify larger default rollouts by themselves:
+
+- the current `4 x 128 x 128` family reached about `787k` completed timesteps in `30` minutes on this machine
+- recent `8 x 512 x 1024` CUDA runs reached about `1.21M` timesteps in `30` minutes, but their `eval/mean_shots` regressed into the `116-121` range
+
+So the launcher defaults stay on the `4 / 128 / 128 / 1` shape even though the GPU is much larger now.
 
 ## Device Choice On This Machine
 
-Do not read the current setup as "everything runs on GPU". The actual split is:
+The split is still:
 
-- environment stepping stays on CPU
-- PPO forward/backward/update runs on CUDA when `-Device cuda` or `auto` selects it
+- environment stepping on CPU
+- PPO forward/backward/update on the selected training device
 
-Short local benchmarks favored CUDA over CPU for this project on this workstation, so the current recommendation for best-score training is:
+For this machine:
 
-- one worker
-- `-Device cuda`
-- `DummyVecEnv`
+- `DEVICE=auto` is the default
+- best-score single-worker runs should prefer `DEVICE=cuda`
+- `USE_SUBPROC=0` remains the default
 
-The training code now loads the pretrained checkpoint on CPU first and only keeps the live training model on CUDA. This reduces GPU memory pressure during initialization and is more stable for long local runs on Windows.
+Inference from the current code path:
+
+- time-budgeted or finetuning runs with the default PPO shape will resolve to CUDA automatically under `DEVICE=auto`
+- a fresh RTX 5070 Ti CPU-vs-CUDA benchmark has not yet been checked into the repo, so `DEVICE=cuda` remains the explicit safe choice for long runs
 
 ## Recommended 10M Long Run
 
-For a long continuation run from the current local best, use one worker and let the timesteps budget stop the run instead of a wall-clock budget:
+If `research/best_run.json` already points at the baseline you want, you can omit `BASELINE_MODEL`.
+Otherwise pass it explicitly:
 
-```powershell
-cd C:\Users\18050\Desktop\BattleShip\rl
-.\run_autoresearch.ps1 `
-  -Tag mar19-10m-bestcfg-cuda `
-  -Description "10M single-worker cuda from best 109.6 (checkpoint loads on cpu)" `
-  -BaselineModel "C:\Users\18050\Desktop\BattleShip\rl\research\mar18_phase5b_30min_runs\20260318-201503-mar18-phase5b-30min-nepoch1-entfinal0002\model\best_model\best_model" `
-  -ResultsTsv "mar18_phase5b_30min_results.tsv" `
-  -RunsDir "mar19_10m_runs" `
-  -TimeBudgetSeconds 0 `
-  -TotalTimesteps 10000000 `
-  -NEnvs 4 `
-  -NSteps 128 `
-  -BatchSize 128 `
-  -NEpochs 1 `
-  -Lr 1e-5 `
-  -Gamma 0.995 `
-  -ClipRange 0.05 `
-  -EntCoef 0.002 `
-  -EntCoefFinal 0.0002 `
-  -RewardPreset efficiency_v2_infogain `
-  -EnemyMoveProb 0.02 `
-  -EnemyMoveMax 3 `
-  -EvalFreq 50000 `
-  -EvalEpisodes 10 `
-  -Seed 42 `
-  -Device cuda
+```bash
+cd ./rl
+TAG=mar20-10m-bestcfg-cuda \
+DESCRIPTION="10M single-worker cuda from best-known 109.6 config on WSL2" \
+BASELINE_MODEL=/absolute/path/to/best_model \
+RESULTS_TSV=mar18_phase5b_30min_results.tsv \
+RUNS_DIR=mar20_tmux_10m_runs \
+TIME_BUDGET_SECONDS=0 \
+TOTAL_TIMESTEPS=10000000 \
+N_ENVS=4 \
+N_STEPS=128 \
+BATCH_SIZE=128 \
+N_EPOCHS=1 \
+LR=1e-5 \
+GAMMA=0.995 \
+CLIP_RANGE=0.05 \
+ENT_COEF=0.002 \
+ENT_COEF_FINAL=0.0002 \
+REWARD_PRESET=efficiency_v2_infogain \
+ENEMY_MOVE_PROB=0.02 \
+ENEMY_MOVE_MAX=3 \
+EVAL_FREQ=50000 \
+EVAL_EPISODES=10 \
+SEED=42 \
+DEVICE=cuda \
+bash ./run_autoresearch.sh
 ```
 
 Notes for this long run:
 
-- keep `c=1`; do not share the RTX 2060 across two trainers if the goal is the best single result
-- keep `UseSubproc` off on this Windows machine
-- use a lower-eval-overhead setting (`50000 x 10`) than the 30-minute sweep
-- reuse the main `mar18_phase5b_30min_results.tsv` ledger so `best_run.json` only updates if the 10M run really beats `109.6`
-- expect roughly `11-13` hours on this workstation, depending on actual steady-state FPS and eval overhead
+- keep it to one worker if the goal is the best single result
+- keep `USE_SUBPROC=0`
+- use the lower-eval-overhead `50000 x 10` setting
+- keep writing into `mar18_phase5b_30min_results.tsv` if you want `best_run.json` to promote only real improvements over `109.6`
+- with the recent WSL2 throughput numbers, expect roughly `6-7` hours for `10M` timesteps with the `4 / 128 / 128 / 1` family
 
 ## Recommended Next Command
 
-Once the environment is installed, a practical first validation run is:
+For a quick pipeline validation:
 
-```powershell
-.\run_autoresearch.ps1 `
-  -Tag smoke `
-  -TimeBudgetSeconds 120 `
-  -TotalTimesteps 200000 `
-  -NEnvs 4 `
-  -NSteps 128 `
-  -BatchSize 128 `
-  -EvalFreq 5000 `
-  -EvalEpisodes 5
+```bash
+cd ./rl
+TAG=smoke \
+TIME_BUDGET_SECONDS=120 \
+TOTAL_TIMESTEPS=200000 \
+N_ENVS=4 \
+N_STEPS=128 \
+BATCH_SIZE=128 \
+EVAL_FREQ=5000 \
+EVAL_EPISODES=5 \
+bash ./run_autoresearch.sh
 ```
 
-That is short enough to validate the pipeline without committing to a full research budget.
+That is short enough to validate the WSL2-local pipeline without committing to a full research budget.

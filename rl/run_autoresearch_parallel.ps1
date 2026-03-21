@@ -21,7 +21,7 @@ param(
     [int]$EvalFreq = 10000,
     [int]$EvalEpisodes = 10,
     [int]$BaseSeed = 42,
-    [string]$Device = "smart",
+    [string]$Device = "auto",
     [bool]$UseSubproc = $false,
     [bool]$FireOnly = $false,
     [bool]$UseRewardNorm = $true,
