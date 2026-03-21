@@ -33,6 +33,15 @@ def linear_schedule(initial_value):
     return func
 
 
+def cosine_schedule(initial_value):
+    import math
+    def func(progress_remaining):
+        # Cosine decay: lr = initial * 0.5 * (1 + cos(pi * progress_done))
+        progress_done = 1.0 - progress_remaining
+        return initial_value * 0.5 * (1.0 + math.cos(math.pi * progress_done))
+    return func
+
+
 class ResBlock(nn.Module):
     def __init__(self, channels):
         super().__init__()
@@ -244,6 +253,9 @@ def train(
     if lr_schedule == "linear":
         learning_rate = linear_schedule(lr)
         print(f"LR schedule: linear decay from {lr} to 0")
+    elif lr_schedule == "cosine":
+        learning_rate = cosine_schedule(lr)
+        print(f"LR schedule: cosine decay from {lr} to 0")
     else:
         learning_rate = lr
         print(f"LR schedule: constant {lr}")
