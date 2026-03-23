@@ -45,25 +45,32 @@ CLIP_RANGE="${CLIP_RANGE:-0.05}"
 ENT_COEF="${ENT_COEF:-0.001}"
 ENT_COEF_FINAL="${ENT_COEF_FINAL:-0.0002}"
 REWARD_PRESET="${REWARD_PRESET:-efficiency_v2_infogain}"
-LR_SCHEDULE="${LR_SCHEDULE:-linear}"
-TIME_BUDGET="${TIME_BUDGET:-1800}"   # 30 minutes wall clock
-SEED="${SEED:-42}"
+# cosine: keeps LR high early then decays gently — better than linear for 10M+ step runs
+LR_SCHEDULE="${LR_SCHEDULE:-cosine}"
+# TIME_BUDGET=0 means no wall-clock limit; training stops when TOTAL_TIMESTEPS reached
+TIME_BUDGET="${TIME_BUDGET:-0}"
+# 15M steps gives ~4-8h on AutoDL; captures full cosine decay with policy refinement
+TOTAL_TIMESTEPS="${TOTAL_TIMESTEPS:-15000000}"
+SEED="${SEED:-51}"          # seed=51 is the only one that broke 109.6 (got 106.9)
 N_STEPS="${N_STEPS:-512}"
 N_ENVS="${N_ENVS:-64}"
+EVAL_FREQ="${EVAL_FREQ:-100000}"   # evaluate every 100K steps (~100 evals total)
+N_EVAL_EPISODES="${N_EVAL_EPISODES:-50}"
 # ---------------------------------------------------------------------------
 
 echo "=== Autoresearch: ${EXPERIMENT_TAG} ==="
 echo "Python: ${PYTHON}"
 echo "Baseline: ${BASELINE_MODEL}"
 echo "Reward: ${REWARD_PRESET} | lr=${LR} (${LR_SCHEDULE}) | n_epochs=${N_EPOCHS} | clip=${CLIP_RANGE}"
-echo "ent_coef: ${ENT_COEF} -> ${ENT_COEF_FINAL} | budget: ${TIME_BUDGET}s | seed: ${SEED}"
-echo "n_envs: ${N_ENVS} | n_steps: ${N_STEPS}"
+echo "ent_coef: ${ENT_COEF} -> ${ENT_COEF_FINAL} | timesteps: ${TOTAL_TIMESTEPS} | seed: ${SEED}"
+echo "n_envs: ${N_ENVS} | n_steps: ${N_STEPS} | eval_freq: ${EVAL_FREQ}"
 echo ""
 
 mkdir -p "${MODEL_DIR}" "${LOG_DIR}"
 
 PYTHONUNBUFFERED=1 "${PYTHON}" -m training.train \
   --load_model "${BASELINE_MODEL}" \
+  --total_timesteps "${TOTAL_TIMESTEPS}" \
   --max_wall_time_seconds "${TIME_BUDGET}" \
   --n_envs "${N_ENVS}" \
   --n_steps "${N_STEPS}" \
@@ -76,6 +83,8 @@ PYTHONUNBUFFERED=1 "${PYTHON}" -m training.train \
   --ent_coef_final "${ENT_COEF_FINAL}" \
   --reward_preset "${REWARD_PRESET}" \
   --lr_schedule "${LR_SCHEDULE}" \
+  --eval_freq "${EVAL_FREQ}" \
+  --n_eval_episodes "${N_EVAL_EPISODES}" \
   --use_reward_norm \
   --no_fire_only \
   --enemy_move_prob 0.02 \

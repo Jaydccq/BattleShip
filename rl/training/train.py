@@ -579,7 +579,7 @@ def parse_args():
                     help="Use SubprocVecEnv instead of DummyVecEnv")
 
     p.add_argument("--lr_schedule", type=str, default="constant",
-                    choices=["constant", "linear"],
+                    choices=["constant", "linear", "cosine"],
                     help="Learning rate schedule")
     p.add_argument("--use_reward_norm", action="store_true", default=True,
                     help="Wrap env with VecNormalize (reward only)")
