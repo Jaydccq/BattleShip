@@ -222,6 +222,42 @@ REWARD_PRESETS = {
         "reward_sonar_ship": 0.15,
         "reward_sonar_info_gain": 0.2,
     },
+    # Autoresearch candidates — mar21
+    # Higher info-gain signal: reward more aggressively for scanning unknown dense areas
+    "ar_infogain_035": {
+        "reward_hit": 1.0, "reward_sink": 3.0, "reward_win": 10.0,
+        "reward_miss": -0.45, "reward_repeat": -2.0, "reward_step": -0.02,
+        "reward_sonar": -0.25, "reward_adjacency": 0.0,
+        "reward_sonar_ship": 0.15, "reward_sonar_info_gain": 0.35,
+    },
+    # Stronger miss penalty: push model harder to not waste shots
+    "ar_miss050": {
+        "reward_hit": 1.0, "reward_sink": 3.0, "reward_win": 10.0,
+        "reward_miss": -0.50, "reward_repeat": -2.0, "reward_step": -0.02,
+        "reward_sonar": -0.25, "reward_adjacency": 0.0,
+        "reward_sonar_ship": 0.15, "reward_sonar_info_gain": 0.2,
+    },
+    # More expensive sonar: discourage low-information scans more strongly
+    "ar_sonar030": {
+        "reward_hit": 1.0, "reward_sink": 3.0, "reward_win": 10.0,
+        "reward_miss": -0.45, "reward_repeat": -2.0, "reward_step": -0.02,
+        "reward_sonar": -0.30, "reward_adjacency": 0.0,
+        "reward_sonar_ship": 0.15, "reward_sonar_info_gain": 0.2,
+    },
+    # Combo: stronger miss + stronger info_gain — push for precision everywhere
+    "ar_miss050_infogain030": {
+        "reward_hit": 1.0, "reward_sink": 3.0, "reward_win": 10.0,
+        "reward_miss": -0.50, "reward_repeat": -2.0, "reward_step": -0.02,
+        "reward_sonar": -0.25, "reward_adjacency": 0.0,
+        "reward_sonar_ship": 0.15, "reward_sonar_info_gain": 0.30,
+    },
+    # Bigger win bonus: stronger terminal signal
+    "ar_win15": {
+        "reward_hit": 1.0, "reward_sink": 3.0, "reward_win": 15.0,
+        "reward_miss": -0.45, "reward_repeat": -2.0, "reward_step": -0.02,
+        "reward_sonar": -0.25, "reward_adjacency": 0.0,
+        "reward_sonar_ship": 0.15, "reward_sonar_info_gain": 0.2,
+    },
     # Stage 1 after BC: recover sonar/target behavior without rewarding
     # extra local misses around existing hits.
     "bc_restore": {
@@ -234,5 +270,58 @@ REWARD_PRESETS = {
         "reward_sonar": -0.2,
         "reward_adjacency": 0.0,
         "reward_sonar_ship": 0.15,
+    },
+
+    # v10 candidates — targeting sub-100 shots (fine-tuned from v9_01 117-shot checkpoint)
+    #
+    # Diagnosis: v9 showed LR/epoch/clip sweeps all plateau at 117-120 in 45min.
+    # The bottleneck is training duration + reward signal strength, not hyperparams.
+    # These presets explore fundamentally different reward shapes.
+
+    # 1. Much stronger step penalty: every wasted shot costs 2.5x more.
+    #    Forces the agent to prioritize efficiency as the PRIMARY objective.
+    "v10_step005": {
+        "reward_hit": 1.0, "reward_sink": 3.0, "reward_win": 10.0,
+        "reward_miss": -0.45, "reward_repeat": -2.0, "reward_step": -0.05,
+        "reward_sonar": -0.25, "reward_adjacency": 0.0,
+        "reward_sonar_ship": 0.15, "reward_sonar_info_gain": 0.2,
+    },
+
+    # 2. Stronger hit/sink ratio: make finding and sinking ships 3x more rewarding.
+    #    Hypothesis: current hit=1.0 is too weak vs miss=-0.45 → agent plays safe
+    #    instead of aggressively seeking ships.
+    "v10_hit_strong": {
+        "reward_hit": 3.0, "reward_sink": 8.0, "reward_win": 15.0,
+        "reward_miss": -0.45, "reward_repeat": -2.0, "reward_step": -0.02,
+        "reward_sonar": -0.25, "reward_adjacency": 0.0,
+        "reward_sonar_ship": 0.15, "reward_sonar_info_gain": 0.2,
+    },
+
+    # 3. Hunt mode: restore strong adjacency bonus after removing it in efficiency_v2.
+    #    Hypothesis: without adjacency, the agent doesn't aggressively exploit hits.
+    #    Accept the sonar/adjacency conflict tradeoff to improve hunt behavior.
+    "v10_hunt": {
+        "reward_hit": 1.0, "reward_sink": 3.0, "reward_win": 10.0,
+        "reward_miss": -0.45, "reward_repeat": -2.0, "reward_step": -0.02,
+        "reward_sonar": -0.25, "reward_adjacency": 1.5,
+        "reward_sonar_ship": 0.15, "reward_sonar_info_gain": 0.2,
+    },
+
+    # 4. Aggressive miss penalty: nearly 2x stricter. Combined with step pressure,
+    #    forces the agent to only fire where it's confident ships exist.
+    "v10_aggressive": {
+        "reward_hit": 1.0, "reward_sink": 3.0, "reward_win": 10.0,
+        "reward_miss": -0.80, "reward_repeat": -3.0, "reward_step": -0.03,
+        "reward_sonar": -0.25, "reward_adjacency": 0.0,
+        "reward_sonar_ship": 0.15, "reward_sonar_info_gain": 0.2,
+    },
+
+    # 5. Balanced boost: moderate increase across all signals simultaneously.
+    #    Step=-0.04, miss=-0.60, hit=2.0, sink=5.0 — avoids extremes.
+    "v10_balanced": {
+        "reward_hit": 2.0, "reward_sink": 5.0, "reward_win": 12.0,
+        "reward_miss": -0.60, "reward_repeat": -2.0, "reward_step": -0.04,
+        "reward_sonar": -0.25, "reward_adjacency": 0.0,
+        "reward_sonar_ship": 0.15, "reward_sonar_info_gain": 0.2,
     },
 }

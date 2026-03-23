@@ -20,6 +20,27 @@ if [[ -n "${HF_TOKEN:-}" && -z "${HUGGING_FACE_HUB_TOKEN:-}" ]]; then
   export HUGGING_FACE_HUB_TOKEN="${HF_TOKEN}"
 fi
 
+# Ensure conda python is on PATH (needed in non-interactive SSH sessions)
+CONDA_PYTHON="${CONDA_PYTHON:-}"
+for _py in "${CONDA_PYTHON}" /root/miniconda3/bin/python3 /opt/conda/bin/python3 python3 python; do
+  if [[ -n "${_py}" ]] && command -v "${_py}" &>/dev/null 2>&1; then
+    PYTHON="${_py}"
+    break
+  elif [[ -x "${_py}" ]]; then
+    PYTHON="${_py}"
+    break
+  fi
+done
+export PYTHON="${PYTHON:-python3}"
+echo "Using Python: ${PYTHON} ($(${PYTHON} --version 2>&1))"
+
+# Source HF_TOKEN from .bashrc if not set
+if [[ -z "${HF_TOKEN:-}" ]]; then
+  HF_TOKEN=$(grep 'HF_TOKEN=' ~/.bashrc 2>/dev/null | sed 's/.*HF_TOKEN=//;s/"//g;s/'"'"'//g' | head -1) || true
+  export HF_TOKEN
+  export HUGGING_FACE_HUB_TOKEN="${HF_TOKEN}"
+fi
+
 mkdir -p "$(dirname -- "${TRAIN_LOG}")"
 cd "${SCRIPT_DIR}"
 
@@ -47,7 +68,7 @@ if [[ "${RUN}" == "6a" ]]; then
   echo "=== Phase 6a: Linear LR long run (10M steps from 106.9 model) ==="
   echo "Loading from: ${PRETRAINED}"
 
-  PYTHONUNBUFFERED=1 python -m training.train \
+  PYTHONUNBUFFERED=1 "${PYTHON}" -m training.train \
     --load_model "${PRETRAINED}" \
     --total_timesteps 10000000 \
     --n_envs 64 \
@@ -84,7 +105,7 @@ elif [[ "${RUN}" == "6b" ]]; then
   echo "=== Phase 6b: Cosine LR long run (10M steps) ==="
   echo "Loading from: ${PRETRAINED}"
 
-  PYTHONUNBUFFERED=1 python -m training.train \
+  PYTHONUNBUFFERED=1 "${PYTHON}" -m training.train \
     --load_model "${PRETRAINED}" \
     --total_timesteps 10000000 \
     --n_envs 64 \
