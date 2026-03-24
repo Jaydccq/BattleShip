@@ -2,6 +2,7 @@ package edu.duke.hc413.battleship;
 
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -84,6 +85,32 @@ public class ComputerOpponentServiceTest {
 
         assertEquals("fire", result.get("actionType"));
         assertEquals("A1", result.get("coordinate"));
+        assertEquals(Boolean.FALSE, result.get("hit"));
+        assertEquals("A", game.currentTurn);
+    }
+
+    @Test
+    void test_take_turn_primary_selector_exception_falls_back_to_first_available_fire() {
+        GameService.GameSession game = new GameService.GameSession(4L);
+        game.phase = "playing";
+        game.currentTurn = "B";
+        game.isComputerB = true;
+        game.computerStateB = new ComputerAiState(game.boardA.getHeight(), game.boardA.getWidth());
+
+        Ship<Character> submarine = new RectangleShip<>("Submarine", new Coordinate(1, 0), 2, 1, 's', '*');
+        assertNull(game.boardA.tryAddShip(submarine));
+
+        ComputerOpponentService service = new ComputerOpponentService(
+                (session, state) -> {
+                    throw new IOException("predictor warming up");
+                },
+                new FirstAvailableFireActionSelector()
+        );
+
+        Map<String, Object> result = service.takeTurn(game);
+
+        assertEquals("fire", result.get("actionType"));
+        assertEquals("A0", result.get("coordinate"));
         assertEquals(Boolean.FALSE, result.get("hit"));
         assertEquals("A", game.currentTurn);
     }

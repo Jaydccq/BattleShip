@@ -203,6 +203,9 @@ def main() -> int:
     if not args.stdio:
         return 0
 
+    sys.stdout.write("READY\n")
+    sys.stdout.flush()
+
     for raw_line in sys.stdin:
         line = raw_line.strip()
         if not line:

@@ -1,5 +1,7 @@
 package edu.duke.hc413.battleship;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -8,6 +10,8 @@ import java.util.Map;
 
 @Service
 public class ComputerOpponentService {
+    private static final Logger LOGGER = LoggerFactory.getLogger(ComputerOpponentService.class);
+
     private final ComputerActionSelector primarySelector;
     private final ComputerActionSelector fallbackSelector;
 
@@ -50,10 +54,19 @@ public class ComputerOpponentService {
         ComputerAction primary = null;
         try {
             primary = primarySelector.selectAction(game, game.computerStateB);
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            LOGGER.warn("RL selector failed; using fallback selector: {}", e.getMessage());
         }
         if (isValidAction(game.boardA, game.computerStateB, primary)) {
             return primary;
+        }
+        if (primary != null) {
+            LOGGER.warn(
+                    "RL selector returned invalid action {} at ({}, {}); using fallback selector",
+                    primary.type(),
+                    primary.row(),
+                    primary.col()
+            );
         }
 
         try {
@@ -61,7 +74,8 @@ public class ComputerOpponentService {
             if (isValidAction(game.boardA, game.computerStateB, fallback)) {
                 return fallback;
             }
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            LOGGER.error("Fallback selector failed: {}", e.getMessage(), e);
         }
 
         throw new IllegalStateException("No valid computer action available");
