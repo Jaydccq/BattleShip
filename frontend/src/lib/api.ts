@@ -1,25 +1,67 @@
-const BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL
-    ? `${process.env.NEXT_PUBLIC_API_URL}/api/game`
-    : "/api/game";
+function resolveBaseUrl(): string {
+  const configuredUrl = process.env.NEXT_PUBLIC_API_URL?.trim();
+
+  if (configuredUrl) {
+    const normalizedUrl = configuredUrl.replace(/\/+$/, "");
+    if (normalizedUrl.endsWith("/api/game")) {
+      return normalizedUrl;
+    }
+    if (normalizedUrl.endsWith("/api")) {
+      return `${normalizedUrl}/game`;
+    }
+    return `${normalizedUrl}/api/game`;
+  }
+
+  if (process.env.NODE_ENV !== "production") {
+    return "/api/game";
+  }
+
+  throw new Error(
+    "NEXT_PUBLIC_API_URL is required in production. Point it to the Spring backend origin so the Vercel frontend can reach the AI game service."
+  );
+}
 
 async function fetchJson<T>(url: string, options?: RequestInit): Promise<T> {
   const res = await fetch(url, {
     headers: { "Content-Type": "application/json" },
     ...options,
   });
-  return res.json() as Promise<T>;
+  const text = await res.text();
+
+  let payload: unknown = null;
+  if (text) {
+    try {
+      payload = JSON.parse(text) as unknown;
+    } catch {
+      throw new Error(`Unexpected non-JSON response from ${url} (${res.status}).`);
+    }
+  }
+
+  if (!res.ok) {
+    const error =
+      typeof payload === "object" &&
+      payload !== null &&
+      "error" in payload &&
+      typeof payload.error === "string"
+        ? payload.error
+        : `Request to ${url} failed with status ${res.status}.`;
+    throw new Error(error);
+  }
+
+  return payload as T;
 }
 
 export async function createGame(vsComputer: boolean) {
-  return fetchJson<{ gameId: number; phase: string }>(BASE_URL, {
+  const baseUrl = resolveBaseUrl();
+  return fetchJson<{ gameId: number; phase: string }>(baseUrl, {
     method: "POST",
     body: JSON.stringify({ vsComputer }),
   });
 }
 
 export async function getGameState(gameId: number) {
-  return fetchJson<import("./types").GameState>(`${BASE_URL}/${gameId}`);
+  const baseUrl = resolveBaseUrl();
+  return fetchJson<import("./types").GameState>(`${baseUrl}/${gameId}`);
 }
 
 export async function getBoard(
@@ -27,18 +69,20 @@ export async function getBoard(
   player: string,
   view: "self" | "enemy"
 ) {
+  const baseUrl = resolveBaseUrl();
   return fetchJson<import("./types").BoardData>(
-    `${BASE_URL}/${gameId}/board/${player}?view=${view}`
+    `${baseUrl}/${gameId}/board/${player}?view=${view}`
   );
 }
 
 export async function getShipsToPlace(gameId: number, player: string) {
+  const baseUrl = resolveBaseUrl();
   return fetchJson<{
     totalShips: number;
     placedCount: number;
     nextShip: string;
     allShips: string[];
-  }>(`${BASE_URL}/${gameId}/ships/${player}`);
+  }>(`${baseUrl}/${gameId}/ships/${player}`);
 }
 
 export async function placeShip(
@@ -47,8 +91,9 @@ export async function placeShip(
   shipName: string,
   placement: string
 ) {
+  const baseUrl = resolveBaseUrl();
   return fetchJson<{ success?: boolean; phase?: string; error?: string }>(
-    `${BASE_URL}/${gameId}/place`,
+    `${baseUrl}/${gameId}/place`,
     {
       method: "POST",
       body: JSON.stringify({ player, shipName, placement }),
@@ -61,7 +106,8 @@ export async function fireAt(
   player: string,
   coordinate: string
 ) {
-  return fetchJson<import("./types").FireResult>(`${BASE_URL}/${gameId}/fire`, {
+  const baseUrl = resolveBaseUrl();
+  return fetchJson<import("./types").FireResult>(`${baseUrl}/${gameId}/fire`, {
     method: "POST",
     body: JSON.stringify({ player, coordinate }),
   });
@@ -73,7 +119,8 @@ export async function moveShip(
   from: string,
   newPlacement: string
 ) {
-  return fetchJson<import("./types").MoveResult>(`${BASE_URL}/${gameId}/move`, {
+  const baseUrl = resolveBaseUrl();
+  return fetchJson<import("./types").MoveResult>(`${baseUrl}/${gameId}/move`, {
     method: "POST",
     body: JSON.stringify({ player, from, newPlacement }),
   });
@@ -84,8 +131,9 @@ export async function sonarScan(
   player: string,
   center: string
 ) {
+  const baseUrl = resolveBaseUrl();
   return fetchJson<import("./types").SonarResult>(
-    `${BASE_URL}/${gameId}/sonar`,
+    `${baseUrl}/${gameId}/sonar`,
     {
       method: "POST",
       body: JSON.stringify({ player, center }),

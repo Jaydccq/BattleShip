@@ -10,6 +10,7 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [bootPhase, setBootPhase] = useState(0);
   const [showRules, setShowRules] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
     const timers = [
@@ -22,11 +23,15 @@ export default function Home() {
   }, []);
 
   const startGame = async (vsComputer: boolean) => {
+    setErrorMessage(null);
     setLoading(true);
     try {
       const result = await createGame(vsComputer);
       router.push(`/game/${result.gameId}`);
-    } catch {
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : "Unable to reach the game service."
+      );
       setLoading(false);
     }
   };
@@ -189,6 +194,21 @@ export default function Home() {
             </span>
           </motion.button>
         </motion.div>
+
+        {errorMessage && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: bootPhase >= 4 ? 1 : 0 }}
+            className="mt-4 border px-4 py-3 text-[11px] leading-5"
+            style={{
+              background: "rgba(255, 90, 90, 0.08)",
+              borderColor: "rgba(255, 90, 90, 0.28)",
+              color: "#ff8e8e",
+            }}
+          >
+            {errorMessage}
+          </motion.div>
+        )}
 
         {/* Rules toggle */}
         <motion.div

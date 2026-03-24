@@ -1,0 +1,7 @@
+numpy>=1.26,<2.3
+gymnasium>=1.0,<1.3
+stable-baselines3==2.7.1
+sb3-contrib==2.7.1
+torch
+huggingface-sb3>=3.0
+huggingface-hub>=0.20

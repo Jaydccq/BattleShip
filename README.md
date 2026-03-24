@@ -82,6 +82,65 @@ The Spring backend reads these properties from `src/main/resources/application.p
 - `battleship.rl.model-path`
 - `battleship.rl.script-path`
 
+## Vercel Deployment
+
+If you want to play the AI-backed web game from a Vercel deployment, deploy the stack in two pieces:
+
+1. `frontend/` goes to Vercel as the Next.js app.
+2. The Spring backend goes to a container host that can run both Java and Python.
+
+This split is required because the computer opponent is not a pure frontend model. The live request path is:
+
+`Vercel Next.js` -> `Spring /api/game` -> `Java` -> `rl/serving/predict_action.py` -> `Hugging Face model`
+
+Vercel is a good fit for the frontend, but the current AI backend depends on:
+
+- a JVM process
+- a Python runtime with `torch`, `stable-baselines3`, and `sb3-contrib`
+- local model download/cache from Hugging Face
+- a long-lived subprocess bridge between Java and Python
+
+That backend should be deployed as a container, not as a Vercel Serverless or Edge function.
+
+### Frontend on Vercel
+
+- Deploy the `frontend/` directory, not the repository root.
+- Set `NEXT_PUBLIC_API_URL` to your backend origin, for example `https://your-backend.example.com`.
+- In local development, the frontend still proxies `/api/*` to `http://localhost:8080`. In production, it expects `NEXT_PUBLIC_API_URL`.
+
+### Backend Container Env Vars
+
+The backend can now be configured entirely by environment variables:
+
+- `PORT`
+- `BATTLESHIP_RL_ENABLED`
+- `BATTLESHIP_RL_PYTHON_COMMAND`
+- `BATTLESHIP_RL_REPO_ID`
+- `BATTLESHIP_RL_FILENAME`
+- `BATTLESHIP_RL_MODEL_PATH`
+- `BATTLESHIP_RL_SCRIPT_PATH`
+
+For your current best model, set:
+
+```bash
+BATTLESHIP_RL_REPO_ID=Hanks1234/battleship-ppo-phase3
+BATTLESHIP_RL_FILENAME=final_model.zip
+```
+
+If `BATTLESHIP_RL_MODEL_PATH` is empty, the Python bridge downloads the checkpoint from Hugging Face at startup.
+
+`HF_TOKEN` is optional for public models, but recommended if you want authenticated Hub access or higher rate-limit headroom.
+
+### Docker Runtime
+
+The repository `Dockerfile` now prepares a backend image that includes:
+
+- the Spring Boot jar
+- the RL Python source tree needed for inference
+- a Python virtual environment for inference-only dependencies
+
+That image is the piece you should deploy behind Vercel if you want the AI opponent to work online.
+
 ## Legacy Heuristic AI
 
 The heuristic strategy in `ComputerPlayer.java` is still kept in the repository for the CLI game and compatibility tests:
