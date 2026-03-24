@@ -216,6 +216,33 @@ public class ComputerPlayerTest {
     }
 
     @Test
+    void test_do_placement_phase_is_stable_over_multiple_runs() throws IOException {
+        for (int i = 0; i < 20; i++) {
+            Board<Character> board = new BattleShipBoard<>(10, 20, 'X');
+            ComputerPlayer player = new ComputerPlayer(
+                    "C",
+                    board,
+                    new PrintStream(new ByteArrayOutputStream(), true),
+                    new V2ShipFactory()
+            );
+
+            player.doPlacementPhase();
+
+            HashSet<Ship<Character>> ships = new HashSet<>();
+            for (int r = 0; r < board.getHeight(); r++) {
+                for (int c = 0; c < board.getWidth(); c++) {
+                    Ship<Character> ship = board.getShipAt(new Coordinate(r, c));
+                    if (ship != null) {
+                        ships.add(ship);
+                    }
+                }
+            }
+
+            assertEquals(10, ships.size());
+        }
+    }
+
+    @Test
     void test_do_placement_phase_throws() {
         Board<Character> b= new BattleShipBoard<>(10, 10, 'X');
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();

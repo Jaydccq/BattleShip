@@ -14,6 +14,17 @@ import static java.lang.Math.abs;
  */
 public class ComputerPlayer implements GamePlayer {
     private static final Logger LOGGER = Logger.getLogger(ComputerPlayer.class.getName());
+
+    private static final class PlacementSearchStep {
+        private final String shipName;
+        private final ArrayList<Placement> placements;
+
+        private PlacementSearchStep(String shipName, ArrayList<Placement> placements) {
+            this.shipName = shipName;
+            this.placements = placements;
+        }
+    }
+
     private final String name;
     private final Board<Character> theBoard;
     private final BoardTextView view;
@@ -395,16 +406,14 @@ public class ComputerPlayer implements GamePlayer {
         return true;
     }
 
-    /**
-     * Try to place one ship with the given name on the board
-     * Collect all valid placements first, then pick one at random
-     * @param shipName name of the ship
-     * @throws IllegalStateException if no valid placement could be found for this ship
-     */
-    private void placeOneShip(String shipName) {
+    private ArrayList<Placement> collectValidPlacements(String shipName) {
         Function<Placement, Ship<Character>> createFn = shipCreationFns.get(shipName);
+        if (createFn == null) {
+            throw new IllegalStateException("No ship factory registered for " + shipName + ".");
+        }
         char[] orientations = getOrientations(shipName);
         ArrayList<Placement> validPlacements = new ArrayList<>();
+
         for (int r = 0; r < theBoard.getHeight(); r++) {
             for (int c = 0; c < theBoard.getWidth(); c++) {
                 Coordinate where = new Coordinate(r, c);
@@ -423,14 +432,66 @@ public class ComputerPlayer implements GamePlayer {
                 }
             }
         }
+        return validPlacements;
+    }
 
-        if (validPlacements.isEmpty()) {
-            throw new IllegalStateException("Could not place " + shipName + " for computer player " + name + ".");
+    private PlacementSearchStep chooseNextShipForPlacement(List<String> remainingShips) {
+        ArrayList<String> candidates = new ArrayList<>(new LinkedHashSet<>(remainingShips));
+        Collections.shuffle(candidates, rng);
+
+        String bestShip = null;
+        ArrayList<Placement> bestPlacements = null;
+        int bestCount = Integer.MAX_VALUE;
+        int bestSize = Integer.MIN_VALUE;
+
+        for (String shipName : candidates) {
+            ArrayList<Placement> placements = collectValidPlacements(shipName);
+            int placementCount = placements.size();
+            int shipSize = getShipSize(shipName);
+
+            if (bestShip == null
+                    || placementCount < bestCount
+                    || (placementCount == bestCount && shipSize > bestSize)) {
+                bestShip = shipName;
+                bestPlacements = placements;
+                bestCount = placementCount;
+                bestSize = shipSize;
+            }
         }
 
-        Placement chosen = validPlacements.get(rng.nextInt(validPlacements.size()));
-        Ship<Character> finalShip = createFn.apply(chosen);
-        theBoard.tryAddShip(finalShip);
+        if (bestShip == null || bestPlacements == null) {
+            return null;
+        }
+
+        Collections.shuffle(bestPlacements, rng);
+        return new PlacementSearchStep(bestShip, bestPlacements);
+    }
+
+    private boolean placeShipsWithBacktracking(ArrayList<String> remainingShips) {
+        if (remainingShips.isEmpty()) {
+            return true;
+        }
+
+        PlacementSearchStep step = chooseNextShipForPlacement(remainingShips);
+        if (step == null || step.placements.isEmpty()) {
+            return false;
+        }
+
+        Function<Placement, Ship<Character>> createFn = shipCreationFns.get(step.shipName);
+        ArrayList<String> nextShips = new ArrayList<>(remainingShips);
+        nextShips.remove(step.shipName);
+
+        for (Placement placement : step.placements) {
+            Ship<Character> ship = createFn.apply(placement);
+            if (theBoard.tryAddShip(ship) != null) {
+                continue;
+            }
+            if (placeShipsWithBacktracking(nextShips)) {
+                return true;
+            }
+            theBoard.removeShip(ship);
+        }
+        return false;
     }
 
     /**
@@ -780,8 +841,9 @@ public class ComputerPlayer implements GamePlayer {
      */
     @Override
     public void doPlacementPhase() throws IOException {
-        for (String shipName : shipsToPlace) {
-            placeOneShip(shipName);
+        ArrayList<String> remainingShips = new ArrayList<>(shipsToPlace);
+        if (!placeShipsWithBacktracking(remainingShips)) {
+            throw new IllegalStateException("Could not place all ships for computer player " + name + ".");
         }
     }
 

@@ -1,11 +1,16 @@
 package edu.duke.hc413.battleship;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.*;
 import java.util.*;
 
 @RestController
 @RequestMapping("/api/game")
 public class GameController {
+    private static final Logger LOGGER = LoggerFactory.getLogger(GameController.class);
+    private static final int COMPUTER_PLACEMENT_MAX_ATTEMPTS = 50;
+
     private final GameService gameService;
     private final ComputerOpponentService computerOpponentService;
 
@@ -27,10 +32,58 @@ public class GameController {
     }
 
     private void autoPlaceComputerShips(GameService.GameSession game) {
-        ComputerPlayer cp = new ComputerPlayer("B", game.boardB, System.out, game.factory);
-        try { cp.doPlacementPhase(); } catch (Exception ignored) {}
-        game.placedShipsB = 10;
-        if (game.placedShipsA >= 10) game.phase = "playing";
+        int expectedShips = game.shipsToPlace.size();
+        Exception lastFailure = null;
+
+        for (int attempt = 1; attempt <= COMPUTER_PLACEMENT_MAX_ATTEMPTS; attempt++) {
+            clearBoard(game.boardB);
+            ComputerPlayer cp = new ComputerPlayer("B", game.boardB, System.out, game.factory);
+            try {
+                cp.doPlacementPhase();
+                int actualShips = countDistinctShips(game.boardB);
+                if (actualShips == expectedShips) {
+                    game.placedShipsB = actualShips;
+                    if (game.placedShipsA >= expectedShips) {
+                        game.phase = "playing";
+                    }
+                    return;
+                }
+                lastFailure = new IllegalStateException(
+                        "Computer placement incomplete: expected " + expectedShips + " ships but found " + actualShips
+                );
+            } catch (Exception e) {
+                lastFailure = e;
+                LOGGER.warn("Computer placement attempt {} failed: {}", attempt, e.getMessage());
+            }
+        }
+
+        throw new IllegalStateException(
+                "Computer failed to place all ships after " + COMPUTER_PLACEMENT_MAX_ATTEMPTS + " attempts",
+                lastFailure
+        );
+    }
+
+    private void clearBoard(Board<Character> board) {
+        for (Ship<Character> ship : collectDistinctShips(board)) {
+            board.removeShip(ship);
+        }
+    }
+
+    private int countDistinctShips(Board<Character> board) {
+        return collectDistinctShips(board).size();
+    }
+
+    private Set<Ship<Character>> collectDistinctShips(Board<Character> board) {
+        Set<Ship<Character>> ships = new HashSet<>();
+        for (int r = 0; r < board.getHeight(); r++) {
+            for (int c = 0; c < board.getWidth(); c++) {
+                Ship<Character> ship = board.getShipAt(new Coordinate(r, c));
+                if (ship != null) {
+                    ships.add(ship);
+                }
+            }
+        }
+        return ships;
     }
 
     @GetMapping("/{id}")
