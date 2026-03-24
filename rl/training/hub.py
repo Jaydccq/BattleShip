@@ -4,8 +4,8 @@ import tempfile
 from huggingface_sb3 import push_to_hub as _hf_push, load_from_hub
 from sb3_contrib import MaskablePPO
 from huggingface_hub import HfApi
-from gymnasium import spaces
-import numpy as np
+
+from training.policy import BattleshipCNN
 
 
 def _generate_model_card(repo_id, training_config: dict | None = None,eval_results: dict | None = None) -> str:
@@ -77,8 +77,12 @@ def _inference_custom_objects() -> dict:
         "_last_obs": None,
         "_last_episode_starts": None,
         "_last_original_obs": None,
-        "observation_space": spaces.Box(low=0.0, high=1.0, shape=(11, 20, 10), dtype=np.float32),
-        "action_space": spaces.Discrete(400),
+        "policy_kwargs": {
+            "features_extractor_class": BattleshipCNN,
+            "features_extractor_kwargs": {"features_dim": 256},
+            "normalize_images": False,
+            "net_arch": dict(pi=[128, 64], vf=[128, 64]),
+        },
         "ep_info_buffer": None,
         "ep_success_buffer": None,
     }

@@ -23,7 +23,7 @@ import battleship_env  # noqa: F401 — registers BattleshipV2-v0
 from sb3_contrib import MaskablePPO
 from sb3_contrib.common.wrappers import ActionMasker
 
-from training.train import BattleshipCNN
+from training.policy import BattleshipCNN
 
 
 def _mask_fn(env):

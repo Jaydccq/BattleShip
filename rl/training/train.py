@@ -3,20 +3,19 @@ import os
 
 import numpy as np
 import torch
-import torch.nn as nn
 import gymnasium as gym
 
 from stable_baselines3.common.vec_env import (
     DummyVecEnv, SubprocVecEnv, VecMonitor, VecNormalize,
 )
 from stable_baselines3.common.callbacks import BaseCallback, CheckpointCallback
-from stable_baselines3.common.torch_layers import BaseFeaturesExtractor
 
 from sb3_contrib import MaskablePPO
 from sb3_contrib.common.wrappers import ActionMasker
 import battleship_env
 
 from training.callbacks import BattleshipMetricsCallback, EntropyCoefficientCallback
+from training.policy import BattleshipCNN
 from training.reward import REWARD_PRESETS
 
 
@@ -24,47 +23,6 @@ def linear_schedule(initial_value):
     def func(progress_remaining):
         return progress_remaining * initial_value
     return func
-
-
-class ResBlock(nn.Module):
-    def __init__(self, channels):
-        super().__init__()
-        self.block = nn.Sequential(
-            nn.Conv2d(channels, channels, kernel_size=3, padding=1, bias=False),
-            nn.BatchNorm2d(channels),
-            nn.ReLU(inplace=True),
-            nn.Conv2d(channels, channels, kernel_size=3, padding=1, bias=False),
-            nn.BatchNorm2d(channels),
-        )
-
-    def forward(self, x):
-        return nn.functional.relu(self.block(x) + x, inplace=True)
-
-
-class BattleshipCNN(BaseFeaturesExtractor):
-    def __init__(self, observation_space, features_dim=256):
-        super().__init__(observation_space, features_dim)
-        n_channels = observation_space.shape[0]  # 7 channels
-        h, w = observation_space.shape[1], observation_space.shape[2]  # 20, 10
-
-        self.conv = nn.Sequential(
-            nn.Conv2d(n_channels, 32, kernel_size=3, padding=1),
-            nn.ReLU(inplace=True),
-            ResBlock(32),
-            ResBlock(32),
-            nn.Conv2d(32, 8, kernel_size=1),
-            nn.ReLU(inplace=True),
-            nn.Flatten(),  # → 8 * 20 * 10 = 1600
-        )
-        flat_dim = 8 * h * w  # 1600
-
-        self.fc = nn.Sequential(
-            nn.Linear(flat_dim, features_dim),
-            nn.ReLU(inplace=True),
-        )
-
-    def forward(self, observations):
-        return self.fc(self.conv(observations))
 
 
 class MaskedEvalCallback(BaseCallback):
