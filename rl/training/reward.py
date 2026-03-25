@@ -272,6 +272,41 @@ REWARD_PRESETS = {
         "reward_sonar_ship": 0.15,
     },
 
+    # ── v14 candidates ──────────────────────────────────────────────────────────
+    # Strategy: escape the 114-shot local optimum via 3 orthogonal axes:
+    # (A) Amplified hit signal — stronger gradient toward finding ships
+    # (B) Sonar-first — positive sonar base reward teaches scan-before-fire
+    # (C) High entropy (set in training args, not here) — forced exploration
+
+    # A. Amplified hit/sink/win signal (same miss structure as v10_hit_strong)
+    # 4× hit, sink, win → clearer gradient toward finishing games fast
+    "v14_precision": {
+        "reward_hit": 4.0, "reward_sink": 10.0, "reward_win": 25.0,
+        "reward_miss": -0.45, "reward_repeat": -2.0, "reward_step": -0.02,
+        "reward_sonar": -0.25, "reward_adjacency": 0.0,
+        "reward_sonar_ship": 0.2, "reward_sonar_info_gain": 0.25,
+    },
+
+    # B. Sonar-first: positive sonar base + very high info-gain bonus
+    # Teaches scan-before-fire: model learns to use sonar to locate ships
+    # before committing a shot. Softer miss penalty so it's not afraid to fire.
+    "v14_sonar_first": {
+        "reward_hit": 3.0, "reward_sink": 8.0, "reward_win": 20.0,
+        "reward_miss": -0.30, "reward_repeat": -2.0, "reward_step": -0.02,
+        "reward_sonar": 0.05, "reward_adjacency": 0.0,
+        "reward_sonar_ship": 0.3, "reward_sonar_info_gain": 0.5,
+    },
+
+    # C. Win-scaled: massive win bonus relative to per-step cost
+    # Terminal reward 40× step cost → very strong signal to end the game quickly
+    "v14_win_dominant": {
+        "reward_hit": 3.0, "reward_sink": 8.0, "reward_win": 40.0,
+        "reward_miss": -0.45, "reward_repeat": -2.0, "reward_step": -0.02,
+        "reward_sonar": -0.25, "reward_adjacency": 0.0,
+        "reward_sonar_ship": 0.2, "reward_sonar_info_gain": 0.3,
+    },
+    # ────────────────────────────────────────────────────────────────────────────
+
     # v10 candidates — targeting sub-100 shots (fine-tuned from v9_01 117-shot checkpoint)
     #
     # Diagnosis: v9 showed LR/epoch/clip sweeps all plateau at 117-120 in 45min.

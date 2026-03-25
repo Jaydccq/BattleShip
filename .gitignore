@@ -26,3 +26,5 @@ rl/.idea/
 !/rl/research/strategy_search_runs/**/
 !/rl/research/strategy_search_runs/**/summary.json
 !/rl/research/strategy_search_runs/**/train.log
+/rl/.venv312
+
