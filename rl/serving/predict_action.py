@@ -14,14 +14,13 @@ RL_ROOT = os.path.dirname(THIS_DIR)
 if RL_ROOT not in sys.path:
     sys.path.insert(0, RL_ROOT)
 
-from sb3_contrib import MaskablePPO
-
 from battleship_env.board import Board, Ship
 from battleship_env.env import BattleshipEnv
-from training.hub import load_model_from_hub, load_model_for_inference
 
 
-def _load_model(model_path: str | None, repo_id: str, filename: str) -> MaskablePPO:
+def _load_model(model_path: str | None, repo_id: str, filename: str):
+    from sb3_contrib import MaskablePPO
+    from training.hub import load_model_from_hub, load_model_for_inference
     with contextlib.redirect_stdout(sys.stderr):
         if model_path:
             return load_model_for_inference(model_path)
@@ -159,7 +158,23 @@ def _build_action_mask(env: BattleshipEnv, action_space_n: int) -> np.ndarray:
     raise ValueError(f"Unsupported action space size: {action_space_n}")
 
 
-def _predict(model: MaskablePPO, payload: dict[str, Any]) -> dict[str, Any]:
+def _action_to_response(action: int, board_width: int, board_cells: int) -> dict[str, Any]:
+    if action >= board_cells:
+        action_type = "sonar"
+        action -= board_cells
+    else:
+        action_type = "fire"
+    row = action // board_width
+    col = action % board_width
+    return {
+        "actionType": action_type,
+        "row": int(row),
+        "col": int(col),
+        "error": None,
+    }
+
+
+def _predict_rl(model, payload: dict[str, Any]) -> dict[str, Any]:
     env = _build_env_state(payload)
     obs_shape = tuple(model.observation_space.shape)
     action_space_n = int(model.action_space.n)
@@ -174,31 +189,46 @@ def _predict(model: MaskablePPO, payload: dict[str, Any]) -> dict[str, Any]:
         action_masks=mask[np.newaxis, ...],
     )
     action = int(np.asarray(action).reshape(-1)[0])
-    board_cells = env.board_height * env.board_width
-    if action >= board_cells:
-        action_type = "sonar"
-        action -= board_cells
-    else:
-        action_type = "fire"
-    row = action // env.board_width
-    col = action % env.board_width
-    return {
-        "actionType": action_type,
-        "row": int(row),
-        "col": int(col),
-        "error": None,
-    }
+    return _action_to_response(action, env.board_width, env.board_height * env.board_width)
+
+
+def _predict_mc(solver, payload: dict[str, Any]) -> dict[str, Any]:
+    """Use MC probability heatmap solver for action selection."""
+    env = _build_env_state(payload)
+    obs = env._get_obs()
+    action = solver.act(obs)
+    solver.update(action, obs, 0, {
+        "total_shots": env.total_shots,
+        "total_sonars": env.total_sonars,
+        "sonar_remaining": env.sonar_remaining,
+    })
+    return _action_to_response(action, env.board_width, env.board_height * env.board_width)
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Predict Battleship RL action from JSON payloads")
+    parser = argparse.ArgumentParser(description="Predict Battleship action from JSON payloads")
     parser.add_argument("--stdio", action="store_true", help="Read JSON requests line-by-line from stdin")
+    parser.add_argument("--mode", default="mc", choices=["mc", "rl"],
+                        help="Action selection mode: 'mc' (Monte Carlo heatmap solver) or 'rl' (neural network)")
+    parser.add_argument("--mc-samples", type=int, default=2000,
+                        help="MC solver: number of fleet samples per action")
     parser.add_argument("--repo-id", default="Hanks1234/battleship-ppo-phase3")
     parser.add_argument("--filename", default="final_model.zip")
     parser.add_argument("--model-path", default="")
     args = parser.parse_args()
 
-    model = _load_model(args.model_path or None, args.repo_id, args.filename)
+    predictor = None
+    predict_fn = None
+
+    if args.mode == "mc":
+        from agents.mc_solver import MCSolver
+        predictor = MCSolver(n_samples=args.mc_samples)
+        predict_fn = lambda payload: _predict_mc(predictor, payload)
+        print(f"MC solver loaded (n_samples={args.mc_samples})", file=sys.stderr)
+    else:
+        predictor = _load_model(args.model_path or None, args.repo_id, args.filename)
+        predict_fn = lambda payload: _predict_rl(predictor, payload)
+        print("RL model loaded", file=sys.stderr)
 
     if not args.stdio:
         return 0
@@ -212,7 +242,12 @@ def main() -> int:
             continue
         try:
             payload = json.loads(line)
-            result = _predict(model, payload)
+            # Reset MC solver on new game (when no hits/misses = fresh board)
+            if args.mode == "mc":
+                total_actions = len(payload.get("enemyHits", [])) + len(payload.get("enemyMisses", [])) + int(payload.get("totalSonars", 0))
+                if total_actions == 0:
+                    predictor.reset()
+            result = predict_fn(payload)
         except Exception as exc:
             result = {
                 "actionType": None,

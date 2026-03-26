@@ -117,6 +117,8 @@ public class PythonRlAgentClient {
 
     private final ObjectMapper objectMapper;
     private final String pythonCommand;
+    private final String mode;
+    private final int mcSamples;
     private final String repoId;
     private final String filename;
     private final String modelPath;
@@ -137,6 +139,8 @@ public class PythonRlAgentClient {
     public PythonRlAgentClient(
             ObjectMapper objectMapper,
             @Value("${battleship.rl.python-command:python3}") String pythonCommand,
+            @Value("${battleship.rl.mode:mc}") String mode,
+            @Value("${battleship.rl.mc-samples:2000}") int mcSamples,
             @Value("${battleship.rl.repo-id:Hanks1234/battleship-ppo-phase3}") String repoId,
             @Value("${battleship.rl.filename:final_model.zip}") String filename,
             @Value("${battleship.rl.model-path:}") String modelPath,
@@ -147,6 +151,8 @@ public class PythonRlAgentClient {
     ) {
         this.objectMapper = objectMapper;
         this.pythonCommand = pythonCommand;
+        this.mode = mode;
+        this.mcSamples = mcSamples;
         this.repoId = repoId;
         this.filename = filename;
         this.modelPath = modelPath == null ? "" : modelPath.trim();
@@ -225,13 +231,20 @@ public class PythonRlAgentClient {
             command.add(pythonCommand);
             command.add(scriptPath.toString());
             command.add("--stdio");
-            command.add("--repo-id");
-            command.add(repoId);
-            command.add("--filename");
-            command.add(filename);
-            if (!modelPath.isBlank()) {
-                command.add("--model-path");
-                command.add(modelPath);
+            command.add("--mode");
+            command.add(mode);
+            if ("mc".equals(mode)) {
+                command.add("--mc-samples");
+                command.add(String.valueOf(mcSamples));
+            } else {
+                command.add("--repo-id");
+                command.add(repoId);
+                command.add("--filename");
+                command.add(filename);
+                if (!modelPath.isBlank()) {
+                    command.add("--model-path");
+                    command.add(modelPath);
+                }
             }
 
             ProcessBuilder processBuilder = new ProcessBuilder(command);
