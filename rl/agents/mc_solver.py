@@ -140,6 +140,7 @@ class MCSolver:
         """Reset internal state for a new game."""
         self._step_count = 0
         self._sonar_remaining = 3
+        self._miss_near_hits = 0  # count of misses adjacent to unsunk hits
 
         self._blocked_set: set[int] = set()
         self._unfired_set: set[int] = set(range(self.N))
@@ -151,11 +152,18 @@ class MCSolver:
         """Return action (int) given observation array of shape (11, H, W)."""
         self._sync_from_obs(obs)
 
-        # Sonar: use in the first 3 steps at max-coverage centres
-        if self._sonar_remaining > 0 and self._step_count < 3:
+        # Sonar: use 2 sonars in first 2 turns for search
+        if self._sonar_remaining > 1 and self._step_count < 2:
             sa = self._pick_sonar(obs)
             if sa is not None:
                 return sa
+
+        # Emergency sonar: hunt stuck with 5+ misses adjacent to unsunk hits
+        if self._sonar_remaining > 0 and self._unsunk_hit_set:
+            if self._miss_near_hits >= 5:
+                sa = self._pick_emergency_sonar(obs)
+                if sa is not None:
+                    return sa
 
         heatmap = self._build_heatmap()
 
@@ -174,29 +182,35 @@ class MCSolver:
         """
         self._sync_from_obs(obs)
 
-        # Sonar phase: use in the first 3 steps at max-coverage centres
-        if self._sonar_remaining > 0 and self._step_count < 3:
-            sa = self._pick_sonar(obs)
-            if sa is not None:
-                # Build heatmap for info even when taking sonar action
-                heatmap = self._build_heatmap()
-                heatmap_masked = heatmap.copy()
-                heatmap_masked[~self._unfired_mask] = -1.0
-                top_k = min(10, int(self._unfired_mask.sum()))
-                top_indices = np.argsort(heatmap_masked)[::-1][:top_k]
-                top_k_actions = top_indices.tolist()
-                top_k_scores = heatmap_masked[top_indices].tolist()
-                # Pad to length 10
-                while len(top_k_actions) < 10:
-                    top_k_actions.append(0)
-                    top_k_scores.append(0.0)
-                info = {
-                    "heatmap": heatmap,
-                    "phase": "sonar",
-                    "top_k_actions": top_k_actions,
-                    "top_k_scores": top_k_scores,
-                }
-                return sa, info
+        # Sonar phase: use 2 sonars in first 2 turns for search
+        sonar_action = None
+        if self._sonar_remaining > 1 and self._step_count < 2:
+            sonar_action = self._pick_sonar(obs)
+        # Emergency sonar: hunt stuck with 5+ misses adjacent to unsunk hits
+        if sonar_action is None and self._sonar_remaining > 0 and self._unsunk_hit_set:
+            if self._miss_near_hits >= 5:
+                sonar_action = self._pick_emergency_sonar(obs)
+        if sonar_action is not None:
+            sa = sonar_action
+            # Build heatmap for info even when taking sonar action
+            heatmap = self._build_heatmap()
+            heatmap_masked = heatmap.copy()
+            heatmap_masked[~self._unfired_mask] = -1.0
+            top_k = min(10, int(self._unfired_mask.sum()))
+            top_indices = np.argsort(heatmap_masked)[::-1][:top_k]
+            top_k_actions = top_indices.tolist()
+            top_k_scores = heatmap_masked[top_indices].tolist()
+            # Pad to length 10
+            while len(top_k_actions) < 10:
+                top_k_actions.append(0)
+                top_k_scores.append(0.0)
+            info = {
+                "heatmap": heatmap,
+                "phase": "sonar",
+                "top_k_actions": top_k_actions,
+                "top_k_scores": top_k_scores,
+            }
+            return sa, info
 
         heatmap = self._build_heatmap()
         has_hits = len(self._unsunk_hit_set) > 0
@@ -268,6 +282,19 @@ class MCSolver:
             if cnt > 0:
                 self._remaining[stype] = cnt
 
+        # Count misses adjacent to unsunk hits (for emergency sonar trigger)
+        miss_mask = obs[CH_MISSES].ravel() > 0.5
+        self._miss_near_hits = 0
+        W = self.W
+        H = self.H
+        for h in self._unsunk_hit_set:
+            r, c = divmod(h, W)
+            for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                nr, nc = r + dr, c + dc
+                if 0 <= nr < H and 0 <= nc < W:
+                    if miss_mask[nr * W + nc]:
+                        self._miss_near_hits += 1
+
     # ------------------------------------------------------------------
     # Sonar
     # ------------------------------------------------------------------
@@ -309,6 +336,35 @@ class MCSolver:
         if best is not None and best_score > 0.5:
             return self.N + best[0] * self.W + best[1]
         return None
+
+    def _pick_emergency_sonar(self, obs):
+        """Emergency sonar centred on unsunk hit cluster when hunt is stuck.
+
+        Triggers when there are 5+ misses adjacent to unsunk hits, indicating
+        the solver is struggling to find the ship shape. Centres the sonar on
+        the centroid of the largest unsunk hit cluster.
+        """
+        if not self._unsunk_hit_set:
+            return None
+
+        W = self.W
+        H = self.H
+        hits = list(self._unsunk_hit_set)
+
+        # Find centroid of unsunk hits
+        rows = [h // W for h in hits]
+        cols = [h % W for h in hits]
+        cr = int(round(sum(rows) / len(rows)))
+        cc = int(round(sum(cols) / len(cols)))
+
+        # Clamp to valid sonar centre
+        cr = max(0, min(cr, H - 1))
+        cc = max(0, min(cc, W - 1))
+
+        # Reset miss counter so we don't keep using sonars every turn
+        self._miss_near_hits = 0
+
+        return self.N + cr * W + cc
 
     # ------------------------------------------------------------------
     # Fleet helper
@@ -383,12 +439,19 @@ class MCSolver:
         # Parity filtering: deprioritise cells that don't match the
         # parity of the smallest remaining ship.  Only applied in search
         # mode (no unsunk hits) so we don't interfere with hunt logic.
+        # Post-sink parity update: once subs are sunk, min_size increases
+        # and the effective parity stride changes automatically.
         if len(self._unsunk_hit_set) == 0:
             min_size = min(SHIP_TYPES[stype]["size"] for stype in type_cnt)
+            # For ships of size >= 3, a stride-2 checkerboard is optimal
+            # since any ship of size 3+ must cover a stride-2 cell.
+            # For size 2, stride 2 is the natural checkerboard.
+            # For size >= 4, stride 3 may be too aggressive; clamp to 2.
+            parity_stride = min(min_size, 2)
             parity = np.empty(self.N, dtype=np.float64)
             for idx in range(self.N):
                 r, c = divmod(idx, self.W)
-                if (r + c) % min_size == 0:
+                if (r + c) % parity_stride == 0:
                     parity[idx] = 1.0
                 else:
                     parity[idx] = 0.3  # deprioritise, don't zero out
@@ -515,6 +578,71 @@ class MCSolver:
 
         return bonus
 
+    # -- shape-completion bonus (hunt mode) --------------------------------
+
+    def _shape_completion_bonus(self):
+        """Compute bonus from shape-matching: for each unsunk hit cluster,
+        enumerate ship placements that cover ALL hits in the cluster and
+        boost the uncovered cells proportionally.
+
+        This helps the solver recognise partial T-shapes (Battleship) and
+        Z-shapes (Carrier) and target the completing cells.
+        """
+        bonus = np.zeros(self.N, dtype=np.float64)
+        hits = list(self._unsunk_hit_set)
+        if not hits:
+            return bonus
+
+        W = self.W
+        H = self.H
+        blocked = self._blocked_set
+        unfired = self._unfired_set
+
+        # Build connected components (same union-find as _hit_direction_bonus)
+        parent: dict[int, int] = {h: h for h in hits}
+        hit_set = set(hits)
+
+        def find(x):
+            while parent[x] != x:
+                parent[x] = parent[parent[x]]
+                x = parent[x]
+            return x
+
+        def union(a, b):
+            ra, rb = find(a), find(b)
+            if ra != rb:
+                parent[ra] = rb
+
+        for h in hits:
+            r, c = divmod(h, W)
+            for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                nr, nc = r + dr, c + dc
+                ni = nr * W + nc
+                if ni in hit_set:
+                    union(h, ni)
+
+        clusters: dict[int, list[int]] = defaultdict(list)
+        for h in hits:
+            clusters[find(h)].append(h)
+
+        for _root, cluster in clusters.items():
+            cluster_fs = frozenset(cluster)
+            # For each remaining ship type, check placements covering ALL cluster hits
+            for stype in self._remaining:
+                for flat_t, flat_fs in self._all_placements[stype]:
+                    # Placement must cover ALL hits in cluster
+                    if not cluster_fs.issubset(flat_fs):
+                        continue
+                    # Placement must not overlap blocked cells
+                    if not flat_fs.isdisjoint(blocked):
+                        continue
+                    # Boost uncovered unfired cells in this placement
+                    for idx in flat_t:
+                        if idx in unfired and idx not in cluster_fs:
+                            bonus[idx] += 3.0
+
+        return bonus
+
     # -- Monte Carlo (hunt mode) -------------------------------------------
 
     def _mc_heatmap(self, fleet, valid, unsunk_hits):
@@ -533,12 +661,20 @@ class MCSolver:
 
         rng = np.random.default_rng()
         n_valid = 0
-        target = self.n_samples
+        # Dynamic sample target based on hunt difficulty
+        n_unsunk = len(unsunk_hits)
+        if n_unsunk >= 3:
+            target = 3000  # easier to constrain with more hits
+        elif n_unsunk >= 1:
+            target = 5000  # 1-2 unsunk hits: need more samples for accuracy
+        else:
+            target = self.n_samples
         max_attempts = target * 6
-        # Time budget: max 2 seconds per heatmap
+        # Time budget: 4 seconds for hunt mode (accuracy > speed)
         t_start = time.monotonic()
-        t_budget = 2.0
+        t_budget = 4.0
 
+        consec_fail = 0
         for attempt in range(max_attempts):
             if n_valid >= target:
                 break
@@ -546,12 +682,18 @@ class MCSolver:
                 if time.monotonic() - t_start > t_budget:
                     break
 
-            sample = self._try_sample(fleet, valid, covering, hit_fs, rng)
+            # After 3 consecutive failures, try relaxed mode (cover MOST hits)
+            relaxed = consec_fail >= 3
+            sample = self._try_sample(fleet, valid, covering, hit_fs, rng,
+                                      relaxed=relaxed)
             if sample is not None:
                 n_valid += 1
+                consec_fail = 0
                 for flat_t in sample:
                     for idx in flat_t:
                         hm[idx] += 1.0
+            else:
+                consec_fail += 1
 
         if n_valid > 0:
             hm /= n_valid
@@ -561,10 +703,16 @@ class MCSolver:
 
         # Add directional bonus from hit clustering analysis
         hm += self._hit_direction_bonus()
+        # Add shape-completion bonus (T-shape, Z-shape awareness)
+        hm += self._shape_completion_bonus()
         return hm
 
-    def _try_sample(self, fleet, valid, covering, hit_fs, rng):
+    def _try_sample(self, fleet, valid, covering, hit_fs, rng,
+                    relaxed=False):
         """Try to sample one valid fleet placement consistent with hit constraints.
+
+        When relaxed=True, accept placements that leave some hits uncovered
+        (covers MOST hits instead of ALL).
 
         Returns list of flat_tuple (one per ship) or None on failure.
         """
@@ -599,7 +747,15 @@ class MCSolver:
                             cands.append((flat_t, flat_fs, n_cov))
 
                 if not cands:
-                    # Fallback: any valid non-overlapping placement
+                    # Exhaustive retry: try ALL covering placements (any hit
+                    # overlap, not just uncovered) before falling back
+                    for flat_t2, flat_fs2 in covering[stype]:
+                        if flat_fs2.isdisjoint(occupied):
+                            flat_t, flat_fs = flat_t2, flat_fs2
+                            cands = [(flat_t, flat_fs, 0)]  # mark found
+                            break
+                if not cands:
+                    # Last resort: any valid non-overlapping placement
                     src = valid[stype]
                     n = len(src)
                     if n == 0:
@@ -649,6 +805,9 @@ class MCSolver:
             uncovered -= flat_fs
 
         if uncovered:
+            # In relaxed mode, accept if we covered at least half the hits
+            if relaxed and len(uncovered) < len(hit_fs) / 2:
+                return placed
             return None
         return placed
 
