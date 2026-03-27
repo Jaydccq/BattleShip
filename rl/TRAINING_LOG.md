@@ -2,299 +2,385 @@
 
 ## Overview
 
-Goal: Train an AI that plays Battleship on a 20x10 board with non-standard ships (T-shaped Battleship, Z-shaped Carrier) + sonar mechanic, targeting < 100 mean shots.
+**Goal**: Train an AI that plays Battleship on a 20x10 board with non-standard ships + sonar mechanic, targeting < 100 mean shots.
 
-Board: 20 rows x 10 cols = 200 cells
-Fleet: 2 Submarines(2), 3 Destroyers(3), 3 Battleships(4, T-shape), 2 Carriers(7, Z-shape) = 10 ships, 39 cells
-Action space: Discrete(400) = 200 fire + 200 sonar
-Sonar: 3 uses per game, diamond radius 3, returns ship type counts
+**Environment**:
+- Board: 20 rows x 10 cols = 200 cells
+- Fleet: 2 Submarines(2 cells, rectangle), 3 Destroyers(3 cells, rectangle), 3 Battleships(4 cells, T-shape), 2 Carriers(7 cells, Z-shape) = 10 ships, 39 ship cells
+- Action space: Discrete(400) = 200 fire actions + 200 sonar actions
+- Sonar: 3 uses per game, diamond radius 3, returns ship type counts in area
+- Enemy ships can move (prob=0.02, max 3 moves per game)
+- Observation: 11 channels (20x10): hits, misses, unfired, sunk, sonar_scanned, sonar_density, remaining ship fractions (sub/dest/bat/car), occupancy map
+
+**Journey**: PPO (114) → MC Solver (102.6) → BC (118) → DAgger (104.6) → DRQN (failed)
 
 ---
 
 ## Phase 0: PPO Baseline (v10-v18) — FAILED at 114 shots
 
-### What we tried
-- PPO + CnnPolicy (MaskablePPO from sb3-contrib)
-- 11-channel observation: hits, misses, unfired, sunk, sonar_scanned, sonar_density, remaining ship fractions (x4), occupancy map
-- Extensive reward shaping across v10-v18:
-  - v10: hit/sink/win rewards
-  - v11: stronger hit rewards (hit=3.0, sink=8.0, win=15.0) → best result 114.08
-  - v12-v13: cosine LR, longer training (15M-25M steps)
-  - v14: sonar-focused rewards (info gain, ship bonus)
-  - v15: adjacency rewards (WRONG — assumed model never uses sonar, which was false)
-  - v16: added `reward_sonar_overlap` penalty to env, sonar-constrained occupancy
-  - v17: BC pretrain from scratch → 131 shots (worse than PPO)
-  - v18: sonar-constrained occupancy in env observation → 115.28 (no improvement)
+### Strategy
+Use Proximal Policy Optimization (PPO) with a CNN policy network to learn Battleship strategy end-to-end from reward signals. The model sees the board state as an 11-channel image and outputs an action (fire or sonar at a specific cell).
 
-### Why PPO failed
-1. **PPO is on-policy** — can't reuse high-quality experience, wastes computation
-2. **No memory** — CnnPolicy sees one frame, can't track search history
-3. **114 is the occupancy-greedy ceiling** — BC expert (argmax occupancy + adjacent hunt) = 114.2, nearly identical to PPO's 114.08. The model converged to the same strategy as the heuristic.
-4. **Consistent with literature** — POPGym paper shows PPO plateaus on Battleship-like POMDP tasks regardless of memory model
+### How it works
+1. **Network**: `BattleshipCNN` — Conv2d(11,32,3) → 2x ResBlock(32) → Conv2d(32,8,1) → FC(1600,256) → MLP [128,64] → 400 actions. Uses action masking (MaskablePPO from sb3-contrib) to prevent firing at already-hit cells.
+2. **Training loop**: 64-128 parallel environments (SubprocVecEnv), each playing games simultaneously. PPO collects rollouts (n_steps=2048 per env), then updates the policy using clipped surrogate loss. On-policy: data is discarded after each update.
+3. **Reward shaping**: We tried many reward presets across 9 versions (v10-v18):
+   - v10: Basic (hit=1.0, sink=10.0, win=100.0, miss=-0.1)
+   - v11: Stronger hit signals (hit=3.0, sink=8.0, win=15.0) → **best result: 114.08**
+   - v12-v13: Cosine LR schedule, longer training (15M-25M steps)
+   - v14: Sonar-focused rewards (info_gain=0.2, sonar_ship=0.15)
+   - v15: Adjacency rewards — **WRONG**: assumed model never uses sonar (it does, avg 3/game). Set adjacency=4.0 which rewarded missing near hits MORE than hitting.
+   - v16: Added `reward_sonar_overlap` to env (penalizes re-scanning), sonar-constrained occupancy
+   - v17: BC pretrain from scratch, then RL fine-tune → BC gave 131 shots (worse)
+   - v18: Changed env observation to use sonar-constrained occupancy → 115.28 (no improvement)
 
-### Key metrics
-- Best model: v11_03, 114.08 eval shots
-- Training: 15M-25M steps, 64-128 envs, ~8-12 hours per experiment
-- GPU: RTX 2080 Ti (barely used, env stepping was bottleneck)
+### Why PPO failed — the 114 wall
+1. **PPO is on-policy**: Every rollout is used once then discarded. Can't reuse the few high-quality experiences where the model played well. This wastes computation.
+2. **No memory**: CnnPolicy processes a single observation frame. It can't remember which areas it already searched, what sonar revealed, or track partial hit patterns across time.
+3. **114 = occupancy-greedy ceiling**: We tested a hand-coded BC expert that simply fires at the cell with highest occupancy probability + hunts adjacent to hits. It scores 114.2 — nearly identical to PPO's 114.08. This proves PPO converged to the same naive strategy as the heuristic. It can't discover anything better from reward signals alone.
+4. **Consistent with literature**: The POPGym benchmark (NeurIPS 2023) shows that on Battleship-like POMDP tasks, PPO plateaus regardless of memory model architecture. The paper explicitly states this is likely "a problem with PPO, not the memory models."
+
+### Key numbers
+- Best model: v11_03, 114.08 eval mean shots
+- 9 experiment versions (v10-v18), dozens of runs, all stuck at 114 ± 1
+- Hardware: RTX 2080 Ti (11GB), 96-core Xeon, 375GB RAM
+- GPU utilization: only 0-30% (bottleneck was CPU-side env stepping)
 
 ---
 
 ## Phase 1: MC Probability Heatmap Solver
 
-### Motivation
-Public Battleship solvers use Monte Carlo fleet sampling + probability heatmaps, not end-to-end RL. This is the correct approach for structured search problems.
+### Strategy
+Abandon end-to-end RL. Instead, use the classical Battleship solving approach: Monte Carlo sampling of valid fleet configurations + probability heatmap. This is what public Battleship solvers (battleship-calculator, DataGenetics) use.
 
-### Implementation (`rl/agents/mc_solver.py`)
+### How it works — core algorithm
 
-**Algorithm:**
-1. **State tracking**: Sync from observation — blocked cells, unfired cells, unsunk hits, remaining ships per type
-2. **Search mode** (no unsunk hits): Analytical heatmap — for each ship type, enumerate all valid placements not overlapping blocked cells, count coverage per cell. Vectorized with numpy (`np.add.at`).
-3. **Hunt mode** (unsunk hits exist): Monte Carlo sampling — sample N fleet configurations where ships must cover existing hits. Hit-constrained ships placed first (weighted by coverage), free ships placed randomly. Heatmap = coverage frequency.
-4. **Sonar**: Used in first 3 steps at positions maximizing information gain (heatmap-weighted unfired+unscanned coverage)
-5. **Action**: argmax(heatmap) among unfired cells
+The solver maintains a belief about where ships might be, updated after every action:
 
-**Optimizations (v2):**
-- Sonar-constrained occupancy: density=0 scanned areas treated as blocked
-- Parity filtering: smallest remaining ship size determines search pattern stride
-- Hit clustering: union-find groups hits, collinear extension bonus (+15), gap bonus (+10)
-- Sonar info-gain: weight candidate centers by heatmap probability sum
+**Step 1: State tracking** (`_sync_from_obs`)
+- Parse the 11-channel observation to extract: which cells are blocked (miss or sunk), which are unfired, which have unsunk hits, how many of each ship type remain.
+
+**Step 2: Action selection — two modes**
+
+**Search mode** (no unsunk hits on board):
+- **Analytical heatmap**: For each remaining ship type, enumerate ALL valid placements (position + orientation) that don't overlap blocked cells. For each placement, increment a counter for every unfired cell it covers. The resulting heatmap H(r,c) = total number of valid placements covering cell (r,c). Normalize to [0,1].
+- **Parity filter**: Only consider cells matching the stride of the smallest remaining ship (e.g., checkerboard for submarines of size 2). Cells not matching parity get multiplied by 0.3.
+- Fire at argmax(heatmap) among unfired cells.
+- **Why this works**: Cells in the center of the board and near high-density areas have more valid placements covering them → higher probability of hiding a ship. This naturally produces a systematic search pattern without explicit programming.
+
+**Hunt mode** (unsunk hits exist on board):
+- **Monte Carlo fleet sampling**: Generate N (2000-5000) complete fleet configurations consistent with ALL constraints:
+  1. All remaining ships must be placed without overlapping each other or blocked cells
+  2. At least one ship must cover each unsunk hit cell
+  3. Ships that can cover hits are placed first (weighted by how many hits they cover)
+  4. Remaining ships placed randomly in free space
+  5. If any constraint violated → reject, try again
+- **Heatmap from samples**: H(r,c) = fraction of valid samples where cell (r,c) is covered by a ship.
+- **Hit clustering bonus**: Group hits into connected clusters (union-find). For collinear clusters (same row/col), add +15 bonus to cells extending the line. For single hits, +5 to all 4 neighbors.
+- **Shape-aware bonus**: Enumerate all ship placements (including T-shape and Z-shape) that cover ALL hits in a cluster. Cells in those placements get +3 bonus each.
+- **Why this works**: The MC samples that cover existing hits naturally concentrate probability around those hits. The heatmap becomes peaked near hit clusters, forcing the solver to "hunt" without explicit hunt logic.
+
+**Step 3: Sonar decision**
+- v2: Use all 3 sonars in first 3 turns. Pick centers maximizing heatmap-weighted coverage of unfired+unscanned cells.
+- v3: Use 2 sonars upfront + reserve 1 for "emergency" when hunt mode gets stuck (5+ adjacent misses without sinking). Emergency sonar centers on the unsunk hit cluster.
+
+### Optimizations across versions
+
+**v1 → v2** (107.7 → 105.1):
+- Sonar-constrained occupancy: If sonar shows density=0 in a diamond, ALL cells in that diamond are treated as blocked for placement counting. This eliminates huge swaths of the board from search.
+- Parity filtering in search mode
+- Hit clustering with collinear extension bonus
+- Sonar placement using heatmap probability weighting instead of raw cell count
+
+**v2 → v3** (105.1 → 102.6):
+- Dynamic MC samples: 5000 samples in hunt mode (up from 2000), 4-second time budget
+- Shape-aware hit extension: T/Z-shape completion bonus using actual `get_ship_coords` geometry
+- Adaptive sonar timing: 2 upfront + 1 emergency
+- Relaxed MC sampling: After 3 consecutive failures, accept samples covering at least half the hits
+- Hunt misses reduced from 21.0 to 18.9 per game
+
+**v4 (search optimization) — REVERTED**: Tried MC sampling in search mode (for inter-ship exclusion), entropy-based sonar, density boost. Result: 106.7 (worse). The analytical heatmap is already near-optimal for search mode.
 
 ### Performance
 ```
-MC Solver v2 (200 games, static board):
-  mean=105.1, median=105, min=69, max=133, std=13.8
-  <100: 65/200 (32%), <90: 32/200 (16%)
-
-MC Solver v2 (200 games, dynamic board, enemy_move_prob=0.02):
-  mean=107.6, median=106, min=69, max=203, std=20.1
-  <100: 71/200 (36%)
+MC Solver v3 (200 games, static): mean=102.6, median=103, min=64, <100=40%
+MC Solver v3 (200 games, dynamic): mean=109.8, median=108, <100=34%
 ```
 
-### Speed
-- ~5-6 seconds per game (2000 MC samples)
-- Single-threaded CPU, no GPU needed
+### Diagnostic breakdown (100 games)
+```
+First hit turn: 6.5 (3 sonar + 3.5 search shots — fast)
+Search shots between ships: 4.7 mean (this is the main waste)
+Extra shots to sink after first hit: 1.9 mean (near theoretical min of 2.0!)
+Hunt misses: 18.9 per game
+```
+**Conclusion**: Hunt mode is near-optimal. Remaining waste is in search (4.7 shots between ships × 10 ships ≈ 47 wasted shots). This is inherent to the 200-cell board with only 3 sonar scans covering ~75 cells.
 
-### Env improvements made during this phase
-- `reward_sonar_overlap` added to env.py (penalizes scanning already-known areas)
-- `belief_fast.py`: vectorized occupancy computation, 6.4x faster than original
-- Sonar-constrained occupancy in env's `_get_occupancy()`
+### Speed
+- v2: ~6s/game, v3: ~9s/game (more samples in hunt)
+- Single-threaded CPU, no GPU needed
 
 ---
 
 ## Phase 2: Expert Dataset Collection
 
-### Implementation (`rl/training/collect_expert_data.py`)
+### Strategy
+Record the MC solver playing 1000 games with rich per-step metadata. This dataset serves as expert demonstrations for training neural networks via imitation learning.
 
-Ran MC solver for 1000 games, recording at each step:
-- observation (11, 20, 10)
-- action_mask (400,)
-- expert_action (int)
-- heatmap (200,) — fire cell probability distribution
-- top_k_actions (10,) and top_k_scores (10,)
-- phase tag (0=sonar, 1=search, 2=hunt)
-- metadata: remaining ships, sonar remaining, shots so far, game_id
+### How it works (`rl/training/collect_expert_data.py`)
+
+1. Run MC solver (n_samples=2000) playing 1000 games against the env
+2. At each step, call `solver.act_with_info(obs)` which returns:
+   - The chosen action (int)
+   - The full heatmap (200-dim float array — probability for each fire cell)
+   - Phase tag (sonar/search/hunt)
+   - Top-10 actions and their scores
+3. Record the observation, action mask, expert action, heatmap, and metadata
+4. Save as compressed numpy archive (.npz)
+
+### Why store the heatmap (not just the action)
+The heatmap is the solver's probability distribution over fire cells. Storing it enables:
+- **Soft target distillation**: Instead of hard one-hot labels, the NN learns the full distribution (KL divergence loss). This teaches "cell A is 80% likely, cell B is 60% likely" instead of just "fire at cell A."
+- **Ranking**: The model learns relative ordering of candidates, not just the argmax.
+- **Generalization**: Soft labels provide more gradient signal per training step.
 
 ### Dataset stats
 ```
-Games: 1000
-Total steps: 108,148
-Mean shots: 105.1
-Phase distribution: sonar=2.8%, search=49.5%, hunt=47.7%
-File: expert_data_static_1k.npz (62 MB)
-Collection time: 99 minutes (5.96s/game)
+v2 Expert: 1000 games, 108,148 steps, mean=105.1 shots, 62 MB
+v3 Expert: 1000 games, 106,743 steps, mean=103.8 shots, 63 MB
+Phase distribution: sonar=2.8%, search=50%, hunt=48%
 ```
-
-### Key design decision
-Stored heatmap distribution (not just argmax action) to enable:
-- Soft target distillation (KL loss)
-- Ranking loss
-- Better generalization than one-hot labels
 
 ---
 
-## Phase 3: BC Warm Start (`rl/training/bc_from_expert.py`)
+## Phase 3: BC Warm Start
 
-### First attempt: BC from scratch — FAILED (131 shots)
-- Built new model, trained 20 rounds x 50K steps
+### Strategy
+Behavioral Cloning: train a neural network to imitate the MC solver's actions via supervised learning. This gives the NN a reasonable starting policy before online fine-tuning.
+
+### How it works (`rl/training/bc_from_expert.py`)
+
+1. **Load expert data** (108K observation-action pairs from Phase 2)
+2. **Load existing PPO model** (114-shot v11_03 — already has trained CNN features)
+3. **Build soft targets**: For each step, create a 400-dim target distribution:
+   - Fire actions: blend 70% heatmap softmax (temperature=2.0) + 30% one-hot on expert action
+   - Sonar actions: pure one-hot (heatmap doesn't cover sonar cells)
+4. **Training**:
+   - Loss = 0.3 × hard_CE(logits, expert_action, weights) + 0.7 × KL(logits, soft_target)
+   - Phase weighting: hunt steps weighted 2.0, sonar 1.5, search 1.0 (hunt matters most)
+   - Optimizer: Adam with cosine LR schedule
+   - Optional: freeze CNN (only train policy head MLP) to prevent forgetting fire strategy
+
+### Attempts and results
+
+**Attempt 1: BC from scratch** (new model, no pretrained weights)
+- 20 rounds × 50K steps, fire_only=False, 400-dim action space
 - Result: 131 mean shots, 22.4% accuracy
-- Problem: 400-dim action space too large to learn from scratch with cross-entropy
+- **Why it failed**: 400-dimensional action space is too large for cross-entropy from a random initialization. The model can't discover the right cells among 400 options from supervised signal alone.
 
-### Second attempt: BC fine-tune existing 114-shot model — PARTIALLY FAILED (118 shots)
-- Loaded v11_03 (114 shots), froze CNN, trained policy head
-- Soft target distillation: 70% heatmap softmax + 30% one-hot, temperature=2.0
-- Phase-weighted loss: hunt=2.0, sonar=1.5, search=1.0
-- 30 epochs on 108K steps
-- Result: 118.0 mean shots, 24.2% accuracy, top-5 accuracy 51.3%
-- Problem: frozen CNN limits expressiveness, fire strategy partially overwritten
+**Attempt 2: BC fine-tune, frozen CNN** (load 114-shot model, freeze feature extractor)
+- 30 epochs on 108K steps, LR=3e-4, soft targets
+- Result: 118 mean shots, 24.2% accuracy, top-5=51.3%
+- **Why it partially failed**: Frozen CNN means only the policy head MLP [128,64,400] is trainable. This small network can't express the MC solver's strategy. Also, retraining the fire action head disrupted the existing fire strategy (catastrophic forgetting of PPO-learned patterns).
 
-### Lessons
-- BC alone can't teach sonar without disrupting fire policy (catastrophic forgetting)
-- Soft targets help (24.2% vs 22.4% accuracy) but not enough
-- Need online correction (DAgger) to handle covariate shift
+### Key lesson
+BC teaches the correct action distribution but can't handle **covariate shift**: the NN's own mistakes lead to states the expert never visited, causing compounding errors in closed-loop play. This is exactly what DAgger solves.
 
 ---
 
-## Phase 4: DAgger — End-to-End (`rl/training/dagger.py`)
+## Phase 4: DAgger (Dataset Aggregation) — BREAKTHROUGH
 
-### Algorithm
-Each round:
-1. Current policy plays 100 games (closed-loop)
-2. MC solver labels **every state the learner visits** (not the expert's states)
-3. Filter: only keep states where learner disagrees with expert OR learner confidence < threshold
-4. Aggregate new data into growing training set
-5. Retrain on full dataset (soft target KL + hard CE, same as BC)
+### Strategy
+DAgger (Ross et al., 2011) fixes BC's covariate shift problem. Instead of only training on the expert's states, we let the **learner play** and ask the expert to label the **learner's states**. This way the training data covers the actual states the model visits, including its mistakes.
 
-### Frozen CNN DAgger (20 rounds)
-```
-Init: 118.3 mean shots
-Round 1:  115.0 (acc 23.8%)
-Round 9:  106.1 (acc 45.7%)
-Round 12: 104.9 (acc 54.3%)
-Round 17: 102.1 (acc 63.0%)  ← best
-Final 200-game eval: 113.0 mean, 41/200 < 100
-Best: 110.6
-```
-- Accuracy rose from 24% to 27%, but plateaued
-- Disagreement states stayed at ~10K/round (95% disagreement rate)
-- Frozen CNN bottleneck: policy head MLP [128,64] can't express MC solver's strategy
+### How it works (`rl/training/dagger.py`)
 
-### Unfrozen CNN DAgger (20 rounds) — BREAKTHROUGH
-Key change: `--no_freeze_cnn` with lower LR (3e-5 vs 3e-4)
+Each DAgger round:
 
-```
-Init: 118.3 mean shots
-Round 1:  111.4 (acc 25.0%)
-Round 4:  109.7 (acc 30.3%)
-Round 9:  106.1 (acc 45.7%)
-Round 12: 104.9 (acc 54.3%)
-Round 17: 102.1 (acc 63.0%)  ← best eval
-Round 20: 103.7 (acc 66.1%)
-Final 200-game eval: 106.9 mean, 62/200 < 100
-Best: 102.1
-```
+1. **Learner plays** 100 games using its current policy (closed-loop, deterministic)
+2. **Expert labels**: At every state the learner visits, call the MC solver to get the expert's recommended action + heatmap. This is the key difference from BC — the states come from the learner, not the expert.
+3. **Disagreement filter**: Only keep states where:
+   - The learner's action differs from the expert's action, OR
+   - The learner's confidence (max probability) is below a threshold (0.2-0.3)
+   - This focuses training on the model's mistakes, not states it already handles well
+4. **Aggregate**: Add new (state, expert_action, heatmap) pairs to the growing dataset (starts with the initial 108K BC expert data)
+5. **Retrain**: Train the full network on the aggregated dataset for 3-5 epochs per round
+   - Same loss as BC: 0.3 × hard_CE + 0.7 × KL(soft_target)
+   - Same phase weighting: hunt=2.0, sonar=1.5, search=1.0
+6. **Evaluate**: Run 50-game greedy eval, save if best
 
-### Fine-tuned DAgger (30 rounds from best model, LR=5e-6)
-```
-Init: 108.0
-Round 4:  101.8  ← best overall
-Round 15: 102.5 (med=100, 24/50 < 100)
-Round 28: 102.4
-Final 200-game eval: 107.0 mean, min=66
-Best: 101.8
-```
+### Why DAgger works where BC fails
+- **BC**: Trains on expert's game states → model makes mistakes → enters unseen states → errors compound
+- **DAgger**: Trains on learner's actual states → model still makes mistakes → but next round, expert labels those mistake-states → model learns to recover from its own errors
 
-### Key observations
-1. **Accuracy trajectory**: 25% → 39% → 54% → 66% (unfrozen CNN keeps improving)
-2. **Disagreement rate drops**: 10.8K → 6.1K per round (model aligning with expert)
-3. **Best single eval: 101.8** — first time a neural network approached MC solver (105.1)
-4. **Median reached 100** in Round 15 of fine-tune — half of games under 100 shots
-5. **Eval variance**: mean oscillates 102-108 across rounds (50-game eval noise)
+### Key hyperparameter: freeze vs unfreeze CNN
+
+**Frozen CNN** (20 rounds, LR=3e-4):
+- Only policy head MLP is trainable
+- Accuracy plateaued at 27% (MLP too small to express solver strategy)
+- Best: 110.6, disagreement rate stayed at ~95%
+- **Bottleneck**: The CNN features were optimized for PPO's objective, not for imitating the MC solver
+
+**Unfrozen CNN** (20 rounds, LR=3e-5):
+- Entire network trainable including CNN feature extractor
+- Lower LR (3e-5 vs 3e-4) to avoid destructive updates to CNN
+- Accuracy grew steadily: 25% → 39% → 54% → 66%
+- Disagreement rate dropped: 10.8K → 6.1K per round
+- Best: 102.1, final 200-game: 106.9
+- **Why it works**: CNN learns new features specifically for the MC solver's strategy (sonar-constrained occupancy patterns, hunt mode geometry)
+
+**Fine-tune from best** (30 rounds, LR=5e-6):
+- Start from the unfrozen DAgger's best checkpoint (102.1)
+- Even lower LR for precise refinement
+- Best: 101.8 (Round 4)
+- 500-game eval: **104.6 mean** (the authoritative number)
+
+### Phase 4b: DAgger with v3 Expert Data
+Re-collected expert data using MC solver v3 (102.6 mean, with adaptive sonar). Retrained DAgger from v2 best model.
+
+- v3 Expert data: 103.8 mean (better than v2's 105.1)
+- DAgger v3 best eval: 100.7 (Round 12 — first time below 101!)
+- **But** 500-game comparison showed v3 model (105.8) was WORSE than v2 (104.6)
+- **Root cause**: v3 expert's adaptive sonar (2 upfront + 1 emergency) confused the NN. It learned to use only 2.2 sonar per game instead of 3.0, losing valuable information.
+- **Lesson**: When the expert's strategy is complex (conditional sonar timing), the NN may learn a corrupted version. Simpler expert strategies (always 3 sonar upfront) transfer better to imitation learning.
+
+### Accuracy progression (unfrozen CNN, best run)
+```
+Round  1: acc=25.0% → model matches expert 1/4 of the time
+Round  5: acc=32.8% → starting to learn hunt patterns
+Round 10: acc=48.9% → learning search strategy
+Round 15: acc=60.0% → most decisions correct
+Round 20: acc=66.1% → 2/3 of decisions match expert
+```
 
 ---
 
-## Phase 4b: DAgger with v3 Expert Data
+## Phase 5: DRQN / R2D2 (Recurrent Replay RL) — FAILED
 
-Re-collected expert data with MC solver v3 (102.6 mean, better hunt + sonar) and retrained DAgger from the v2 best model.
+### Strategy
+Replace PPO with a value-based method that has memory (GRU) and experience replay. This addresses PPO's two weaknesses: no memory and no replay. Based on the R2D2 paper (Kapturowski et al., 2019).
 
-### v3 Expert data: 103.8 mean (vs v2's 105.1)
-### DAgger v3 Results (25 rounds, unfrozen CNN, LR=1e-5)
+### How it works
+
+**Network** (`rl/training/drqn_network.py`):
 ```
-Round 2:  102.0 (fast convergence — v3 expert is better)
-Round 12: 100.7 ← best eval (first time below 101)
-Round 25: 103.0
+Input: sequence of observations (batch, seq_len, 11, 20, 10)
+  → CNN encoder (same architecture as DAgger, per-timestep)
+  → GRU(256 → 256) processes the sequence
+  → Dueling Q-head:
+      Value stream:     Linear(256,128) → ReLU → Linear(128,1)
+      Advantage stream: Linear(256,128) → ReLU → Linear(128,400)
+      Q = V + (A - mean(A))
+Output: Q-values for all 400 actions at each timestep
+```
+Total: 962K parameters.
+
+**Replay buffer** (`rl/training/episode_replay.py`):
+- Stores complete episodes (not single transitions)
+- Prioritized by max TD error (proportional priority, alpha=0.9)
+- When sampling, extracts subsequences of length 40 with 10-step burn-in prefix
+- Burn-in: replay the first 10 steps through GRU without gradient to warm up hidden state
+- N-step returns (n=5): R = r_t + gamma*r_{t+1} + ... + gamma^4*r_{t+4} + gamma^5*Q(s_{t+5})
+- Mixed buffer: 50% expert episodes (from MC solver) + 50% self-play episodes
+
+**Training loop** (`rl/training/train_drqn.py`):
+1. Pre-fill buffer with 1000 MC expert episodes (replay through env to get rewards)
+2. Collect self-play episodes with epsilon-greedy (epsilon: 0.3 → 0.01 over 200K steps)
+3. Sample mixed batches (expert ratio decays from 0.5 → 0.1)
+4. Double DQN: online net selects actions, target net evaluates Q-values
+5. Huber loss with importance sampling weights
+6. Target network hard-sync every 2500 steps
+7. Gradient clipping (max_norm=10)
+
+**Transfer from DAgger**: Initialized the CNN encoder with DAgger's trained weights to start from a strong feature representation.
+
+### Result: FAILED
+```
+Eval shots over training:
+  10K steps:  179.5 (initial — CNN transfer helped somewhat)
+  30K steps:  173.3 (best point — early learning)
+  50K steps:  175.5 (starting to degrade)
+  100K steps: 182.8 (catastrophic forgetting of CNN features)
+  200K steps: 189.5 (near-random play)
+  290K steps: 191.9 (fully degraded, random = 200)
 ```
 
-### 500-game Fair Comparison (same seeds)
-| Model | Mean | Median | <100 | <90 | Sonar | p90 |
-|-------|------|--------|------|-----|-------|-----|
-| **DAgger v2 (best)** | **104.6** | **106** | **36%** | **18%** | **3.0** | **123** |
-| DAgger v3 | 105.8 | 106 | 33% | 15% | 2.2 | 125 |
+### Why DRQN/R2D2 failed on this problem
 
-**Conclusion**: v2 model is better despite v3 having a stronger expert. The v3 expert's adaptive sonar (2 upfront + 1 emergency) confused the NN — it learned to use only 2.2 sonar instead of 3.0, losing information. **v2 DAgger (dagger_finetune/dagger_best) remains the production NN model.**
+1. **Catastrophic forgetting of CNN features**: DAgger's CNN was trained for policy gradient (output = action probabilities). Q-learning optimizes a different objective (output = Q-values for each action). The gradients from Q-learning destroyed the carefully learned CNN features within ~50K steps.
+
+2. **400-action DQN is fundamentally harder**: In policy gradient, the network outputs one probability distribution. In DQN, it must output accurate Q-values for ALL 400 actions simultaneously. Getting even one action's Q-value wrong can cause bad decisions. This is known to scale poorly with action space size.
+
+3. **Self-play data quality**: Even starting at epsilon=0.3, the self-play episodes are very poor quality (190+ shots). These dominate the replay buffer and dilute the expert data. The agent learns Q-values from mostly bad trajectories.
+
+4. **Loss never converged**: TD loss oscillated between 1.2-1.4 after 100K steps, never decreasing. The target network and online network couldn't stabilize.
+
+### Conclusion
+Value-based methods (DQN/DRQN/R2D2) are not suitable for this Battleship variant due to the large discrete action space (400) and POMDP nature. Policy gradient + imitation (DAgger) is the correct approach.
 
 ---
 
-## Final Summary of All Methods
+## Final Summary
 
-| Method | Mean (500g) | Best Eval | <100 Rate | Notes |
-|--------|------------|-----------|-----------|-------|
-| PPO (v11_03) | 114.08 | ~114 | ~15% | Plateau, v13-v18 all failed |
+### All methods compared (500-game eval where available)
+
+| Method | Mean Shots | Best Eval | <100 Rate | Key Insight |
+|--------|-----------|-----------|-----------|-------------|
+| PPO (v11_03) | 114.08 | ~114 | ~15% | Occupancy-greedy ceiling |
 | MC Solver v2 | 105.1 | — | 32% | Analytical + MC sampling |
 | **MC Solver v3** | **102.6** | — | **40%** | +shape bonus, +adaptive sonar |
 | BC (from scratch) | 131 | — | — | 400-dim too hard for CE |
 | BC (fine-tune, frozen) | 118 | — | 8% | Soft target helped but limited |
 | DAgger (frozen CNN) | 113.0 | 110.6 | 20% | 27% accuracy ceiling |
 | DAgger (unfrozen, v2) | 106.9 | 102.1 | 31% | 66% accuracy |
-| **DAgger (fine-tuned, v2)** | **104.6** | **101.8** | **36%** | **Best NN model** |
-| DAgger (v3 expert) | 105.8 | 100.7 | 33% | Worse sonar usage |
+| **DAgger (fine-tuned, v2)** | **104.6** | **101.8** | **36%** | **Best NN — 500-game verified** |
+| DAgger (v3 expert) | 105.8 | 100.7 | 33% | Worse sonar (complex expert = worse imitation) |
 | DRQN/R2D2 | 173 best | — | 0% | Catastrophic forgetting |
 
-### Production Deployment
-- **Game AI**: MC Solver v3 (`mode=mc`, 102.6 mean, no GPU needed)
-- **Best NN**: DAgger v2 fine-tuned (`dagger_finetune/dagger_best.zip`, 104.6 mean)
-- Both available via `predict_action.py --mode mc|rl`
+### Enemy movement robustness (100-game eval per setting)
+
+| Setting | MC Solver v3 | DAgger v2 NN |
+|---------|-------------|-------------|
+| Static (0% move) | **103.8** | 105.7 |
+| Low (2%, max=3) | **109.8** | 110.6 |
+| Medium (5%, max=5) | **113.0** | 119.7 |
+| High (10%, max=5) | **115.3** | 122.1 |
+| Extreme (15%, max=8) | **131.7** | 132.5 |
+
+MC Solver is more robust to enemy movement because it recomputes the probability heatmap from scratch each turn — no assumptions about ship positions carry over. The NN relies on learned patterns that degrade when ships move unexpectedly.
+
+### Production deployment
+- **Game AI (default)**: MC Solver v3 via `predict_action.py --mode mc` (102.6 mean, no GPU, ~9s/turn)
+- **Fast NN alternative**: DAgger v2 via `predict_action.py --mode rl --model-path dagger_best` (104.6 mean, needs GPU, ~3ms/turn)
+- Configuration in `application.properties`: `battleship.rl.mode=mc|rl`
+
+### Theoretical limits
+- Board: 200 cells, 39 ship cells, 3 sonar scans covering ~75 cells
+- Perfect play (with oracle): ~39 shots (just the ship cells)
+- Realistic lower bound: ~70-80 shots (requires near-perfect sonar + search)
+- Our best: 102.6 (MC) / 104.6 (NN) — about 25-30 shots above theoretical min
+- Remaining gap is mostly from search inefficiency (4.7 shots between ships × 10 ships ≈ 47 shots)
 
 ---
 
-## Next Step: Phase 5 — R2D2 (Recurrent Replay RL)
+## Files Reference
 
-### Plan
-Transfer DAgger best model (101.8) as initialization for a DRQN:
-- Use DAgger's CNN weights to initialize DRQN's CNN encoder
-- Add GRU layer for sequence memory (tracks search history, sonar results)
-- Prioritized episode replay with burn-in
-- Mixed expert + self-play buffer
-- n-step returns + Double DQN
+| File | Purpose | Used in |
+|------|---------|---------|
+| `rl/agents/mc_solver.py` | MC probability heatmap solver (v3) | Production AI, expert for DAgger |
+| `rl/models/dagger_best.zip` | Best NN model (104.6 mean, 500-game verified) | RL mode serving |
+| `rl/serving/predict_action.py` | Serving layer: stdin/stdout JSON, mc/rl modes | Java game integration |
+| `rl/training/collect_expert_data.py` | Expert dataset collection from MC solver | Phase 2 |
+| `rl/training/bc_from_expert.py` | BC with soft target distillation | Phase 3 |
+| `rl/training/dagger.py` | DAgger training loop | Phase 4 |
+| `rl/training/drqn_network.py` | DRQN: CNN→GRU→Dueling Q-head (962K params) | Phase 5 (failed) |
+| `rl/training/episode_replay.py` | Prioritized episode replay buffer | Phase 5 (failed) |
+| `rl/training/train_drqn.py` | R2D2-style DRQN training loop | Phase 5 (failed) |
+| `rl/battleship_env/belief_fast.py` | Vectorized occupancy computation (6.4x faster) | All phases |
 
-### Result: FAILED
-Trained DRQN with DAgger CNN weights transferred. 297K/1M steps over ~8 hours.
-
-```
-Eval trend:
-  10K:  179.5 shots (initial — CNN transfer helped)
-  30K:  173.3 shots (best point)
-  50K:  175.5 shots (starting to degrade)
-  100K: 182.8 shots (catastrophic forgetting)
-  200K: 189.5 shots (near-random)
-  290K: 191.9 shots (fully degraded)
-```
-
-**Why it failed:**
-1. **Catastrophic forgetting** — DAgger's CNN features (trained for policy gradient) were destroyed by Q-learning's different gradient landscape
-2. **DQN doesn't suit 400-action spaces** — Q-values for 400 actions are much harder to learn than a single policy distribution
-3. **Self-play quality** — even with epsilon=0.3 start, early self-play generated poor trajectories that polluted the replay buffer
-4. **Loss plateau** — loss oscillated 1.2-1.4 without convergence after 100K steps
-
-### Conclusion
-DRQN/R2D2 is not viable for this problem with the current setup. The combination of large action space + POMDP + long episodes makes value-based methods impractical. **DAgger with MC solver expert remains the best NN approach (101.8 shots).**
-
-### Implementation (preserved for reference)
-- `rl/training/drqn_network.py` — CNN→GRU→Dueling Q-head (962K params)
-- `rl/training/episode_replay.py` — Prioritized episode replay with burn-in
-- `rl/training/train_drqn.py` — Training loop with expert pre-fill
-- `rl/training/init_drqn_from_dagger.py` — CNN weight transfer from DAgger
-
----
-
-## Files Created
-
-| File | Purpose |
-|------|---------|
-| `rl/agents/mc_solver.py` | MC probability heatmap solver |
-| `rl/training/collect_expert_data.py` | Expert dataset collection |
-| `rl/training/bc_from_expert.py` | BC with soft target distillation |
-| `rl/training/dagger.py` | Serial DAgger training |
-| `rl/training/dagger_parallel.py` | Parallel DAgger (spawn-based) |
-| `rl/training/bc_sonar_expert.py` | Sonar-smart BC expert |
-| `rl/training/drqn_network.py` | DRQN: CNN→GRU→Dueling Q-head |
-| `rl/training/episode_replay.py` | Prioritized episode replay buffer |
-| `rl/training/train_drqn.py` | R2D2-style DRQN training loop |
-| `rl/battleship_env/belief_fast.py` | Vectorized occupancy (6.4x faster) |
-
-## Server Info
+## Server
 - AutoDL: `ssh -p 47025 root@region-42.seetacloud.com`
-- GPU: RTX 2080 Ti (11GB)
-- CPU: 96-core Xeon Platinum
-- Expert data: `/root/autodl-tmp/expert_data_static_1k.npz` (62MB)
-- DAgger best model: `/root/autodl-tmp/dagger_finetune/dagger_best.zip`
-- DAgger unfrozen model: `/root/autodl-tmp/dagger_unfrozen/dagger_best.zip`
+- GPU: RTX 2080 Ti (11GB), CPU: 96-core Xeon Platinum, RAM: 375GB
+- Expert data v2: `/root/autodl-tmp/expert_data_static_1k.npz` (62MB)
+- Expert data v3: `/root/autodl-tmp/expert_data_v3_1k.npz` (63MB)
+- DAgger v2 best: `/root/autodl-tmp/dagger_finetune/dagger_best.zip`
