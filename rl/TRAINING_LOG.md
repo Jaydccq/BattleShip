@@ -192,17 +192,47 @@ Best: 101.8
 
 ---
 
-## Summary of All Methods
+## Phase 4b: DAgger with v3 Expert Data
 
-| Method | Mean Shots | Best Eval | <100 Rate | Accuracy |
-|--------|-----------|-----------|-----------|----------|
-| PPO (v11_03) | 114.08 | ~114 | ~15% | — |
-| MC Solver | 105.1 | — | 32% | — |
-| BC (from scratch) | 131 | — | — | 22% |
-| BC (fine-tune, frozen) | 118 | — | 8% | 24% |
-| DAgger (frozen CNN) | 113.0 | 110.6 | 20% | 27% |
-| **DAgger (unfrozen CNN)** | **106.9** | **102.1** | **31%** | **66%** |
-| **DAgger (fine-tuned)** | **107.0** | **101.8** | **31%** | **—** |
+Re-collected expert data with MC solver v3 (102.6 mean, better hunt + sonar) and retrained DAgger from the v2 best model.
+
+### v3 Expert data: 103.8 mean (vs v2's 105.1)
+### DAgger v3 Results (25 rounds, unfrozen CNN, LR=1e-5)
+```
+Round 2:  102.0 (fast convergence — v3 expert is better)
+Round 12: 100.7 ← best eval (first time below 101)
+Round 25: 103.0
+```
+
+### 500-game Fair Comparison (same seeds)
+| Model | Mean | Median | <100 | <90 | Sonar | p90 |
+|-------|------|--------|------|-----|-------|-----|
+| **DAgger v2 (best)** | **104.6** | **106** | **36%** | **18%** | **3.0** | **123** |
+| DAgger v3 | 105.8 | 106 | 33% | 15% | 2.2 | 125 |
+
+**Conclusion**: v2 model is better despite v3 having a stronger expert. The v3 expert's adaptive sonar (2 upfront + 1 emergency) confused the NN — it learned to use only 2.2 sonar instead of 3.0, losing information. **v2 DAgger (dagger_finetune/dagger_best) remains the production NN model.**
+
+---
+
+## Final Summary of All Methods
+
+| Method | Mean (500g) | Best Eval | <100 Rate | Notes |
+|--------|------------|-----------|-----------|-------|
+| PPO (v11_03) | 114.08 | ~114 | ~15% | Plateau, v13-v18 all failed |
+| MC Solver v2 | 105.1 | — | 32% | Analytical + MC sampling |
+| **MC Solver v3** | **102.6** | — | **40%** | +shape bonus, +adaptive sonar |
+| BC (from scratch) | 131 | — | — | 400-dim too hard for CE |
+| BC (fine-tune, frozen) | 118 | — | 8% | Soft target helped but limited |
+| DAgger (frozen CNN) | 113.0 | 110.6 | 20% | 27% accuracy ceiling |
+| DAgger (unfrozen, v2) | 106.9 | 102.1 | 31% | 66% accuracy |
+| **DAgger (fine-tuned, v2)** | **104.6** | **101.8** | **36%** | **Best NN model** |
+| DAgger (v3 expert) | 105.8 | 100.7 | 33% | Worse sonar usage |
+| DRQN/R2D2 | 173 best | — | 0% | Catastrophic forgetting |
+
+### Production Deployment
+- **Game AI**: MC Solver v3 (`mode=mc`, 102.6 mean, no GPU needed)
+- **Best NN**: DAgger v2 fine-tuned (`dagger_finetune/dagger_best.zip`, 104.6 mean)
+- Both available via `predict_action.py --mode mc|rl`
 
 ---
 
