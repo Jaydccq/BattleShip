@@ -284,6 +284,28 @@ class MCSolver:
             if cnt > 0:
                 self._remaining[stype] = cnt
 
+        # Additional blocking: if a scanned cell has zero density for ALL
+        # remaining ship types, it can't contain any ship. Block it.
+        if obs.shape[0] >= 15 and self._remaining:
+            all_types_zero = np.ones(self.N, dtype=bool)
+            for stype in self._remaining:
+                ch = _TYPE_SONAR_CH[stype]
+                type_dens = obs[ch].ravel()
+                # This type has non-zero density somewhere: cell is possible for this type
+                type_nonzero = type_dens >= 0.001
+                all_types_zero &= ~type_nonzero  # only stays True if ALL types have zero
+            # Only apply to scanned cells
+            all_types_zero &= sonar_scanned
+            # Block these cells
+            extra_blocked = np.where(all_types_zero)[0]
+            if len(extra_blocked) > 0:
+                self._blocked_set.update(extra_blocked.tolist())
+                self._blocked_mask |= all_types_zero
+                # Also remove from unfired tracking (don't waste shots)
+                for idx in extra_blocked:
+                    self._unfired_set.discard(idx)
+                self._unfired_mask &= ~all_types_zero
+
         # Count misses adjacent to unsunk hits (for emergency sonar trigger)
         miss_mask = obs[CH_MISSES].ravel() > 0.5
         self._miss_near_hits = 0
@@ -528,24 +550,17 @@ class MCSolver:
                 if (r + c) % parity_stride == 0:
                     parity[idx] = 1.0
                 else:
-                    parity[idx] = 0.3  # deprioritise, don't zero out
+                    parity[idx] = 1.0  # no parity filter (T/Z shapes break parity)
             hm *= parity
 
         # Boost cells in scanned regions where overall sonar density is high.
         # Cells with sonar_density > 0 are more likely to contain ships.
         # Unscanned cells keep their base heatmap value (no penalty).
-        if hasattr(self, '_obs_sonar_scanned'):
-            sonar_dens = getattr(self, '_sonar_density_flat', None)
-            if sonar_dens is None:
-                # Reconstruct from CH_SONAR_DENSITY
-                pass
+        if hasattr(self, '_obs_sonar_scanned') and hasattr(self, '_obs_overall_density'):
             scanned = self._obs_sonar_scanned
-            # For scanned cells: boost by (1 + density_factor * sonar_density)
-            # For unscanned cells: keep as is (multiplier = 1)
-            if hasattr(self, '_obs_overall_density'):
-                dens = self._obs_overall_density
-                boost = np.where(scanned, 1.0 + 2.0 * dens, 1.0)
-                hm *= boost
+            dens = self._obs_overall_density
+            boost = np.where(scanned, 1.0 + 2.0 * dens, 1.0)
+            hm *= boost
 
         return hm
 
@@ -715,16 +730,30 @@ class MCSolver:
         for h in hits:
             clusters[find(h)].append(h)
 
+        # Precompute type-zero blocked sets for per-type sonar filtering
+        type_blocked_sets = {}
+        if getattr(self, '_has_sonar_type_info', False):
+            for stype in self._remaining:
+                type_dens = self._sonar_type_densities.get(stype)
+                if type_dens is not None:
+                    scanned = self._obs_sonar_scanned
+                    type_zero = (type_dens < 0.001) & scanned
+                    type_blocked_sets[stype] = set(np.where(type_zero)[0].tolist())
+
         for _root, cluster in clusters.items():
             cluster_fs = frozenset(cluster)
             # For each remaining ship type, check placements covering ALL cluster hits
             for stype in self._remaining:
+                type_blocked = type_blocked_sets.get(stype, set())
                 for flat_t, flat_fs in self._all_placements[stype]:
                     # Placement must cover ALL hits in cluster
                     if not cluster_fs.issubset(flat_fs):
                         continue
                     # Placement must not overlap blocked cells
                     if not flat_fs.isdisjoint(blocked):
+                        continue
+                    # Per-type sonar filter: reject if ANY cell is in type-zero area
+                    if type_blocked and not flat_fs.isdisjoint(type_blocked):
                         continue
                     # Boost uncovered unfired cells in this placement
                     for idx in flat_t:
@@ -791,10 +820,17 @@ class MCSolver:
             # Fallback: analytical heatmap (hit bonus added below)
             hm = self._analytical_heatmap(fleet)
 
+        # Scale bonus by MC quality: when many valid samples found,
+        # the MC heatmap is reliable so reduce bonus influence.
+        # When few samples, rely more on heuristic bonuses.
+        if n_valid > 0:
+            bonus_scale = max(0.2, 1.0 - n_valid / target)
+        else:
+            bonus_scale = 1.0
         # Add directional bonus from hit clustering analysis
-        hm += self._hit_direction_bonus()
+        hm += bonus_scale * self._hit_direction_bonus()
         # Add shape-completion bonus (T-shape, Z-shape awareness)
-        hm += self._shape_completion_bonus()
+        hm += bonus_scale * self._shape_completion_bonus()
         return hm
 
     def _try_sample(self, fleet, valid, covering, hit_fs, rng,
