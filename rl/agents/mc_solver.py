@@ -550,7 +550,7 @@ class MCSolver:
                 if (r + c) % parity_stride == 0:
                     parity[idx] = 1.0
                 else:
-                    parity[idx] = 1.0  # no parity filter (T/Z shapes break parity)
+                    parity[idx] = 1.0  # disabled: density weighting is better
             hm *= parity
 
         # Boost cells in scanned regions where overall sonar density is high.
@@ -758,7 +758,7 @@ class MCSolver:
                     # Boost uncovered unfired cells in this placement
                     for idx in flat_t:
                         if idx in unfired and idx not in cluster_fs:
-                            bonus[idx] += 15.0
+                            bonus[idx] += 25.0
 
         return bonus
 
@@ -820,17 +820,8 @@ class MCSolver:
             # Fallback: analytical heatmap (hit bonus added below)
             hm = self._analytical_heatmap(fleet)
 
-        # Scale bonus by MC quality: when many valid samples found,
-        # the MC heatmap is reliable so reduce bonus influence.
-        # When few samples, rely more on heuristic bonuses.
-        if n_valid > 0:
-            bonus_scale = max(0.2, 1.0 - n_valid / target)
-        else:
-            bonus_scale = 1.0
-        # Add directional bonus from hit clustering analysis
-        hm += bonus_scale * self._hit_direction_bonus()
-        # Add shape-completion bonus (T-shape, Z-shape awareness)
-        hm += bonus_scale * self._shape_completion_bonus()
+        # Shape-completion bonus (T-shape, Z-shape awareness)
+        hm += self._shape_completion_bonus()
         return hm
 
     def _try_sample(self, fleet, valid, covering, hit_fs, rng,
