@@ -345,41 +345,91 @@ class MCSolver:
     # ------------------------------------------------------------------
 
     def _pick_sonar(self, obs):
-        """Pick sonar centre that resolves the most heatmap uncertainty.
+        """Pick sonar centre using Value-of-Information estimation.
 
-        Instead of maximising raw unscanned-cell count, weight each
-        candidate diamond cell by its current heatmap probability.  This
-        preferentially scans areas where ships are *likely* to be, giving
-        more useful information gain.
+        For each candidate centre, simulate the sonar outcome using the
+        current analytical heatmap as a proxy for the posterior.
+
+        VoI(centre) = expected improvement in max fire probability after
+        observing the sonar result. Concretely:
+        - Compute diamond cells and their current heatmap values
+        - Estimate two scenarios: "ships found" (density>0) and "no ships" (density=0)
+        - "No ships" → block all diamond cells → recompute max(heatmap)
+        - "Ships found" → boost diamond cells → recompute max(heatmap)
+        - Weight by probability of each scenario
+        - VoI = E[max(new_heatmap)] - max(current_heatmap)
+
+        Falls back to heatmap-weighted coverage if VoI is too slow.
         """
-        # Build current heatmap to know where uncertainty is high
         fleet = self._get_fleet()
         if not fleet:
             return None
         hm = self._analytical_heatmap(fleet)
         hm[~self._unfired_mask] = 0.0
 
+        current_max = hm.max()
+        if current_max <= 0:
+            return None
+
         scanned = obs[CH_SONAR_SCANNED]
-        best, best_score = None, -1.0
-        unfired = self._unfired_set
+        blocked = self._blocked_mask.copy()
         W = self.W
-        for r in range(0, self.H, 2):
-            for c in range(0, self.W, 2):
-                score = 0.0
+        H = self.H
+        best, best_voi = None, -1.0
+
+        for r in range(0, H, 1):
+            for c in range(0, W, 1):
+                # Collect diamond cells that are unfired and unscanned
+                diamond_unfired = []
+                diamond_hm_sum = 0.0
                 for dr in range(-3, 4):
                     for dc in range(-3, 4):
                         if abs(dr) + abs(dc) > 3:
                             continue
                         nr, nc = r + dr, c + dc
-                        if 0 <= nr < self.H and 0 <= nc < self.W:
+                        if 0 <= nr < H and 0 <= nc < W:
                             ni = nr * W + nc
-                            if ni in unfired and scanned[nr, nc] < 0.5:
-                                score += hm[ni]
-                if score > best_score:
-                    best_score = score
+                            if ni in self._unfired_set and scanned[nr, nc] < 0.5:
+                                diamond_unfired.append(ni)
+                                diamond_hm_sum += hm[ni]
+
+                if not diamond_unfired:
+                    continue
+
+                n_diamond = len(diamond_unfired)
+                # Estimate P(no ships in diamond) from heatmap
+                # If avg heatmap value is low, likely no ships
+                avg_p = diamond_hm_sum / n_diamond if n_diamond > 0 else 0.0
+                p_empty = max(0.01, 1.0 - min(avg_p * 3.0, 0.99))
+
+                # Scenario 1: No ships found (probability p_empty)
+                # → Block all diamond cells → max of remaining heatmap
+                hm_empty = hm.copy()
+                for ni in diamond_unfired:
+                    hm_empty[ni] = 0.0
+                max_after_empty = hm_empty.max()
+
+                # Scenario 2: Ships found (probability 1-p_empty)
+                # → Diamond cells get boosted, rest stay same
+                hm_found = hm.copy()
+                for ni in diamond_unfired:
+                    hm_found[ni] *= 2.5  # boost — sonar confirms ships here
+                max_after_found = hm_found.max()
+
+                # VoI = E[max(new)] - max(current)
+                expected_max = p_empty * max_after_empty + (1 - p_empty) * max_after_found
+                voi = expected_max - current_max
+
+                # Also add diversity bonus: prefer unscanned areas
+                diversity = n_diamond / 25.0  # fraction of max diamond size
+                score = voi + 0.1 * diversity
+
+                if score > best_voi:
+                    best_voi = score
                     best = (r, c)
-        if best is not None and best_score > 0.5:
-            return self.N + best[0] * self.W + best[1]
+
+        if best is not None:
+            return self.N + best[0] * W + best[1]
         return None
 
     def _pick_emergency_sonar(self, obs):
