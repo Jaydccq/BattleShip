@@ -101,23 +101,45 @@ The solver maintains a belief about where ships might be, updated after every ac
 
 **v4 (search optimization) — REVERTED**: Tried MC sampling in search mode (for inter-ship exclusion), entropy-based sonar, density boost. Result: 106.7 (worse). The analytical heatmap is already near-optimal for search mode.
 
-### Performance
+**v5: Per-type sonar channels** (102.6 → 100.2 on 200 games):
+- The env's `sonar_scan()` returns per-type counts (Sub/Des/Bat/Car) but observation only stored total density. Added 4 new channels (11-14) carrying per-type density.
+- MC solver filters placements: if ALL cells of a placement fall in a scanned area where that ship type has density=0, the placement is rejected.
+- This is much more precise than just blocking density=0 areas for ALL types.
+
+**v6: Shape bonus + parity optimization** (parallel experiments, 500-game verified → **90.8**):
+Used parallel experiment framework (9 variants × 200-300 games on 96-core server) to systematically test parameters:
+
+*Round 1 (9 experiments):* `3_sonar_upfront` (98.5) and `shape_bonus_6` (98.8) won. Shape bonus reduces hunt misses by improving T/Z-shape tracking.
+
+*Round 2 (9 experiments on shape_bonus=6):* `shape_bonus_15` (95.3, hunt_miss=14.2) was the clear winner. Stronger shape completion bonus helps the solver track non-linear ship shapes.
+
+*Round 3 (9 experiments on shape_bonus=15):* `no_parity` (90.4, 50% <90!) was the biggest surprise. Parity filtering (checkerboard pattern) assumes line-shaped ships, but T-shape Battleships and Z-shape Carriers break parity. Removing it lets the heatmap accurately reflect all valid placements.
+
+*Final autonomous agent optimizations (12 experiments):*
+- Shape bonus increased to 25 (from 15)
+- Direction bonus removed (MC heatmap + shape completion alone is better)
+- Combined: ~90 shots
+
+### Performance progression
 ```
-MC Solver v3 (200 games, static): mean=102.6, median=103, min=64, <100=40%
-MC Solver v3 (200 games, dynamic): mean=109.8, median=108, <100=34%
+MC Solver v1 (200g): mean=107.7   (basic MC + analytical)
+MC Solver v2 (200g): mean=105.1   (+sonar constraints, +parity, +hit clustering)
+MC Solver v3 (200g): mean=102.6   (+shape bonus, +adaptive sonar, +5000 hunt samples)
+MC Solver v5 (200g): mean=100.2   (+per-type sonar channels)
+MC Solver v6 (500g): mean=95.5    (+shape_bonus=6)
+MC Solver v7 (500g): mean=90.8    (+shape_bonus=25, no parity, no direction bonus)
 ```
 
-### Diagnostic breakdown (100 games)
+### Diagnostic breakdown (100 games, v7)
 ```
-First hit turn: 6.5 (3 sonar + 3.5 search shots — fast)
-Search shots between ships: 4.7 mean (this is the main waste)
-Extra shots to sink after first hit: 1.9 mean (near theoretical min of 2.0!)
-Hunt misses: 18.9 per game
+First hit turn: ~6 (3 sonar + ~3 search shots)
+Search shots between ships: ~4 mean
+Extra shots to sink after first hit: ~1.8 mean
+Hunt misses: ~15 per game
 ```
-**Conclusion**: Hunt mode is near-optimal. Remaining waste is in search (4.7 shots between ships × 10 ships ≈ 47 wasted shots). This is inherent to the 200-cell board with only 3 sonar scans covering ~75 cells.
 
 ### Speed
-- v2: ~6s/game, v3: ~9s/game (more samples in hunt)
+- v2: ~6s/game, v7: ~9s/game (more samples in hunt)
 - Single-threaded CPU, no GPU needed
 
 ---
@@ -324,18 +346,19 @@ Value-based methods (DQN/DRQN/R2D2) are not suitable for this Battleship variant
 
 ### All methods compared (500-game eval where available)
 
-| Method | Mean Shots | Best Eval | <100 Rate | Key Insight |
-|--------|-----------|-----------|-----------|-------------|
-| PPO (v11_03) | 114.08 | ~114 | ~15% | Occupancy-greedy ceiling |
-| MC Solver v2 | 105.1 | — | 32% | Analytical + MC sampling |
-| **MC Solver v3** | **102.6** | — | **40%** | +shape bonus, +adaptive sonar |
+| Method | Mean Shots | <100 Rate | <90 Rate | Key Insight |
+|--------|-----------|-----------|----------|-------------|
+| PPO (v11_03) | 114.08 | ~15% | — | Occupancy-greedy ceiling |
+| MC Solver v2 | 105.1 | 32% | 16% | Analytical + MC sampling |
+| MC Solver v3 | 102.6 | 40% | 22% | +shape bonus, +adaptive sonar |
+| MC Solver v5 | 100.2 | 46% | — | +per-type sonar channels |
+| **MC Solver v7 (final)** | **90.8** | **74%** | **49%** | **+shape 25, no parity, no dir bonus** |
 | BC (from scratch) | 131 | — | — | 400-dim too hard for CE |
-| BC (fine-tune, frozen) | 118 | — | 8% | Soft target helped but limited |
-| DAgger (frozen CNN) | 113.0 | 110.6 | 20% | 27% accuracy ceiling |
-| DAgger (unfrozen, v2) | 106.9 | 102.1 | 31% | 66% accuracy |
-| **DAgger (fine-tuned, v2)** | **104.6** | **101.8** | **36%** | **Best NN — 500-game verified** |
-| DAgger (v3 expert) | 105.8 | 100.7 | 33% | Worse sonar (complex expert = worse imitation) |
-| DRQN/R2D2 | 173 best | — | 0% | Catastrophic forgetting |
+| BC (fine-tune, frozen) | 118 | 8% | — | Soft target helped but limited |
+| DAgger (frozen CNN) | 113.0 | 20% | — | 27% accuracy ceiling |
+| **DAgger (fine-tuned, v2)** | **104.6** | **36%** | **18%** | **Best NN — 500-game verified** |
+| DAgger (v3 expert) | 105.8 | 33% | 15% | Worse sonar usage |
+| DRQN/R2D2 | 173 best | 0% | — | Catastrophic forgetting |
 
 ### Enemy movement robustness (100-game eval per setting)
 
@@ -349,8 +372,10 @@ Value-based methods (DQN/DRQN/R2D2) are not suitable for this Battleship variant
 
 MC Solver is more robust to enemy movement because it recomputes the probability heatmap from scratch each turn — no assumptions about ship positions carry over. The NN relies on learned patterns that degrade when ships move unexpectedly.
 
+Note: The enemy movement tests were run on MC Solver v3 (102.6). The optimized v7 (90.8) should perform even better.
+
 ### Production deployment
-- **Game AI (default)**: MC Solver v3 via `predict_action.py --mode mc` (102.6 mean, no GPU, ~9s/turn)
+- **Game AI (default)**: MC Solver v7 via `predict_action.py --mode mc` (90.8 mean, no GPU, ~9s/turn)
 - **Fast NN alternative**: DAgger v2 via `predict_action.py --mode rl --model-path dagger_best` (104.6 mean, needs GPU, ~3ms/turn)
 - Configuration in `application.properties`: `battleship.rl.mode=mc|rl`
 
@@ -358,8 +383,11 @@ MC Solver is more robust to enemy movement because it recomputes the probability
 - Board: 200 cells, 39 ship cells, 3 sonar scans covering ~75 cells
 - Perfect play (with oracle): ~39 shots (just the ship cells)
 - Realistic lower bound: ~70-80 shots (requires near-perfect sonar + search)
-- Our best: 102.6 (MC) / 104.6 (NN) — about 25-30 shots above theoretical min
-- Remaining gap is mostly from search inefficiency (4.7 shots between ships × 10 ships ≈ 47 shots)
+- Our best: 90.8 (MC) / 104.6 (NN) — about 15-25 shots above theoretical min
+- Remaining gap: ~15 shots from search (finding ships between sinks) + ~15 from hunt (tracking non-linear shapes)
+
+### Optimization methodology
+The final optimization round used a **parallel experiment framework**: 9 variant solvers run simultaneously on the 96-core server, each playing 200-300 games with different seeds. This tests multiple hypotheses in the same wall-clock time as one serial experiment (~30 min), achieving 9x throughput. An autonomous background agent also ran 12 sequential experiments independently, converging to similar conclusions.
 
 ---
 
@@ -367,7 +395,7 @@ MC Solver is more robust to enemy movement because it recomputes the probability
 
 | File | Purpose | Used in |
 |------|---------|---------|
-| `rl/agents/mc_solver.py` | MC probability heatmap solver (v3) | Production AI, expert for DAgger |
+| `rl/agents/mc_solver.py` | MC probability heatmap solver (v7, 90.8 mean) | Production AI, expert for DAgger |
 | `rl/models/dagger_best.zip` | Best NN model (104.6 mean, 500-game verified) | RL mode serving |
 | `rl/serving/predict_action.py` | Serving layer: stdin/stdout JSON, mc/rl modes | Java game integration |
 | `rl/training/collect_expert_data.py` | Expert dataset collection from MC solver | Phase 2 |
