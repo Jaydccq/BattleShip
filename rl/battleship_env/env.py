@@ -17,7 +17,7 @@ from battleship_env.ship_shapes import (
 _BOARD_HEIGHT = 20
 _BOARD_WIDTH = 10
 
-_NUM_CHANNELS = 11
+_NUM_CHANNELS = 15
 
 # Channel indices
 _CH_HITS = 0
@@ -25,12 +25,16 @@ _CH_MISSES = 1
 _CH_UNFIRED = 2
 _CH_SUNK = 3
 _CH_SONAR_SCANNED = 4   # binary: cells within any sonar diamond ever scanned
-_CH_SONAR_DENSITY = 5   # density: ship_squares / diamond_squares for each scan
+_CH_SONAR_DENSITY = 5   # density: total_ship_squares / diamond_cells for each scan
 _CH_REMAIN_SUB = 6
 _CH_REMAIN_DEST = 7
 _CH_REMAIN_BATTLE = 8
 _CH_REMAIN_CARRIER = 9
 _CH_OCCUPANCY = 10
+_CH_SONAR_SUB = 11      # submarine cells / diamond_cells per scan
+_CH_SONAR_DES = 12      # destroyer cells / diamond_cells per scan
+_CH_SONAR_BAT = 13      # battleship cells / diamond_cells per scan
+_CH_SONAR_CAR = 14      # carrier cells / diamond_cells per scan
 
 _SYM_UNFIRED = "."
 _SYM_HIT = "*"
@@ -109,6 +113,11 @@ class BattleshipEnv(gym.Env):
 
         self._sonar_scanned = np.zeros((board_height, board_width), dtype=np.float32)
         self._sonar_density = np.zeros((board_height, board_width), dtype=np.float32)
+        self._sonar_sub = np.zeros((board_height, board_width), dtype=np.float32)
+        self._sonar_des = np.zeros((board_height, board_width), dtype=np.float32)
+        self._sonar_bat = np.zeros((board_height, board_width), dtype=np.float32)
+        self._sonar_car = np.zeros((board_height, board_width), dtype=np.float32)
+        self._sonar_history = []  # list of (row, col, type_counts_dict)
 
         self.remaining_sizes = []
         self.sonar_remaining = 3
@@ -136,6 +145,11 @@ class BattleshipEnv(gym.Env):
         self._sunk_cells = np.zeros((self.board_height, self.board_width), dtype=np.float32)
         self._sonar_scanned = np.zeros((self.board_height, self.board_width), dtype=np.float32)
         self._sonar_density = np.zeros((self.board_height, self.board_width), dtype=np.float32)
+        self._sonar_sub = np.zeros((self.board_height, self.board_width), dtype=np.float32)
+        self._sonar_des = np.zeros((self.board_height, self.board_width), dtype=np.float32)
+        self._sonar_bat = np.zeros((self.board_height, self.board_width), dtype=np.float32)
+        self._sonar_car = np.zeros((self.board_height, self.board_width), dtype=np.float32)
+        self._sonar_history = []
 
         self.remaining_sizes = list(INITIAL_REMAINING_SIZES)
         self.sonar_remaining = 3
@@ -253,6 +267,15 @@ class BattleshipEnv(gym.Env):
         n_diamond = len(diamond_cells)
         density = total_ship_squares / n_diamond if n_diamond > 0 else 0.0
 
+        # Per-type densities
+        sub_density = type_counts.get("Submarine", 0) / n_diamond if n_diamond > 0 else 0.0
+        des_density = type_counts.get("Destroyer", 0) / n_diamond if n_diamond > 0 else 0.0
+        bat_density = type_counts.get("Battleship", 0) / n_diamond if n_diamond > 0 else 0.0
+        car_density = type_counts.get("Carrier", 0) / n_diamond if n_diamond > 0 else 0.0
+
+        # Store scan history for MC solver constraints
+        self._sonar_history.append((row, col, dict(type_counts)))
+
         # Count new information: cells in diamond not previously scanned
         new_unknown_cells = 0
         for r, c in diamond_cells:
@@ -261,6 +284,10 @@ class BattleshipEnv(gym.Env):
             self._sonar_scanned[r, c] = 1.0
             # Fill density for the entire diamond (latest scan overwrites)
             self._sonar_density[r, c] = density
+            self._sonar_sub[r, c] = sub_density
+            self._sonar_des[r, c] = des_density
+            self._sonar_bat[r, c] = bat_density
+            self._sonar_car[r, c] = car_density
 
         # Reward: base sonar cost + bonus proportional to ship squares found
         # + optional information-gain bonus (new_unknown_cells * density)
@@ -385,17 +412,21 @@ class BattleshipEnv(gym.Env):
         h, w = self.board_height, self.board_width
         obs = np.stack(
             [
-                self._hits,
-                self._misses,
-                self._unfired,
-                self._sunk_cells,
-                self._sonar_scanned,
-                self._sonar_density,
-                np.full((h, w), sub_frac, dtype=np.float32),
-                np.full((h, w), dest_frac, dtype=np.float32),
-                np.full((h, w), battle_frac, dtype=np.float32),
-                np.full((h, w), carrier_frac, dtype=np.float32),
-                self._get_occupancy(),
+                self._hits,                                          # 0
+                self._misses,                                        # 1
+                self._unfired,                                       # 2
+                self._sunk_cells,                                    # 3
+                self._sonar_scanned,                                 # 4
+                self._sonar_density,                                 # 5
+                np.full((h, w), sub_frac, dtype=np.float32),         # 6
+                np.full((h, w), dest_frac, dtype=np.float32),        # 7
+                np.full((h, w), battle_frac, dtype=np.float32),      # 8
+                np.full((h, w), carrier_frac, dtype=np.float32),     # 9
+                self._get_occupancy(),                               # 10
+                self._sonar_sub,                                     # 11
+                self._sonar_des,                                     # 12
+                self._sonar_bat,                                     # 13
+                self._sonar_car,                                     # 14
             ],
             axis=0,
         ).astype(np.float32)
@@ -409,4 +440,5 @@ class BattleshipEnv(gym.Env):
             "remaining_sizes": list(self.remaining_sizes),
             "sonar_remaining": self.sonar_remaining,
             "enemy_move_remaining": self.enemy_move_remaining,
+            "sonar_history": list(self._sonar_history),
         }

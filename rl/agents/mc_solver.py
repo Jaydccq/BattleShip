@@ -50,12 +50,22 @@ CH_REMAIN_DEST = 7
 CH_REMAIN_BATTLE = 8
 CH_REMAIN_CARRIER = 9
 CH_OCCUPANCY = 10
+CH_SONAR_SUB = 11
+CH_SONAR_DES = 12
+CH_SONAR_BAT = 13
+CH_SONAR_CAR = 14
 
 _TYPE_REMAIN_CH = {
     "Submarine": CH_REMAIN_SUB,
     "Destroyer": CH_REMAIN_DEST,
     "Battleship": CH_REMAIN_BATTLE,
     "Carrier": CH_REMAIN_CARRIER,
+}
+_TYPE_SONAR_CH = {
+    "Submarine": CH_SONAR_SUB,
+    "Destroyer": CH_SONAR_DES,
+    "Battleship": CH_SONAR_BAT,
+    "Carrier": CH_SONAR_CAR,
 }
 _TYPE_MAX_COUNT = {
     "Submarine": 2, "Destroyer": 3, "Battleship": 3, "Carrier": 2,
@@ -147,6 +157,8 @@ class MCSolver:
         self._unsunk_hit_set: set[int] = set()
         self._remaining: dict[str, int] = dict(_TYPE_MAX_COUNT)
         self._unfired_mask = np.ones(self.N, dtype=np.bool_)
+        # Sonar type count constraints: list of (diamond_cell_set, type_counts_dict)
+        self._sonar_constraints: list[tuple[frozenset[int], dict[str, int]]] = []
 
     def act(self, obs) -> int:
         """Return action (int) given observation array of shape (11, H, W)."""
@@ -268,6 +280,7 @@ class MCSolver:
         sonar_density = obs[CH_SONAR_DENSITY].ravel()
         sonar_zero = sonar_scanned & (sonar_density < 0.001)
         blocked_mask |= sonar_zero
+        self._obs_sonar_scanned = sonar_scanned
 
         self._blocked_set = set(np.where(blocked_mask)[0].tolist())
         self._unfired_set = set(np.where(unfired_mask)[0].tolist())
@@ -294,6 +307,24 @@ class MCSolver:
                 if 0 <= nr < H and 0 <= nc < W:
                     if miss_mask[nr * W + nc]:
                         self._miss_near_hits += 1
+
+        # Extract per-type sonar constraints from observation channels 11-14
+        # Each channel has per-cell type_count/diamond_cells density.
+        # Reconstruct (diamond_cell_set, type_counts) for each scanned area.
+        if obs.shape[0] >= 15:
+            sonar_sub = obs[CH_SONAR_SUB].ravel()
+            sonar_des = obs[CH_SONAR_DES].ravel()
+            sonar_bat = obs[CH_SONAR_BAT].ravel()
+            sonar_car = obs[CH_SONAR_CAR].ravel()
+            self._sonar_type_densities = {
+                "Submarine": sonar_sub,
+                "Destroyer": sonar_des,
+                "Battleship": sonar_bat,
+                "Carrier": sonar_car,
+            }
+            self._has_sonar_type_info = True
+        else:
+            self._has_sonar_type_info = False
 
     # ------------------------------------------------------------------
     # Sonar
@@ -398,8 +429,21 @@ class MCSolver:
         valid: dict[str, list[tuple[tuple[int, ...], frozenset[int]]]] = {}
         for stype in set(fleet):
             v = []
+            # Per-type sonar constraint: if ALL cells in a scanned diamond
+            # have type_density=0 for this type, the placement is impossible
+            type_blocked_set = set()
+            if getattr(self, '_has_sonar_type_info', False):
+                type_dens = self._sonar_type_densities.get(stype)
+                if type_dens is not None:
+                    scanned = self._obs_sonar_scanned
+                    type_zero = (type_dens < 0.001) & scanned
+                    type_blocked_set = set(np.where(type_zero)[0].tolist())
+
             for flat_t, flat_fs in self._all_placements[stype]:
                 if flat_fs.isdisjoint(blocked):
+                    # Per-type: reject if ALL cells are in type-zero sonar area
+                    if type_blocked_set and flat_fs.issubset(type_blocked_set):
+                        continue
                     v.append((flat_t, flat_fs))
             valid[stype] = v
 
@@ -428,6 +472,27 @@ class MCSolver:
                 continue
             # Filter: no blocked cells in placement
             ok = ~np.any(blocked[pl], axis=1)  # (M,) bool
+            # Per-type sonar filter: if ALL cells of a placement are in a
+            # scanned area where this type has 0 density, the placement is
+            # impossible (no ships of this type there).
+            if getattr(self, '_has_sonar_type_info', False):
+                type_dens = self._sonar_type_densities.get(stype)
+                if type_dens is not None:
+                    scanned = self._blocked_mask | (type_dens > -1)  # all cells
+                    sonar_scanned_flat = (
+                        np.asarray(getattr(self, '_sonar_scanned_flat',
+                                           np.zeros(self.N, dtype=np.float32))) > 0.5
+                        if hasattr(self, '_sonar_scanned_flat') else
+                        np.zeros(self.N, dtype=bool)
+                    )
+                    # Simpler: check if the type density is 0 for all cells in placement
+                    # AND all those cells are sonar-scanned
+                    type_zero = (type_dens < 0.001)
+                    obs_scanned = getattr(self, '_obs_sonar_scanned', np.zeros(self.N, dtype=bool))
+                    type_blocked = type_zero & obs_scanned
+                    # A placement is blocked for this type if ALL its cells are in type_blocked
+                    all_type_blocked = np.all(type_blocked[pl], axis=1)  # (M,)
+                    ok &= ~all_type_blocked
             good = pl[ok]  # (M', size)
             # Accumulate
             np.add.at(hm, good.ravel(), cnt)
