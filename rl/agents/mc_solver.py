@@ -164,18 +164,11 @@ class MCSolver:
         """Return action (int) given observation array of shape (11, H, W)."""
         self._sync_from_obs(obs)
 
-        # Sonar: use 2 sonars in first 2 turns for search
-        if self._sonar_remaining > 1 and self._step_count < 2:
+        # Sonar: use all 3 sonars in first 3 turns for maximum type info
+        if self._sonar_remaining > 0 and self._step_count < 3:
             sa = self._pick_sonar(obs)
             if sa is not None:
                 return sa
-
-        # Emergency sonar: hunt stuck with 5+ misses adjacent to unsunk hits
-        if self._sonar_remaining > 0 and self._unsunk_hit_set:
-            if self._miss_near_hits >= 5:
-                sa = self._pick_emergency_sonar(obs)
-                if sa is not None:
-                    return sa
 
         heatmap = self._build_heatmap()
 
@@ -194,14 +187,10 @@ class MCSolver:
         """
         self._sync_from_obs(obs)
 
-        # Sonar phase: use 2 sonars in first 2 turns for search
+        # Sonar phase: use all 3 sonars in first 3 turns for maximum type info
         sonar_action = None
-        if self._sonar_remaining > 1 and self._step_count < 2:
+        if self._sonar_remaining > 0 and self._step_count < 3:
             sonar_action = self._pick_sonar(obs)
-        # Emergency sonar: hunt stuck with 5+ misses adjacent to unsunk hits
-        if sonar_action is None and self._sonar_remaining > 0 and self._unsunk_hit_set:
-            if self._miss_near_hits >= 5:
-                sonar_action = self._pick_emergency_sonar(obs)
         if sonar_action is not None:
             sa = sonar_action
             # Build heatmap for info even when taking sonar action
@@ -307,6 +296,9 @@ class MCSolver:
                 if 0 <= nr < H and 0 <= nc < W:
                     if miss_mask[nr * W + nc]:
                         self._miss_near_hits += 1
+
+        # Store overall sonar density for heatmap boosting
+        self._obs_overall_density = sonar_density
 
         # Extract per-type sonar constraints from observation channels 11-14
         # Each channel has per-cell type_count/diamond_cells density.
@@ -441,8 +433,10 @@ class MCSolver:
 
             for flat_t, flat_fs in self._all_placements[stype]:
                 if flat_fs.isdisjoint(blocked):
-                    # Per-type: reject if ALL cells are in type-zero sonar area
-                    if type_blocked_set and flat_fs.issubset(type_blocked_set):
+                    # Per-type: reject if ANY cell is in type-zero sonar area
+                    # (a type-T ship cell inside a diamond with 0 type-T count
+                    # is impossible, so even 1 overlap invalidates placement)
+                    if type_blocked_set and not flat_fs.isdisjoint(type_blocked_set):
                         continue
                     v.append((flat_t, flat_fs))
             valid[stype] = v
@@ -490,12 +484,27 @@ class MCSolver:
                     type_zero = (type_dens < 0.001)
                     obs_scanned = getattr(self, '_obs_sonar_scanned', np.zeros(self.N, dtype=bool))
                     type_blocked = type_zero & obs_scanned
-                    # A placement is blocked for this type if ALL its cells are in type_blocked
-                    all_type_blocked = np.all(type_blocked[pl], axis=1)  # (M,)
-                    ok &= ~all_type_blocked
+                    # A placement is blocked for this type if ANY cell is in type_blocked
+                    # (a type-T cell inside a diamond with 0 type-T is impossible)
+                    any_type_blocked = np.any(type_blocked[pl], axis=1)  # (M,)
+                    ok &= ~any_type_blocked
             good = pl[ok]  # (M', size)
-            # Accumulate
-            np.add.at(hm, good.ravel(), cnt)
+            # Accumulate with sonar density weighting
+            if getattr(self, '_has_sonar_type_info', False) and good.shape[0] > 0:
+                type_dens = self._sonar_type_densities.get(stype)
+                if type_dens is not None:
+                    # Weight each placement by (1 + sum of type density for its cells)
+                    # This boosts placements in regions where sonar detected this type
+                    placement_dens = type_dens[good]  # (M', size)
+                    weights = 1.0 + placement_dens.sum(axis=1)  # (M',)
+                    weights *= cnt
+                    # Broadcast weight to each cell of each placement
+                    cell_weights = np.repeat(weights, good.shape[1])  # (M' * size,)
+                    np.add.at(hm, good.ravel(), cell_weights)
+                else:
+                    np.add.at(hm, good.ravel(), cnt)
+            else:
+                np.add.at(hm, good.ravel(), cnt)
 
         mx = hm.max()
         if mx > 0:
@@ -521,6 +530,22 @@ class MCSolver:
                 else:
                     parity[idx] = 0.3  # deprioritise, don't zero out
             hm *= parity
+
+        # Boost cells in scanned regions where overall sonar density is high.
+        # Cells with sonar_density > 0 are more likely to contain ships.
+        # Unscanned cells keep their base heatmap value (no penalty).
+        if hasattr(self, '_obs_sonar_scanned'):
+            sonar_dens = getattr(self, '_sonar_density_flat', None)
+            if sonar_dens is None:
+                # Reconstruct from CH_SONAR_DENSITY
+                pass
+            scanned = self._obs_sonar_scanned
+            # For scanned cells: boost by (1 + density_factor * sonar_density)
+            # For unscanned cells: keep as is (multiplier = 1)
+            if hasattr(self, '_obs_overall_density'):
+                dens = self._obs_overall_density
+                boost = np.where(scanned, 1.0 + 2.0 * dens, 1.0)
+                hm *= boost
 
         return hm
 
@@ -704,7 +729,7 @@ class MCSolver:
                     # Boost uncovered unfired cells in this placement
                     for idx in flat_t:
                         if idx in unfired and idx not in cluster_fs:
-                            bonus[idx] += 3.0
+                            bonus[idx] += 15.0
 
         return bonus
 
