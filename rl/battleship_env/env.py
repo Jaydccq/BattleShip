@@ -64,6 +64,7 @@ class BattleshipEnv(gym.Env):
         enemy_move_prob=0.02,
         enemy_move_max=3,
         fire_only=False,
+        legacy_obs=False,
     ):
         super().__init__()
 
@@ -77,6 +78,7 @@ class BattleshipEnv(gym.Env):
         self.board_width = board_width
         self.board_height = board_height
         self._board_cells = board_height * board_width
+        self._legacy_obs = legacy_obs
 
         self.reward_hit = reward_hit
         self.reward_sink = reward_sink
@@ -93,10 +95,11 @@ class BattleshipEnv(gym.Env):
         self.enemy_move_max = enemy_move_max
         self.fire_only = fire_only
 
+        n_ch = 11 if legacy_obs else _NUM_CHANNELS
         self.observation_space = spaces.Box(
             low=0.0,
             high=1.0,
-            shape=(_NUM_CHANNELS, board_height, board_width),
+            shape=(n_ch, board_height, board_width),
             dtype=np.float32,
         )
 
@@ -410,26 +413,27 @@ class BattleshipEnv(gym.Env):
         carrier_frac = sum(1 for s in self.remaining_sizes if s == 7) / 2.0
 
         h, w = self.board_height, self.board_width
-        obs = np.stack(
-            [
-                self._hits,                                          # 0
-                self._misses,                                        # 1
-                self._unfired,                                       # 2
-                self._sunk_cells,                                    # 3
-                self._sonar_scanned,                                 # 4
-                self._sonar_density,                                 # 5
-                np.full((h, w), sub_frac, dtype=np.float32),         # 6
-                np.full((h, w), dest_frac, dtype=np.float32),        # 7
-                np.full((h, w), battle_frac, dtype=np.float32),      # 8
-                np.full((h, w), carrier_frac, dtype=np.float32),     # 9
-                self._get_occupancy(),                               # 10
-                self._sonar_sub,                                     # 11
-                self._sonar_des,                                     # 12
-                self._sonar_bat,                                     # 13
-                self._sonar_car,                                     # 14
-            ],
-            axis=0,
-        ).astype(np.float32)
+        channels = [
+            self._hits,                                          # 0
+            self._misses,                                        # 1
+            self._unfired,                                       # 2
+            self._sunk_cells,                                    # 3
+            self._sonar_scanned,                                 # 4
+            self._sonar_density,                                 # 5
+            np.full((h, w), sub_frac, dtype=np.float32),         # 6
+            np.full((h, w), dest_frac, dtype=np.float32),        # 7
+            np.full((h, w), battle_frac, dtype=np.float32),      # 8
+            np.full((h, w), carrier_frac, dtype=np.float32),     # 9
+            self._get_occupancy(),                               # 10
+        ]
+        if not self._legacy_obs:
+            channels.extend([
+                self._sonar_sub,                                 # 11
+                self._sonar_des,                                 # 12
+                self._sonar_bat,                                 # 13
+                self._sonar_car,                                 # 14
+            ])
+        obs = np.stack(channels, axis=0).astype(np.float32)
         return obs
 
     def _get_info(self):

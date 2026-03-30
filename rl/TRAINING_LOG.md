@@ -12,7 +12,7 @@
 - Enemy ships can move (prob=0.02, max 3 moves per game)
 - Observation: 11 channels (20x10): hits, misses, unfired, sunk, sonar_scanned, sonar_density, remaining ship fractions (sub/dest/bat/car), occupancy map
 
-**Journey**: PPO (114) → MC Solver (102.6) → BC (118) → DAgger (104.6) → DRQN (failed)
+**Journey**: PPO (114) → MC Solver (90.8) → DAgger 11ch (104.6) → DAgger 15ch (100.9) → DRQN (failed)
 
 ---
 
@@ -266,6 +266,44 @@ Re-collected expert data using MC solver v3 (102.6 mean, with adaptive sonar). R
 - **Root cause**: v3 expert's adaptive sonar (2 upfront + 1 emergency) confused the NN. It learned to use only 2.2 sonar per game instead of 3.0, losing valuable information.
 - **Lesson**: When the expert's strategy is complex (conditional sonar timing), the NN may learn a corrupted version. Simpler expert strategies (always 3 sonar upfront) transfer better to imitation learning.
 
+### Phase 4c: 15-Channel DAgger — BEST NN RESULT
+
+**Key insight**: The env's sonar_scan returns per-type counts (Sub/Des/Bat/Car) but the 11-channel observation only stored total density. Added 4 new channels (11-14) carrying per-type sonar density. Upgraded CNN from Conv2d(11,32,3) to Conv2d(15,32,3), transferring old weights for first 11 channels.
+
+**Model upgrade** (`training/upgrade_model_15ch.py`):
+1. Load 11ch DAgger best model
+2. Create new 15ch model with same architecture except first conv layer
+3. Copy weights for 11 input channels, initialize 4 new channels with small random values
+4. The new channels let the NN see which specific ship types sonar detected
+
+**15ch DAgger training** (25 rounds, LR=3e-5, unfrozen CNN):
+```
+Init:      106.4 (15ch model starting point)
+Round 6:   106.4 (first best)
+Round 10:  104.1
+Round 20:  102.3
+Round 24:  101.1
+Round 25:  99.8  ← first eval below 100!
+```
+
+**15ch DAgger fine-tune** (30 rounds, LR=3e-6, from best):
+```
+Round 1:   98.7
+Round 10:  97.5  ← best eval!
+Round 19:  97.8
+Round 22:  99.2
+Round 30:  99.6
+Final 200g: 101.6
+```
+
+**500-game verification**:
+```
+15ch DAgger best: mean=100.9, median=99, min=63, max=171
+  <100: 252/500 (50%), <90: 125/500 (25%)
+```
+
+**Why 15ch helps**: Per-type sonar channels let the NN learn type-specific search patterns. When sonar shows "0 submarines in this area", the 11ch model only saw reduced overall density. The 15ch model can specifically avoid searching for submarines there while still looking for carriers.
+
 ### Accuracy progression (unfrozen CNN, best run)
 ```
 Round  1: acc=25.0% → model matches expert 1/4 of the time
@@ -356,8 +394,9 @@ Value-based methods (DQN/DRQN/R2D2) are not suitable for this Battleship variant
 | BC (from scratch) | 131 | — | — | 400-dim too hard for CE |
 | BC (fine-tune, frozen) | 118 | 8% | — | Soft target helped but limited |
 | DAgger (frozen CNN) | 113.0 | 20% | — | 27% accuracy ceiling |
-| **DAgger (fine-tuned, v2)** | **104.6** | **36%** | **18%** | **Best NN — 500-game verified** |
-| DAgger (v3 expert) | 105.8 | 33% | 15% | Worse sonar usage |
+| DAgger (fine-tuned, v2, 11ch) | 104.6 | 36% | 18% | Previous best NN |
+| DAgger (v3 expert, 11ch) | 105.8 | 33% | 15% | Worse sonar usage |
+| **DAgger (15ch, v7 expert)** | **100.9** | **50%** | **25%** | **Best NN — 500-game verified** |
 | DRQN/R2D2 | 173 best | 0% | — | Catastrophic forgetting |
 
 ### Enemy movement robustness (100-game eval per setting)
@@ -376,15 +415,15 @@ Note: The enemy movement tests were run on MC Solver v3 (102.6). The optimized v
 
 ### Production deployment
 - **Game AI (default)**: MC Solver v7 via `predict_action.py --mode mc` (90.8 mean, no GPU, ~9s/turn)
-- **Fast NN alternative**: DAgger v2 via `predict_action.py --mode rl --model-path dagger_best` (104.6 mean, needs GPU, ~3ms/turn)
+- **Fast NN alternative**: DAgger 15ch via `predict_action.py --mode rl --model-path dagger_best` (100.9 mean, needs GPU, ~3ms/turn)
 - Configuration in `application.properties`: `battleship.rl.mode=mc|rl`
 
 ### Theoretical limits
 - Board: 200 cells, 39 ship cells, 3 sonar scans covering ~75 cells
 - Perfect play (with oracle): ~39 shots (just the ship cells)
 - Realistic lower bound: ~70-80 shots (requires near-perfect sonar + search)
-- Our best: 90.8 (MC) / 104.6 (NN) — about 15-25 shots above theoretical min
-- Remaining gap: ~15 shots from search (finding ships between sinks) + ~15 from hunt (tracking non-linear shapes)
+- Our best: 90.8 (MC) / 100.9 (NN) — about 15-25 shots above theoretical min
+- Remaining gap: ~15 shots from search (finding ships between sinks) + ~10 from hunt (tracking non-linear shapes)
 
 ### Optimization methodology
 The final optimization round used a **parallel experiment framework**: 9 variant solvers run simultaneously on the 96-core server, each playing 200-300 games with different seeds. This tests multiple hypotheses in the same wall-clock time as one serial experiment (~30 min), achieving 9x throughput. An autonomous background agent also ran 12 sequential experiments independently, converging to similar conclusions.
@@ -396,7 +435,10 @@ The final optimization round used a **parallel experiment framework**: 9 variant
 | File | Purpose | Used in |
 |------|---------|---------|
 | `rl/agents/mc_solver.py` | MC probability heatmap solver (v7, 90.8 mean) | Production AI, expert for DAgger |
-| `rl/models/dagger_best.zip` | Best NN model (104.6 mean, 500-game verified) | RL mode serving |
+| `rl/models/dagger_best.zip` | Best NN model (15ch, 100.9 mean, 500-game verified) | RL mode serving |
+| `rl/training/upgrade_model_15ch.py` | Upgrade 11ch model to 15ch (CNN weight transfer) | Phase 4c |
+| `rl/training/dagger_worker.py` | Parallel DAgger collection worker | Phase 4c |
+| `rl/training/dagger_train_step.py` | DAgger training step (merge shards + train + eval) | Phase 4c |
 | `rl/serving/predict_action.py` | Serving layer: stdin/stdout JSON, mc/rl modes | Java game integration |
 | `rl/training/collect_expert_data.py` | Expert dataset collection from MC solver | Phase 2 |
 | `rl/training/bc_from_expert.py` | BC with soft target distillation | Phase 3 |
