@@ -1,9 +1,7 @@
 import os
 import tempfile
 
-from huggingface_sb3 import push_to_hub as _hf_push, load_from_hub
 from sb3_contrib import MaskablePPO
-from huggingface_hub import HfApi
 
 from training.policy import BattleshipCNN
 
@@ -100,6 +98,9 @@ def push_model_to_hub(
     vec_normalize_path: str | None = None,
     commit_message: str = "Upload trained Battleship PPO model",
 ) -> None:
+    from huggingface_sb3 import push_to_hub as _hf_push
+    from huggingface_hub import HfApi
+
     zip_path = model_path if model_path.endswith(".zip") else model_path + ".zip"
     if not os.path.exists(zip_path):
         raise FileNotFoundError(f"Model file not found: {zip_path}")
@@ -144,6 +145,8 @@ def push_model_to_hub(
 
 
 def load_model_from_hub(repo_id: str = "Hanks1234/battleship-ppo",filename: str = "final_model.zip",) -> MaskablePPO:
+    from huggingface_sb3 import load_from_hub
+
     print(f"Loading model from {repo_id}/{filename}...")
     checkpoint = load_from_hub(repo_id=repo_id, filename=filename)
     model = load_model_for_inference(checkpoint)

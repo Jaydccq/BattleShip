@@ -232,7 +232,9 @@ def run_dagger(
             loss, acc = train_epoch(policy, loader, optimizer, freeze_cnn, device)
         print(f"  Train: loss={loss:.4f}, acc={acc:.1f}% ({n_after} steps)")
 
-        shots, sonars = run_eval(model, 50, 9000 + rnd * 100)
+        # Fixed seed 9000 (same as init) so per-round mean is apple-to-apple
+        # across rounds and best-tracking reflects real improvement, not luck.
+        shots, sonars = run_eval(model, 50, 9000)
         mean_s = shots.mean()
         print(f"  Eval: mean={mean_s:.1f}, med={np.median(shots):.0f}, "
               f"<100={np.sum(shots<100)}/50, sonar={sonars.mean():.1f}")

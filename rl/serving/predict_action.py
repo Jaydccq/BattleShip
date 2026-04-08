@@ -77,6 +77,10 @@ def _build_env_state(payload: dict[str, Any]) -> BattleshipEnv:
 
     env._sonar_scanned = np.array(payload.get("sonarScanned", []), dtype=np.float32)
     env._sonar_density = np.array(payload.get("sonarDensity", []), dtype=np.float32)
+    env._sonar_sub = np.array(payload.get("sonarSub", np.zeros((board_height, board_width))), dtype=np.float32)
+    env._sonar_des = np.array(payload.get("sonarDes", np.zeros((board_height, board_width))), dtype=np.float32)
+    env._sonar_bat = np.array(payload.get("sonarBat", np.zeros((board_height, board_width))), dtype=np.float32)
+    env._sonar_car = np.array(payload.get("sonarCar", np.zeros((board_height, board_width))), dtype=np.float32)
 
     remaining_sizes: list[int] = []
     for ship_data in ships:
@@ -96,7 +100,11 @@ def _build_env_state(payload: dict[str, Any]) -> BattleshipEnv:
 
 
 def _build_obs(env: BattleshipEnv, channels: int) -> np.ndarray:
+    if channels == 15:
+        return env._get_obs()
+
     if channels == 11:
+        env._legacy_obs = True
         return env._get_obs()
 
     occupancy = env._get_occupancy()

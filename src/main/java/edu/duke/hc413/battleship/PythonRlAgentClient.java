@@ -66,6 +66,10 @@ public class PythonRlAgentClient {
         public List<Cell> enemyMisses;
         public float[][] sonarScanned;
         public float[][] sonarDensity;
+        public float[][] sonarSub;
+        public float[][] sonarDes;
+        public float[][] sonarBat;
+        public float[][] sonarCar;
         public int sonarRemaining;
         public int totalSonars;
         public boolean deterministic;
@@ -81,6 +85,10 @@ public class PythonRlAgentClient {
                 List<Cell> enemyMisses,
                 float[][] sonarScanned,
                 float[][] sonarDensity,
+                float[][] sonarSub,
+                float[][] sonarDes,
+                float[][] sonarBat,
+                float[][] sonarCar,
                 int sonarRemaining,
                 int totalSonars,
                 boolean deterministic
@@ -92,6 +100,10 @@ public class PythonRlAgentClient {
             this.enemyMisses = enemyMisses;
             this.sonarScanned = sonarScanned;
             this.sonarDensity = sonarDensity;
+            this.sonarSub = sonarSub;
+            this.sonarDes = sonarDes;
+            this.sonarBat = sonarBat;
+            this.sonarCar = sonarCar;
             this.sonarRemaining = sonarRemaining;
             this.totalSonars = totalSonars;
             this.deterministic = deterministic;

@@ -36,6 +36,10 @@ public class RlComputerActionSelector implements ComputerActionSelector {
                 collectEnemyMisses(enemyBoard),
                 state.getSonarScanned(),
                 state.getSonarDensity(),
+                state.getSonarSub(),
+                state.getSonarDes(),
+                state.getSonarBat(),
+                state.getSonarCar(),
                 state.getSonarRemaining(),
                 state.getTotalSonars(),
                 true

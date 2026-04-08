@@ -281,7 +281,9 @@ def main(
         print(f"  Train: {dtt:.0f}s, loss={loss:.4f}, acc={acc:.1f}%")
 
         # Eval
-        shots, sonars = run_eval(model, 50, 9000 + rnd * 100)
+        # Fixed seed 9000 (same as init) so per-round mean is apple-to-apple
+        # across rounds and best-tracking reflects real improvement, not luck.
+        shots, sonars = run_eval(model, 50, 9000)
         ms = shots.mean()
         print(f"  Eval: mean={ms:.1f}, med={np.median(shots):.0f}, "
               f"<100={np.sum(shots<100)}/50, sonar={sonars.mean():.1f}")
